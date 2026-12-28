@@ -1,5 +1,5 @@
 // Does the sourced meaning at one place agree with the meaning the word is taught with? Used by the app and by the data build.
-const low = (/** @type {string} */ s) => s.toLocaleLowerCase('tr-TR').replace(/\([^)]*\)/g, ' ').replace(/['’`⁎]/g, '').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u').replace(/[^\p{L}\s]/gu, ' ');
+const low = (/** @type {string} */ s) => s.toLocaleLowerCase('tr-TR').replace(/\([^)]*\)/g, ' ').replace(/şahid/g, 'şahit').replace(/['’`⁎]/g, '').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u').replace(/[^\p{L}\s]/gu, ' ');
 /** @type {Record<string, string>} */
 const SOFT = { p: '[pb]', b: '[pb]', ç: '[çc]', c: '[çc]', t: '[td]', d: '[td]', k: '[kğg]', ğ: '[kğg]' };
 const HELP = /^(etmek|olmak|kılmak|vermek|yapmak|çok|daha|bir|ki|eden|olan)$/;

@@ -144,7 +144,7 @@ async function formsTable(on?: string, chosen?: string, past = !state.who[3]) {
 const cardForms = async (c: Card & { k: 'forms' }) => `<h1 class="ask">${t(c.two ? 'wT2' : 'wT0')}</h1><p class="note">${t(c.two ? 'wS2' : 'wS0')}</p>${await formsTable(undefined, undefined, !c.two)}<p class="src">${t('wSrc')}</p>` + dock('next', t('next'));
 async function cardWho(c: Card & { k: 'who' }) {
   const x = byId.get(c.id)!, h = `<h1 class="ask">${t(c.ear ? 'wQEar' : 'wQ')}</h1><div class="tablet">${c.ear && c.chosen == null ? `<div class="earbox">${pBtn('word', t('playAgain'), true)}</div>` : placeLine(c.p, x)}</div>`;
-  if (c.chosen == null) return h + `<p class="note center">${esc(x.ar)}${x.fl ? ` (${esc(grammarLabel(x.fl))})` : ''} = ${esc(mean(x))}</p><div class="opts">${c.opts.map((o, i) => `<button class="opt" data-a="whoans" data-k="${i}">${esc(whoLabel(o))}</button>`).join('')}<button class="opt quiet" data-a="whoans" data-k="-1">${t('idk')}</button></div>${c.ear ? `<p class="center"><button class="linkbtn" data-a="quiet">${t('cantListen')}</button></p>` : ''}`;
+  if (c.chosen == null) return h + `<p class="note center">${x.fl ? '' /* that form names a person: it would give the answer away */ : `${esc(x.ar)} = `}${esc(mean(x))}</p><div class="opts">${c.opts.map((o, i) => `<button class="opt" data-a="whoans" data-k="${i}">${esc(whoLabel(o))}</button>`).join('')}<button class="opt quiet" data-a="whoans" data-k="-1">${t('idk')}</button></div>${c.ear ? `<p class="center"><button class="linkbtn" data-a="quiet">${t('cantListen')}</button></p>` : ''}`;
   const ok = c.chosen === c.right, k = c.p.w - (c.p.a || 0);
   return h + `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(c.chosen ? 'tapNo' : 'idkSaidAr')} ${ok ? '' : esc(whoLabel(c.right))}</b><span><span class="ar">${esc(c.p.t[k])}</span> ${esc(c.p.g[k][lang() === 'tr' ? 1 : 0] || '')} <span class="note">(${esc(grammarLabel(c.p.f))})</span></span></div>${await formsTable(c.right, c.chosen)}` + dock('next', t('next'));
 }
@@ -199,7 +199,7 @@ async function render() {
 // ---------- sound ----------
 async function sound(b: HTMLElement | null, run: () => Promise<boolean>) {
   if (playing() && b?.dataset.on) { stopAudio(); return false; }
-  const icon = (on: boolean) => { if (!b) return; if (on) b.dataset.on = '1'; else delete b.dataset.on; const s = b.querySelector('svg'); if (s) s.outerHTML = on ? ICON_PAUSE : ICON_PLAY; };
+  const icon = (on: boolean) => { if (!b) return; if (on) { b.dataset.on = '1'; b.setAttribute('aria-pressed', 'true'); } else { delete b.dataset.on; b.setAttribute('aria-pressed', 'false'); } const s = b.querySelector('svg'); if (s) s.outerHTML = on ? ICON_PAUSE : ICON_PLAY; };
   icon(true); try { return await run(); } catch (e) { if ((e as Error)?.name === 'NotAllowedError') return false; toast(t('audioBad')); return null; } finally { icon(false); }
 }
 const lit = (s: number, v: number) => (i: number) => light(`${s}:${v}`, i);
@@ -296,6 +296,7 @@ export async function start() {
   document.body.classList.add('focus');
   await ready(); [byId, ss] = await Promise.all([itemById(), surahs()]); 
   const old = mode === 'day' ? (() => { try { return JSON.parse(localStorage.getItem(SKEY) || 'null') as Ses | null; } catch { return null; } })() : null;
-  S = old && old.d === dayNum() && old.i < old.cards.length && old.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id)) ? old : mode === 'day' ? await buildDay() : await buildExtra(mode);
+  const short = new URLSearchParams(location.search).has('short'); // opened but not begun: the other length can still be chosen
+  S = old && old.d === dayNum() && (old.i > 0 || !!old.short === short) && old.i < old.cards.length && old.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id)) ? old : mode === 'day' ? await buildDay(short) : await buildExtra(mode);
   store(); await render();
 }

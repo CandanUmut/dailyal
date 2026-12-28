@@ -8,11 +8,9 @@ qabor ; kabir
 <i*on ; izin
 tawaASa ; tavsiye etmek
 raADiyap ; hoşnut, memnun
-Salaw`p ; namaz
 zakaw`p ; zekat
 bagotap ; ansızın
 <ila`h ; ilah, tanrı
-n~abiY~ ; peygamber
 yamiyn ; sağ, yemin
 naSiyr ; yardımcı
 bayon#LOC ; arasında
@@ -404,8 +402,6 @@ $~afoE ; çift
 Daraba ; vurmak, misal vermek
 baEava ; göndermek, diriltmek
 r~aHima ; merhamet etmek, acımak
-Sad~a ; alıkoymak, engellemek
-qad~ama ; önceden göndermek
 >aqaAma ; kılmak, ayakta tutmak
 waliY~ ; dost, koruyucu
 A^xir ; ahiret, son
@@ -413,3 +409,9 @@ yaSolaY ; ateşe girmek
 faDol ; lütuf
 malik ; kral, hükümdar
 v~aqalaAn ; yük, ağırlık
+Salaw`p ; namaz, salat
+n~abiY~ ; peygamber, nebi
+rad~a ; döndürmek, geri çevirmek
+qad~ama ; önceden göndermek, öne sürmek
+Sad~a ; alıkoymak, yüz çevirmek
+duEaA^' ; dua

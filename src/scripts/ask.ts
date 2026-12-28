@@ -1,5 +1,6 @@
 // Builds one question about a word you were taught. The way of asking changes as the word gets stronger:
 //  read (see the word) → ear (hear only this word, cut from the recitation) → recall (in another verse, think before the choices) → reverse (meaning to Arabic).
+import { agreesTr } from './agree.mjs';
 import { state } from './store';
 import { items, itemById, places, surah, canonOf, type Item, type Place } from './data';
 import { lang } from './i18n';
@@ -49,7 +50,7 @@ export const setQuiet = (on: boolean) => { state.set.quiet = on ? dayQuiet() : 0
 /** Other meanings the word has in the Quran (counted in the source), so you are not surprised by them: غَيْر also "not". At most two. */
 export function also(x: Item): string[] {
   const sen = (lang() === 'tr' ? x.senses?.tr : x.senses?.en) || [], tot = sen.reduce((n, [, c]) => n + c, 0), W = new Set(whole(x)), out: string[] = [];
-  for (const [g, c] of sen) { const ws = g.toLocaleLowerCase().split(/[^\p{L}'-]+/u).filter(Boolean); if (c < 4 || c < tot * 0.06 || /[(]/.test(g) || ws.length > 2 || ws.some((w) => [...W].some((y) => y.slice(0, 4) === w.slice(0, 4) || (Math.min(y.length, w.length) > 2 && (y.startsWith(w) || w.startsWith(y)))))) continue; out.push(g); ws.forEach((w) => W.add(w)); if (out.length === 2) break; }
+  for (const [g, c] of sen) { const ws = g.toLocaleLowerCase().split(/[^\p{L}'-]+/u).filter(Boolean); if (c < 4 || c < tot * 0.06 || /[(]/.test(g) || (lang() === 'tr' && agreesTr(x.c?.tr, g)) /* adını is only a case of ad */ || ws.length > 2 || ws.some((w) => [...W].some((y) => y.slice(0, 4) === w.slice(0, 4) || (Math.min(y.length, w.length) > 2 && (y.startsWith(w) || w.startsWith(y)))))) continue; out.push(g); ws.forEach((w) => W.add(w)); if (out.length === 2) break; }
   return out;
 }
 export async function makeQ(id: string, o: { mode?: Mode; place?: Place; first?: boolean; again?: boolean; salt?: number } = {}): Promise<Q | null> {

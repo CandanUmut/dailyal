@@ -97,6 +97,8 @@ export async function newVerses(count: number, not: string[] = [], due = new Set
     if (state.lv[key] || state.nv[key] || state.sv[key] || not.includes(key) || seen.has(same(i))) continue;
     const unknown: number[] = []; let use = 0;
     V.forEach((w, k) => { if (!w.length || w.some((x) => !met[x])) unknown.push(k); else for (const x of w) if (all[x].k === 'l') use += val[x]; });
+    // At least two different main words you were taught (Allah does not count): fewer say nothing about understanding.
+    if (new Set(V.flat().filter((x) => met[x] === 1 && all[x].k === 'l' && !isFn(all[x]) && all[x].id !== 'l:{ll~ah').map((x) => all[x].al ?? x)).size < 2) continue;
     if (unknown.length > 1 || (unknown.length === 1 && V.length < 5)) continue;
     out.push({ s: S.n, v, unknown, sc: use / Math.sqrt(V.length) - unknown.length * 2 + V.length * 0.12 });
   }
@@ -138,7 +140,7 @@ export async function verseChoices(s: number, V: Verse, avoid = new Set<string>(
 const SMALL = new Set('the and most who whom which that those they them their will have has had was were are his her your our you for from with not this then those çok ile için olan onlar onların onları sizin sizi bizim kimse kimseler şey var'.split(' '));
 /** Words to look for in a verse: main words with a meaning of their own here. The ones you do not remember yet come first. */
 export async function toFind(vs: Verse[], count: number, o: { due?: Set<string>; skip?: number[]; /** ask only these words; others only when there is none */ known?: (id: string) => boolean } = {}): Promise<{ v: number; i: number; g: string; id?: string }[]> {
-  const all = await items(), L = lang() === 'tr' ? 1 : 2, out: { v: number; i: number; g: string; id: string; fit: boolean; sc: number }[] = [], tidy = (g: string) => g.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(), n = new Map<string, number>();
+  const all = await items(), L = lang() === 'tr' ? 1 : 2, out: { v: number; i: number; g: string; id: string; fit: boolean; sc: number }[] = [], tidy = (g: string) => g.replace(/\((the|a|an|of|of the|is|are|in)\)/gi, '$1').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(), n = new Map<string, number>();
   const cut = (g: string) => new Set(g.toLocaleLowerCase().split(/[^\p{L}']+/u).filter((x) => x.length > 2 && !SMALL.has(x)).map((x) => x.slice(0, 5)));
   for (const V of vs) V.w.forEach((w) => { const g = tidy(w[L] || ''); for (const k of cut(g)) n.set(k, (n.get(k) || 0) + 1); });
   for (const V of vs) V.w.forEach((w, i) => {

@@ -29,9 +29,10 @@ import { $, base, esc, dayNum } from './util';
     if (V && more) { const S = ss[V.s - 1], a = V.vs[0].n, b = V.vs[V.vs.length - 1].n; rows.push(`${esc(L ? S.tr : S.tname)} ${a === b ? a : `${a}–${b}`} <span class="ar">${esc(S.ar)}</span>`); rows.push(N === 1 ? t('tNewN1') : t('tNewN', { n: N })); }
     if (nv) rows.push(`<span>${nv > 1 ? t('tNvN2', { n: nv }) : t('tNvN')}${room > 9 ? `<span class="note">${t('tInside')}</span>` : ''}</span>`);
     // In the middle of today's study: what is left of it, not the plan of the next one.
-    if (left) rows.splice(0, rows.length, t('tHalf'), t('tLeft', { n: left.left }));
+    if (left) rows.splice(0, rows.length, t('tHalf'), t(left.left === 1 ? 'tLeft1' : 'tLeft', { n: left.left }));
     const min = left ? Math.max(1, Math.round(left.left * 0.38)) : Math.max(4, Math.round(room * 0.26 + N * 0.9 + (more ? V?.vs.length || 0 : 0) * 1.3 + nv * 1.6 + back.length * 1.4));
-    h += `<section class="hero">${fresh && !left ? `<h1 class="ht">${t('tWelcomeT')}</h1><p class="hs">${t('tWelcome')}</p><ul class="plan">${['tW1', 'tW2', 'tW3'].map((k) => `<li>${t(k as 'tW1')}</li>`).join('')}</ul>` : `<h1 class="hk">${t('tPlan')}</h1><ul class="plan big">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`}<a class="btn gold big" href="${base()}lesson/">${left ? t('tCont') : t('tStart')}</a><p class="hm">${t('tMin', { n: min })}</p></section>`;
+    h += `<section class="hero">${fresh && !left ? `<h1 class="ht">${t('tWelcomeT')}</h1><p class="hs">${t('tWelcome')}</p><ul class="plan">${['tW1', 'tW2', 'tW3'].map((k) => `<li>${t(k as 'tW1')}</li>`).join('')}</ul>` : `<h1 class="hk">${t('tPlan')}</h1><ul class="plan big">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`}<a class="btn gold big" href="${base()}lesson/">${left ? t('tCont') : t('tStart')}</a><p class="hm">${t(min === 1 ? 'tMin1' : 'tMin', { n: min })}</p></section>`;
+    if (!left && min >= 13) h += `<p class="center"><a class="lnk" href="${base()}lesson/?short=1">${t('tShort')} ›</a></p>`;
     if (fresh) h += `<p class="center"><a class="lnk" href="${base()}place/">${t('tPlaceQ')} ›</a></p>`;
     const over = due.length - CAP, wk = weeksLeft(due.length, right7(day)); if (over > 5) h += `<p class="help">${t('tCatch', { n: due.length, c: CAP, a: wk[0], b: wk[1] })}</p>`;
   }

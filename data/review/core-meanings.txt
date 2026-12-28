@@ -19,7 +19,7 @@ l:<in#COND ; if ; eğer
 l:>an#SUB ; that, to ; diye
 l:<il~aA#RES ; except, but ; ancak, başka
 l:'aAmana ; believe, believed ; inandı
-l:*a`lik#DEM ; that ; işte bu
+l:*a`lik#DEM ; that ; işte o, işte bu
 l:Ean#P ; from, about ; -den, hakkında
 l:>aroD ; earth, land ; yer, yeryüzü
 l:qad#CERT ; certainly, indeed ; andolsun
@@ -101,7 +101,7 @@ l:yad ; hand ; el, eli
 l:m~ubiyn ; clear ; apaçık
 l:r~aHiym ; Most Merciful ; çok merhametli, çok esirgeyen
 l:d~unoyaA ; world ; dünya
-l:<in#NEG ; not ; değildir
+l:<in#NEG ; not ; değil
 l:raHomap ; mercy ; rahmet
 l:Zalama ; wronged, wrong ; zulmeden
 l:lan#NEG ; never ; asla
