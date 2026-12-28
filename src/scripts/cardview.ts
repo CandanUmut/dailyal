@@ -61,7 +61,7 @@ export function meaning(x: Item, tags?: Record<string, { ar: string; en: string 
   return PREFIX_MEAN[x.id]?.[lang() === 'tr' ? 1 : 0] || '';
 }
 // Prefix meanings: the corpus tagset names the functions (CONJ, P, DET …); the plain glosses are checked against
-// how Açık Kuran's word-by-word renders words that carry the prefix (docs/research/particles.md).
+// how Açık Kuran's word-by-word renders words that carry the prefix (checked in Phase 2; list in scripts/data/parts.mjs).
 const PREFIX_MEAN: Record<string, [string, string]> = {
   'p:wa': ['and (also: by — in oaths)', 've (yeminlerde: andolsun)'], 'p:fa': ['so, then', 'sonra, böylece, o hâlde'], 'p:al': ['the', 'belirlilik eki (Türkçede karşılığı yok)'],
   'p:bi': ['with, by, in', 'ile, -de, -e'], 'p:la': ['for, to (li-); surely (la-)', 'için, -e (li-); elbette (le-)'], 'p:ka': ['like, as', 'gibi'], 'p:a': ['question: is it…?', 'soru: …mı?'],

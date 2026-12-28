@@ -1,10 +1,13 @@
 // Builds the app's data files in public/data/ from the sources in data/sources/ (all used unchanged):
 //  - Tanzil Quran text (CC BY 3.0) and metadata
 //  - Quranic Arabic Corpus morphology v0.4 (GNU GPL)
+//  - Word timings of four recitations (cpfair/quran-align, CC BY 4.0), read from data/timings/
 //  - Açık Kuran word-by-word meanings, roots and translations (CC BY-NC-SA 4.0), read from data/acikkuran/ (see pack-acikkuran.mjs)
 // Prints an alignment report and fails if the Tanzil text and the corpus do not line up word for word.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { readCorpus, PREFIX_FORM, PRONOUN_FORM } from './morph.mjs';
+import { readChoices, coreMeaning, clean } from './core.mjs';
+import { PART_MEANING } from './parts.mjs';
 
 const SRC = 'data/sources', AK = 'data/acikkuran', OUT = 'public/data';
 const BASMALA_WORDS = 4;
@@ -80,6 +83,8 @@ const mostCommon = (arr) => { const m = new Map(); for (const x of arr) if (x) m
 const verseLen = new Map(verses.map((V) => [V.key, V.cw.length]));
 const top500 = new Set(ranked.slice(0, 500));
 
+const choices = readChoices(), badChoices = [];
+for (const id of choices.keys()) if (!idx.has(id)) badChoices.push(id + ': no such dictionary form');
 const items = ranked.map((id, rank) => {
   const kind = id.slice(0, id.indexOf(':')), code = id.slice(id.indexOf(':') + 1), list = occ.get(id);
   const it = { id, k: kind, n: count.get(id), r: rank + 1 };
@@ -117,6 +122,9 @@ const items = ranked.map((id, rank) => {
     const senses = (lang) => { const m = new Map(); for (const x of near) { const g = x.g[lang]; if (g) m.set(g, (m.get(g) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]).slice(0, 4); };
     const st = senses('tr'), se = senses('en'); if (st.length > 1 || se.length > 1) it.senses = { tr: st, en: se };
   }
+  // Core meaning: the one meaning the word is taught and asked with (reviewed list first, see core.mjs). Parts: from parts.mjs.
+  if (kind === 'l') { const c = coreMeaning(id, list.map((W) => ({ ...(gloss(W) || {}), w: W.items.length === 1 ? 3 : 1 })), choices.get(id), it.gl?.tr, list[0].pos === 'V'); badChoices.push(...c.bad); if (c.en || c.tr) it.c = { en: c.en, tr: c.tr }; }
+  else { const m = PART_MEANING[id]; it.c = { en: m[0], tr: m[1] }; }
   // Examples: up to 3 short verses, preferring ones made of common words.
   const seen = new Set(), ex = [];
   const cands = list.map((W) => ({ W, vk: `${W.s}:${W.v}`, score: 0 })).filter((c) => !seen.has(c.vk) && seen.add(c.vk));
@@ -124,10 +132,64 @@ const items = ranked.map((id, rank) => {
   cands.sort((a, b) => b.score - a.score);
   for (const c of cands.slice(0, 3)) ex.push(`${c.W.s}:${c.W.v}:${c.W.w}`);
   it.ex = ex;
-  const heard = list.filter((W) => W.s === 1 || W.s >= 78).slice(0, 5).map((W) => `${W.s}:${W.v}:${W.w}`);
-  if (heard.length) it.ex30 = heard;
   return it;
 });
+
+if (badChoices.length) { console.error('Core meanings not found in the source:\n' + badChoices.join('\n')); process.exit(1); }
+
+// "heart, hearts" says the same thing twice: a second English meaning with the same stem is dropped.
+const stemEn = (x) => x.toLowerCase().split(' ').map((w) => w.replace(/(ies|es|s|ed|d|ing|e|y)$/, '')).join(' ');
+for (const it of items) if (it.c?.en) { const seen = new Set(); it.c.en = it.c.en.split(', ').filter((x) => { const k = stemEn(x); return !seen.has(k) && seen.add(k); }).join(', '); }
+// The corpus splits some words by grammar role (قَبْل as noun and as time word). When the meaning is the same, it is one thing to learn:
+// al = index of the more frequent twin, whose progress counts for both.
+const byBase = new Map();
+items.forEach((it, i) => { if (it.k !== 'l' || !it.c?.en) return; const b = it.id.slice(2).replace(/#.*$/, ''), g = byBase.get(b) || byBase.set(b, []).get(b);
+  const twin = g.find((j) => { const A = new Set(items[j].c.en.split(', ').map(stemEn)); return it.c.en.split(', ').some((x) => A.has(stemEn(x))); });
+  if (twin != null) it.al = twin; else g.push(i); });
+console.log('one meaning, two roles:', items.filter((x) => x.al != null).length, items.filter((x) => x.al != null && x.r < 400).map((x) => `${x.ar} ${x.id.split('#')[1] || x.pos}=${x.c.en}`).join(' | '));
+
+// ---------- Word timings ----------
+// One [start, end] pair in ms per displayed word; [0,0] where the aligner has no time. 10:1, 13:1 and 50:34 are split differently there.
+const RECITERS = { Alafasy_128kbps: 'a', Husary_128kbps: 'h', Minshawy_Murattal_128kbps: 'm', Abdul_Basit_Murattal_192kbps: 'b' };
+const times = {};
+for (const [r, k] of Object.entries(RECITERS)) {
+  const raw = JSON.parse(readFileSync(`data/timings/${r}.json`, 'utf8')); times[k] = new Map();
+  for (const V of verses) { let a = raw[V.key] || []; const n = V.t.length;
+    if (a.length / 2 !== n) { const at = V.t.findIndex((x) => x.includes(' ')); // a joined word (إِلْ يَاسِينَ) or letters read one by one (الٓر): one pair for both
+      const i = at >= 0 ? at : V.v === 1 ? 0 : -1; a = a.length / 2 === n + 1 && i >= 0 ? [...a.slice(0, i * 2 + 1), ...a.slice(i * 2 + 3)] : new Array(n * 2).fill(0); }
+    times[k].set(V.key, a); }
+}
+/** A word can be played alone when all four reciters have a time of its own for it, at least 0.25 s long. */
+const clip = (vk, i) => { const o = []; for (const k of Object.values(RECITERS)) { const a = times[k].get(vk), s = a[i * 2], e = a[i * 2 + 1]; if (!e || e - s < 250 || a[i * 2 - 2] === s || a[i * 2 + 2] === s) return null; o.push(s, e); } return o; };
+
+// ---------- Practice places: where each item is taught and asked (short verses in which the meaning there agrees with the core meaning) ----------
+const known500 = new Set(ranked.slice(0, 300));
+const wordsOf = (s, L) => (s || '').toLocaleLowerCase(L === 'tr' ? 'tr-TR' : 'en-GB').split(/,\s*/).filter(Boolean);
+const PART_RE = { 'p:wa': /\band\b/i, 'p:fa': /\b(so|then)\b/i, 'p:al': /\bthe\b/i, 'p:bi': /\b(with|by|in)\b/i, 'p:la': /\b(for|to)\b/i, 'p:ka': /\b(like|as)\b/i, 'p:sa': /\bwill\b|soon/i, 'p:ya': /^o\b/i };
+const agrees = (it, W) => { if (it.k !== 'l') return PART_RE[it.id] ? PART_RE[it.id].test(gloss(W)?.en || '') : true; const g = gloss(W); if (!g) return false;
+  const en = ' ' + clean(g.en).toLowerCase() + ' ', stem = (x) => x.replace(/(ies|s|ed|e|y)$/, '');
+  return wordsOf(it.c?.en, 'en').some((m) => en.includes(' ' + stem(m))); };
+const PER = 25, buckets = [];
+let noPlace = 0, noClip = 0;
+for (const it of items) {
+  const seenV = new Set(), cands = [];
+  for (const W of occ.get(it.id)) { const V = verseMap.get(`${W.s}:${W.v}`), len = V.cw.length; if (seenV.has(V.key)) continue; seenV.add(V.key);
+    const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || !g?.tr) continue;
+    const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
+    const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;
+    cands.push({ W, V, c, sc: (ok ? 4 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) }); }
+  cands.sort((a, b) => b.sc - a.sc);
+  // Not the same surah twice where there is a choice (refrains like 55:13 would fill the list).
+  const pick = [], su = new Set(); const max = it.r <= 1500 ? 5 : 2;
+  for (const c of cands) if (pick.length < max && !su.has(c.V.s)) { pick.push(c); su.add(c.V.s); }
+  for (const c of cands) if (pick.length < Math.min(max, 3) && !pick.includes(c)) pick.push(c);
+  if (!pick.length) noPlace++; if (it.r <= 1500 && !pick.some((p) => p.c)) noClip++;
+  const b = Math.floor((it.r - 1) / PER); buckets[b] ||= {};
+  buckets[b][it.r - 1] = pick.map(({ W, V, c }) => {
+    // Long verses: only the words around it are shown (up to 11), cut at the same words as the text.
+    const n = V.t.length, i = W.w - 1; let a = 0, z = n; if (n > 16) { a = Math.max(0, i - 5); z = Math.min(n, a + 11); a = Math.max(0, z - 11); }
+    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); return [g?.en ?? null, g?.tr ?? null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}) }; });
+}
 
 // ---------- Roots ----------
 const roots = {}, rootMeans = {};
@@ -140,10 +202,14 @@ function lemmaRootAr(bw) { return [...bw].map((c) => ({ "'": 'ء', '>': 'أ', '&
 
 // ---------- Write ----------
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
-mkdirSync(`${OUT}/s`, { recursive: true });
+mkdirSync(`${OUT}/s`, { recursive: true }); mkdirSync(`${OUT}/x`, { recursive: true });
 const j = (f, o) => writeFileSync(`${OUT}/${f}`, JSON.stringify(o));
 
+// Phrases and items carry their own example places in x/<n>.json (25 items per file); the old ex lists stay for the word sheet.
 j('items.json', items);
+buckets.forEach((b, i) => j(`x/${i}.json`, b));
+for (const [r, k] of Object.entries(RECITERS)) { mkdirSync(`${OUT}/t/${r}`, { recursive: true }); for (let s = 1; s <= 114; s++) j(`t/${r}/${s}.json`, verses.filter((V) => V.s === s).map((V) => times[k].get(V.key))); }
+console.log(`practice places: ${buckets.length} files; items without a place ${noPlace}; of the top 1500 without a clip ${noClip}`);
 j('roots.json', roots);
 j('rootmeans.json', rootMeans);
 j('tags.json', tags);
