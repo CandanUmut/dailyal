@@ -2,13 +2,19 @@
 import { state, isMet, rollDay } from './store';
 import { items, canonOf, itemById, surah, places, type Verse, phrases, type Item, type Place } from './data';
 import { dueList, budget, counts, duePassages, passKey, CAP } from './memory';
-import { nextVerses, newWords, newVerses, toFind, agrees, type New, type NV } from './plan';
+import { nextVerses, newWords, newVerses, toFind, verseChoices, agrees, type New, type NV } from './plan';
 import { WHO } from './grammar';
+import { lang } from './i18n';
 import { makeQ, setQuiet, mean, clash, type Q } from './ask';
 import { dayNum, shuffle } from './util';
 
 /** "Which of these did you hear?": the word i of verse v is in the passage, the other meanings are not. */
-export type Ear = { v: number; i: number; opts: string[]; right: string; chosen?: string; heard?: 1 };
+export type Ear = { v: number; i: number; opts: string[]; right: string; chosen?: string; heard?: 1; /** asks what a whole verse said; the translator's name */ m?: string };
+/** A studied passage that comes back: what did one of its verses say? Four translations; none of the wrong ones is from this passage. */
+export async function earVerse(s: number, vs: Verse[]): Promise<Ear | undefined> {
+  const V = shuffle(vs.filter((x) => x.t.length >= 3))[0] || vs[0], q = await verseChoices(s, V, new Set(vs.map((x) => `${s}:${x.n}`)));
+  return q.opts.length === 4 ? { v: V.n, i: 0, right: q.right, opts: q.opts, m: q.by } : undefined;
+}
 export async function earOf(vs: Verse[]): Promise<Ear | undefined> {
   const all = await items(), byId = await itemById(), main = (x: Item) => x.k === 'l' && !x.id.includes('#') && !!x.c && x.id !== 'l:{ll~ah', here = new Map<string, Item>(), cand: { v: number; i: number; x: Item }[] = [];
   for (const V of vs) V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); here.set(x.id, x); if (main(x) && !w[5] && agrees(x, w[2])) cand.push({ v: V.n, i, x }); } });
@@ -21,7 +27,7 @@ export async function earOf(vs: Verse[]): Promise<Ear | undefined> {
 /** A word to look for in a verse: verse v, word i, its meaning there. */
 export type Find = { v: number; i: number; g: string; id?: string };
 export type Sec = 'remember' | 'verse' | 'words' | 'practice' | 'new';
-export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms' } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
+export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' | 'again' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms' } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
 export type Ses = { d: number; mode: string; cards: Card[]; i: number; rev: number; ok: number; miss: string[]; fresh: string[]; nvOk?: 'ear' | 'read'; back?: [number, number]; early?: 1 };
 
 /** Verses for today: 1 or 2 studied passages that come back by ear, then new ones. When more than 5 passages wait, the day goes to those and no new verses are added. */
@@ -35,13 +41,20 @@ export async function versesToday(day: number, due: number): Promise<{ back: (Ca
   return { back, fresh: !(many && back.length === most) };
 }
 /** New verses a day: 1 at first, 2 from 50 words, 3 from 100. They hold words that wait for review, so they take the place of single questions. */
+/** The meaning under the word must name the same person as the verb ("they will hear" under تَسْمَعُ "you hear" would confuse). */
+const EN_P: Record<string, RegExp> = { '1S': /\b(I|me)\b/, '1P': /\bwe\b/i, '2': /\byou(r)?\b/i, '3MS': /\b(he|it|who|one)\b/i, '3MP': /\b(they|those|who|people)\b/i };
+const TR_P: Record<string, RegExp> = { '1S': /[ıiuü]m$/i, '1P': /([ıiuü]z|k)$/i, '2MS': /(s[ıiuü]n|[dt][ıiuü]n|sen|mı|mi)$/i, '2MP': /[ıiuü]z$/i, '3MP': /(l[ae]r|l[ae]r[ıi]?n?)$/i };
+export function fitsPerson(g: [string | null, string | null], per: string) {
+  if (lang() === 'tr') { const x = (g[1] || '').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\s]/gu, '').trim(); return !!x && (per === '3MS' ? !/(s[ıiuü]n|s[ıiuü]n[ıiuü]z|[dt][ıiuü]n[ıiuü]z|l[ae]r|[ıiuü]m|[ıiuü]z)$/i.test(x) : TR_P[per].test(x) && !(per === '1P' && /(s[ıiuü]n|[dt][ıiuü]n)[ıiuü]z$/i.test(x))); }
+  const x = g[0] || '', k = per[0] === '2' ? '2' : per; return EN_P[k].test(x) && !Object.entries(EN_P).some(([o, r]) => o !== k && !(k[0] === '3' && o[0] === '3') && r.test(x.split(/\b(?:that|to|from)\b/)[0]) && !EN_P[k].test(x.split(/\b(?:that|to|from)\b/)[0]));
+}
 /** "Who is doing it?" After 12 verbs the table of forms is shown once; from then on two short questions a day on verbs you know. */
 async function whoCards(day: number, byId: Map<string, Item>): Promise<Card[]> {
   const verbs = Object.keys(state.w).map((id) => byId.get(id)!).filter((x) => x?.pos === 'V' && x.k === 'l'); if (verbs.length < 12) return [];
   const out: Card[] = state.who[0] ? [] : [{ k: 'forms', sec: 'practice' }], got = new Set<string>();
   for (const x of shuffle(verbs)) {
     if (out.filter((c) => c.k === 'who').length === 2) break;
-    const p = shuffle((await places(x)).filter((y) => { const [T, per, pas] = (y.f || '').split('|'); return /PERF|IMPF/.test(T) && WHO.includes(per) && pas !== '1' && !(T === 'PERF' && per === '3MS') && !got.has(per); }))[0]; if (!p) continue;
+    const p = shuffle((await places(x)).filter((y) => { const [T, per, pas] = (y.f || '').split('|'); return /PERF|IMPF/.test(T) && WHO.includes(per) && pas !== '1' && !(T === 'PERF' && per === '3MS') && !got.has(per) && fitsPerson(y.g[y.w - (y.a || 0)], per); }))[0]; if (!p) continue;
     const per = p.f!.split('|')[1]; got.add(per); out.push({ k: 'who', id: x.id, p, right: per, opts: shuffle([per, ...shuffle(WHO.filter((y) => y !== per)).slice(0, 3)]), sec: 'practice' });
   }
   void day; return out;
@@ -60,10 +73,14 @@ export async function buildDay(): Promise<Ses> {
   const due = dueList(byId, day), room = Math.max(0, CAP - (state.day.rv || 0)), cards: Card[] = [];
   // New verses first: up to 3 waiting words are reviewed inside each, instead of alone.
   const nvs = await nvCards(nvCount(), [], new Set(due.slice(0, 90)), day), inVerse = new Set(nvs.flatMap((c) => c.finds.map((f) => f.id)).filter((id): id is string => !!id && due.includes(id)).slice(0, room)), nvAt = new Set(nvs.map((c) => `${c.nv.s}:${c.nv.v}`));
+  // A word missed four times or more needs help, not one more test: its card first (with other verses), the question a few cards later.
+  const hard: { at: number; c: Card }[] = [];
   for (const id of due.filter((x) => !inVerse.has(x)).slice(0, room - inVerse.size)) {
     let q = await makeQ(id); for (let k = 1; q && k < 5 && nvAt.has(`${q.p.s}:${q.p.v}`); k++) q = await makeQ(id, { salt: k }); // not the verse that is tested as new later
+    const m = state.w[id]; if (q && m.x && m.m >= 4 && hard.length < 2) { const ps = await places(byId.get(id)!); cards.push({ k: 'word', id, p: ps.find((y) => y.s !== q!.p.s || y.v !== q!.p.v) || q.p, from: 'again', sec: 'remember' }); hard.push({ at: cards.length + 4, c: { k: 'q', q, sec: 'remember' } }); continue; }
     if (q) cards.push({ k: 'q', q, sec: 'remember' });
   }
+  hard.forEach((x) => cards.splice(Math.min(x.at, cards.length), 0, x.c));
   // Studied verses come back between the reviews, so the first part is not one long row of single words.
   const { back, fresh } = await versesToday(day, due.length), rev = cards.length;
   back.forEach((c, i) => cards.splice(rev < 6 ? cards.length : Math.round((rev * (i + 1)) / (back.length + 1)) + i, 0, { ...c, sec: 'remember' }));

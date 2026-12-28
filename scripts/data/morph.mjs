@@ -50,7 +50,7 @@ export function readCorpus(file) {
       const root = f.find((x) => x.startsWith('ROOT:'))?.slice(5) ?? null;
       W.stemPos = tag; W.pos = tag;
       // Stem features used to pick a base-form meaning and to show who is acting: aspect, person, voice, case.
-      if (!W.f.asp) { W.f.asp = f.find((x) => x === 'PERF' || x === 'IMPF' || x === 'IMPV') || ''; W.f.per = f.find((x) => /^[123][MF]?[SDP]$/.test(x)) || ''; W.f.pass = f.includes('PASS') ? 1 : 0; W.f.kase = f.find((x) => x === 'NOM' || x === 'ACC' || x === 'GEN') || ''; }
+      if (!W.f.asp) { W.f.stem = ar(form); W.f.mood = f.find((x) => x.startsWith('MOOD:'))?.slice(5) || ''; W.f.asp = f.find((x) => x === 'PERF' || x === 'IMPF' || x === 'IMPV') || ''; W.f.per = f.find((x) => /^[123][MF]?[SDP]$/.test(x)) || ''; W.f.pass = f.includes('PASS') ? 1 : 0; W.f.kase = f.find((x) => x === 'NOM' || x === 'ACC' || x === 'GEN') || ''; }
       if (root) W.root = root;
       if (lem) {
         // Function words are split by role: مَا as "not" (NEG) and as "what" (REL) are different things to learn.

@@ -5,6 +5,7 @@
 //  - Açık Kuran word-by-word meanings, roots and translations (CC BY-NC-SA 4.0), read from data/acikkuran/ (see pack-acikkuran.mjs)
 // Prints an alignment report and fails if the Tanzil text and the corpus do not line up word for word.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readTrDict, checkTr } from './tr-dict.mjs';
 import { readCorpus, PREFIX_FORM, PRONOUN_FORM } from './morph.mjs';
 import { readChoices, coreMeaning, clean } from './core.mjs';
 import { PART_MEANING } from './parts.mjs';
@@ -65,6 +66,8 @@ const idx = new Map(ranked.map((id, i) => [id, i]));
 // Reviewed flags (data/review/tr-flags.json): places where Açık Kuran's Turkish does not fit the word (shifted, voice, person, wrong).
 const trFlags = existsSync('data/review/tr-flags.json') ? JSON.parse(readFileSync('data/review/tr-flags.json', 'utf8')).flags : {};
 const isFlagged = (W) => { const f = trFlags[`${W.s}:${W.v}:${W.w}`]; return f && f.why !== 'missing'; };
+// A hyphen left at the end of a meaning ("görüyor-") only shows that the source's sentence goes on: it is not shown.
+for (const k in akWords) for (const L of ['tr', 'en']) if (/\S\s*-+$/.test(akWords[k][L] || '')) akWords[k][L] = akWords[k][L].replace(/\s*-+$/, '');
 const rawGloss = (W) => akWords[`${W.s}:${W.v}:${W.w}`];
 /** For choosing dictionary meanings, a flagged Turkish gloss is not used. */
 const gloss = (W) => { const g = rawGloss(W); return g && isFlagged(W) ? { ...g, tr: null } : g; };
@@ -83,21 +86,26 @@ const mostCommon = (arr) => { const m = new Map(); for (const x of arr) if (x) m
 const verseLen = new Map(verses.map((V) => [V.key, V.cw.length]));
 const top500 = new Set(ranked.slice(0, 500));
 
-/** Some dictionary forms in the corpus are cut stems that nobody says (عَقَلُ, جَرَيْ). Those are shown as a real word of the Quran instead:
- *  the most common form without joined parts, past tense first (then يَعْقِلُونَ). */
+/** The form a verb is taught in, always a real one: "he did" (past, active) where the Quran has it, as a whole word or before an ending (بَشَّرَ in فَبَشَّرَهُ);
+ *  else the nearest form that stands in the Quran, with a label that says who and when (عُذْتُ: past, I). Returns [form, label]. */
+const tidy = (t) => t.replace(/[\u06D6-\u06DC]/g, '').replace(/^([\u0621-\u064A])\u0651/, '$1').replace(/\u0653$/, '');
 const realForm = (id) => {
-  const lem = lemmaForm.get(id).replace(/^([\u0621-\u064A])\u0651/, '$1'); if (lemmaPos.get(id) !== 'V') return lem;
-  const text = (W) => verseMap.get(`${W.s}:${W.v}`).t[W.w - 1].replace(/[\u06D6-\u06DC]/g, '').replace(/^([\u0621-\u064A])\u0651/, '$1'), bare = occ.get(id).filter((W) => W.items.length === 1 && !W.f.pfx);
-  if (/[\u064E][\u0651]?$|\u0651\u064E$|[\u0627\u0649\u0670]$/.test(lem) || bare.some((W) => text(W) === lem)) return lem;
-  const score = { PERF: 3, IMPF: 2, IMPV: 1 }, m = new Map(); for (const W of bare) { const k = text(W), e = m.get(k) || m.set(k, { n: 0, s: (score[W.f.asp] || 0) + (W.f.per === '3MS' ? 0.6 : W.f.per === '3MP' ? 0.3 : 0) - (W.f.pass ? 0.2 : 0) }).get(k); e.n++; }
-  const best = [...m].sort((a, b) => b[1].s - a[1].s || b[1].n - a[1].n)[0]; return best ? best[0] : lem;
+  const lem = tidy(lemmaForm.get(id)); if (lemmaPos.get(id) !== 'V') return [lem, ''];
+  const text = (W) => tidy(verseMap.get(`${W.s}:${W.v}`).t[W.w - 1]), top = (l, f) => { const m = new Map(); for (const W of l) m.set(f(W), (m.get(f(W)) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+  const he = occ.get(id).filter((W) => W.f.asp === 'PERF' && W.f.per === '3MS' && !W.f.pass), whole = (W) => W.items.length === 1 && !W.f.pfx && !W.f.sfx;
+  if (he.length) { const own = he.filter(whole).map(text), f = own.length ? (own.includes(lem) ? lem : top(he.filter(whole), text)) : /[\u064E\u0627\u0649\u0670]$/.test(tidy(top(he, (W) => W.f.stem))) ? tidy(top(he, (W) => W.f.stem)) : null; if (f) return [f, '']; }
+  const bare = occ.get(id).filter((W) => W.items.length === 1 && !W.f.pfx), m = new Map(), score = { PERF: 3, IMPF: 2.2, IMPV: 1 };
+  for (const W of bare.length ? bare : []) { const k = text(W), e = m.get(k) || m.set(k, { n: 0, W, s: (score[W.f.asp] || 0) + (W.f.per === '3MS' ? 0.6 : W.f.per === '3MP' ? 0.5 : 0) - (W.f.pass ? 1.5 : 0) - (/SUBJ|JUS/.test(W.f.mood) ? 0.7 : 0) }).get(k); e.n++; }
+  const best = [...m].sort((a, b) => b[1].s - a[1].s || b[1].n - a[1].n)[0]; if (!best) return [lem, ''];
+  const f = best[1].W.f; return [best[0], `${f.asp}|${f.per}|${f.pass}`];
 };
+const trDict = readTrDict(), dictBad = [], dictFrom = {};
 const choices = readChoices(), badChoices = [];
 for (const id of choices.keys()) if (!idx.has(id)) badChoices.push(id + ': no such dictionary form');
 const items = ranked.map((id, rank) => {
   const kind = id.slice(0, id.indexOf(':')), code = id.slice(id.indexOf(':') + 1), list = occ.get(id);
   const it = { id, k: kind, n: count.get(id), r: rank + 1 };
-  if (kind === 'l') { it.ar = realForm(id); it.root = lemmaRoot.get(id) || null; it.pos = lemmaPos.get(id); }
+  if (kind === 'l') { const [ar, fl] = realForm(id); it.ar = ar; if (fl) it.fl = fl; it.root = lemmaRoot.get(id) || null; it.pos = lemmaPos.get(id); }
   else if (kind === 'p') { it.ar = PREFIX_FORM[code]; it.pos = 'PFX'; }
   else { it.ar = PRONOUN_FORM[code]; it.pos = 'PRON'; it.person = code; }
   // Meaning (fixed after the Phase 1 review): Açık Kuran glosses a word in its context, so the same dictionary form
@@ -133,7 +141,8 @@ const items = ranked.map((id, rank) => {
     const st = senses('tr'), se = senses('en'); if (st.length > 1 || se.length > 1) it.senses = { tr: st, en: se };
   }
   // Core meaning: the one meaning the word is taught and asked with (reviewed list first, see core.mjs). Parts: from parts.mjs.
-  if (kind === 'l') { const c = coreMeaning(id, list.map((W) => ({ ...(gloss(W) || {}), w: W.items.length === 1 ? 3 : 1 })), choices.get(id), it.gl?.tr, list[0].pos === 'V'); badChoices.push(...c.bad); if (c.en || c.tr) it.c = { en: c.en, tr: c.tr }; if (PART_MEANING[id]) it.c = { en: PART_MEANING[id][0], tr: PART_MEANING[id][1] }; }
+  if (kind === 'l') { const c = coreMeaning(id, list.map((W) => ({ ...(gloss(W) || {}), w: W.items.length === 1 ? 3 : 1 })), choices.get(id), it.gl?.tr, list[0].pos === 'V'); badChoices.push(...c.bad); if (c.en || c.tr) it.c = { en: c.en, tr: c.tr }; if (PART_MEANING[id]) it.c = { en: PART_MEANING[id][0], tr: PART_MEANING[id][1] };
+    const d = trDict.get(id); if (d && it.c) { const r = checkTr(d, list.map((W) => rawGloss(W)?.tr).filter(Boolean), [...new Set(list.map((W) => `${W.s}:${W.v}`))].map((k) => [trTR[k], trElm[k], trAtes[k]].join(' '))); if (r.bad.length) dictBad.push(`${id} ${it.ar}: ${r.bad.join(', ')} | ${[...new Set(list.slice(0, 6).map((W) => rawGloss(W)?.tr))].join(' / ')}`); r.from.forEach((k) => { dictFrom[k] = (dictFrom[k] || 0) + 1; }); it.c.tr = d.join(', '); } }
   else { const m = PART_MEANING[id]; it.c = { en: m[0], tr: m[1] }; }
   // Examples: up to 3 short verses, preferring ones made of common words.
   const seen = new Set(), ex = [];
@@ -145,6 +154,8 @@ const items = ranked.map((id, rank) => {
   return it;
 });
 
+for (const id of trDict.keys()) if (!idx.has(id)) dictBad.push(id + ': no such word');
+console.log('Turkish dictionary forms: from', JSON.stringify(dictFrom)); if (dictBad.length) { console.error('Turkish forms not found in the sources:\n' + dictBad.join('\n')); process.exit(1); }
 if (badChoices.length) { console.error('Core meanings not found in the source:\n' + badChoices.join('\n')); process.exit(1); }
 
 // "heart, hearts" says the same thing twice: a second English meaning with the same stem is dropped.
@@ -177,7 +188,8 @@ let verbForms;
     best.push({ it, f, n: Object.keys(f).length }); }
   // عَلِمَ keeps its three letters in every form, so the edges stand out (قَالَ and كَانَ change inside).
   const plain = (x) => /^[^\u0627\u0648\u064A\u0649]*$/.test(x.it.ar); best.sort((a, b) => b.n - a.n || Number(plain(b)) - Number(plain(a)) || a.it.r - b.it.r);
-  const B = best[0], pickW = (a) => { const m = new Map(); for (const W of a) { const t = verseMap.get(`${W.s}:${W.v}`).t[W.w - 1].replace(/[\u06D6-\u06DC]/g, ''), e = m.get(t) || m.set(t, [0, W]).get(t); e[0]++; } const [t, [, W]] = [...m].sort((x, y) => y[1][0] - x[1][0])[0]; return [t, W.s, W.v]; };
+  const B = best[0], pickW = (a) => { const m = new Map(); for (const W of a) { const t = verseMap.get(`${W.s}:${W.v}`).t[W.w - 1].replace(/[\u06D6-\u06DC]/g, ''), e = m.get(t) || m.set(t, [0, W]).get(t); e[0]++; } const plainEnd = ([t, [, W]]) => (/SUBJ|JUS/.test(W.f.mood) || /تُمُ$/.test(t) ? 0 : 1); // the everyday form: تَعْلَمُ, not تَعْلَمْ after لَمْ; عَلِمْتُمْ, not عَلِمْتُمُ before ٱل
+    const [t, [, W]] = [...m].sort((x, y) => plainEnd(y) - plainEnd(x) || y[1][0] - x[1][0])[0]; return [t, W.s, W.v]; };
   console.log('verb forms:', best.slice(0, 5).map((x) => `${x.it.ar} ${x.n}/12`).join(' | '), '→', Object.values(B.f).map((a) => pickW(a)[0]).join(' '));
   verbForms = { id: B.it.id, f: Object.fromEntries(Object.entries(B.f).map(([k, a]) => [k, pickW(a)])) }; }
 
@@ -234,7 +246,7 @@ for (const it of items) {
   buckets[b][it.r - 1] = pick.map(({ W, V, c }) => {
     // Long verses: only the words around it are shown (up to 11), cut at the same words as the text.
     const n = V.t.length, i = W.w - 1; let a = 0, z = n; if (n > 16) { a = Math.max(0, i - 5); z = Math.min(n, a + 11); a = Math.max(0, z - 11); }
-    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); return [g?.en ?? null, g?.tr ?? null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: verbTag(W) } : {}) }; });
+    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); return [g?.en ?? null, g?.tr ? g.tr + (isFlagged(x) ? ' ⁎' : '') : null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: verbTag(W) } : {}) }; });
 }
 
 // ---------- Roots ----------

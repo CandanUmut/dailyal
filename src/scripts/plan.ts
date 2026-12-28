@@ -1,7 +1,8 @@
 // What to study today (v4). About 12 minutes: review, the next verses of your surah, a few new words, and one verse you have never seen.
 import { state, isMet, isKnown } from './store';
-import { items, surahs, surah, vreq, places, placeOf, canonOf, type Item, type Verse, type Place } from './data';
-import { dayNum } from './util';
+import { items, surahs, surah, vreq, places, placeOf, canonOf, TRANSLATORS, type Item, type Verse, type Place } from './data';
+import { dayNum, shuffle } from './util';
+import { checkSet, similar } from './trans';
 import { lang } from './i18n';
 
 /** The course: Al-Fatiha, the short surahs most often recited, the rest of Juz 30 from shortest, then Juz 29 and the other surahs from shortest. */
@@ -94,17 +95,29 @@ export async function lookalikes(s: number, v: number): Promise<[number, number]
   const [all, vr, ss] = await Promise.all([items(), vreq(), surahs()]), at = ss[s - 1].start + v - 1, main = (x: number) => all[x].k === 'l' && !isFn(all[x]);
   const mine = new Set(vr[at].flat().map((x) => all.indexOf(canonOf(all, all[x])))), n = vr[at].length, text = vr[at].join('|'), out: [number, number, number][] = [], used = new Set([text]);
   for (const S of ss) for (let i = S.start; i < S.start + S.ayas; i++) {
-    const V = vr[i], k = V.length; if (k < 3 || k < n * 0.6 || k > n * 1.6 + 1 || used.has(V.join('|'))) continue;
+    const V = vr[i], k = V.length; if (k < 2 || k < n * 0.5 || k > n * 1.6 + 1 || used.has(V.join('|'))) continue;
     let sc = 0; const got = new Set<number>(); for (const w of V) for (const x of w) { const y = all[x].al ?? x; if (mine.has(y) && !got.has(y)) { got.add(y); sc += main(y) ? (state.w[all[y].id] ? 3 : 2) : 0.4; } }
     if (sc >= 2) { used.add(V.join('|')); out.push([sc - Math.abs(k - n) * 0.15, S.n, i - S.start + 1]); }
   }
   // Greedy: together the choices should hold every main word of the verse, so that no single known word gives the answer away.
-  const top = out.sort((a, b) => b[0] - a[0]).slice(0, 80), left = new Set([...mine].filter(main)), res: [number, number][] = [];
+  const size = (o: [number, number, number]) => Math.sign(vr[ss[o[1] - 1].start + o[2] - 1].length - n), sorted = out.sort((a, b) => b[0] - a[0]), top = [...sorted.filter((o) => size(o) < 0).slice(0, 40), ...sorted.filter((o) => size(o) >= 0).slice(0, 50)], left = new Set([...mine].filter(main)), res: [number, number][] = [];
   while (top.length && res.length < 14) {
-    let bi = 0, bs = -1; top.forEach(([sc, a, b], i) => { const g = vr[ss[a - 1].start + b - 1].flat().filter((x) => left.has(all[x].al ?? x)).length * 4 + sc; if (g > bs) { bs = g; bi = i; } });
+    let bi = 0, bs = -1; const want = res.length % 2 ? -1 : 1, has = top.some((o) => (size(o) < 0 ? -1 : 1) === want); // one shorter, one longer in turn
+    top.forEach((o, i) => { const [sc, a, b] = o; if (has && (size(o) < 0 ? -1 : 1) !== want) return; const g = vr[ss[a - 1].start + b - 1].flat().filter((x) => left.has(all[x].al ?? x)).length * 4 + sc; if (g > bs) { bs = g; bi = i; } });
     const [, a, b] = top.splice(bi, 1)[0]; res.push([a, b]); if (res.length < 3) for (const x of vr[ss[a - 1].start + b - 1].flat()) left.delete(all[x].al ?? x);
   }
   return res;
+}
+/** The question "what does this verse say?": its translation and three others that share its words. The right one is as often the shortest
+ *  or the longest as any other, so its length says nothing. */
+export async function verseChoices(s: number, V: Verse, avoid = new Set<string>()): Promise<{ right: string; opts: string[]; by: string }> {
+  const R = checkSet([V]).texts[0], pool: { V: Verse; y: string }[] = [], top: Verse[] = [];
+  const take = (x: Verse | undefined) => { if (!x) return; const y = checkSet([x]).texts[0]; if (y && similar(y, R) < 0.6 && !pool.some((o) => similar(o.y, y) > 0.6)) pool.push({ V: x, y }); };
+  const near = await lookalikes(s, V.n); let miss = 0; for (const [a, v] of near) { if (pool.length === 9 || miss > 2) break; if (avoid.has(`${a}:${v}`)) continue; try { take((await surah(a))[v - 1]); } catch { miss++; /* offline */ } }
+  const n = V.t.length; if (pool.length < 3) for (const x of shuffle((await surah(s)).filter((y) => y.n !== V.n && y.t.length >= 2 && !avoid.has(`${s}:${y.n}`))).sort((a, b) => Math.abs(a.t.length - n) - Math.abs(b.t.length - n))) { if (pool.length >= 5) break; take(x); }
+  const shorter = pool.filter((o) => o.y.length < R.length), longer = pool.filter((o) => o.y.length >= R.length); let k = Math.floor(Math.random() * 4);
+  k = Math.max(3 - longer.length, Math.min(k, shorter.length)); top.push(...[...shorter.slice(0, k), ...longer.slice(0, 3 - k)].map((o) => o.V));
+  const set = checkSet([V, ...top]); return { right: set.texts[0], opts: shuffle(set.texts), by: TRANSLATORS[set.id].name };
 }
 const SMALL = new Set('the and most who whom which that those they them their will have has had was were are his her your our you for from with not this then those çok ile için olan onlar onların onları sizin sizi bizim kimse kimseler şey var'.split(' '));
 /** Words to look for in a verse: main words with a meaning of their own here. The ones you do not remember yet come first. */

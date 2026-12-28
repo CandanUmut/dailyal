@@ -19,7 +19,8 @@ async function live(days: number, first: number, skip: number, seed: number, log
     for (S.i = 0; S.i < S.cards.length; S.i++) {
       const c = S.cards[S.i]; n++;
       if (c.k === 'verse') st().lv[`${c.s}:${c.v}`] = d;
-      if (c.k === 'word') { M.learn(c.id, d); half.set(c.id, 1.6); news.push(c.id); expect(taught).not.toContain(c.id); taught.push(c.id); if (/^(p|pr):|#/.test(c.id)) out.small++; else out.main++; expect(c.p.t.length).toBeGreaterThan(0); }
+      if (c.k === 'word' && c.from === 'again') { expect(st().w[c.id].m).toBeGreaterThan(3); out.hard = (out.hard || 0) + 1; }
+      if (c.k === 'word' && c.from !== 'again') { M.learn(c.id, d); half.set(c.id, 1.6); news.push(c.id); expect(taught).not.toContain(c.id); taught.push(c.id); if (/^(p|pr):|#/.test(c.id)) out.small++; else out.main++; expect(c.p.t.length).toBeGreaterThan(0); }
       if (c.k === 'q') {
         expect(c.q.p.t.length).toBeGreaterThan(0); expect(new Set(c.q.opts).size).toBe(4); expect(c.q.opts).toContain(c.q.right);
         const m = st().w[c.q.id], h = half.get(c.q.id) || 1.5, pr = c.q.first || c.q.again ? 0.92 : Math.max(0.25, 0.25 + 0.75 * 2 ** (-(d - m.l) / h)), ok = R() < pr; if (!c.q.first && !c.q.again) { out.rv = (out.rv || 0) + 1; if (ok) out.rt = (out.rt || 0) + 1; }
@@ -46,7 +47,7 @@ test('a new learner, 120 days, misses 1 day in 7: no word taught twice, reviews 
   M.replace(M.blank()); M.state.mig = 4;
   const r = await live(120, D0, 1 / 7, 7, true), c = M.counts();
   console.log('FIRST', r.taught.slice(0, 50).join(' ')); for (const id of ['l:min#P', 'l:fiY#P']) expect(r.taught.indexOf(id)).toBeLessThan(25);
-  console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
+  console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, hard: r.hard, inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
   expect(r.same).toBe(0); expect(Math.max(...r.due)).toBeLessThan(110); expect(r.due.slice(-20).reduce((a, b) => a + b) / 20).toBeLessThan(75); expect(never(r.end)).toBe(0);
   expect(M.duePassages(r.end).length).toBeLessThan(15);
   expect(r.main).toBeGreaterThan(r.small); expect(c.rem).toBeGreaterThan(180); expect(Math.max(...r.cards)).toBeLessThan(75);
@@ -59,6 +60,6 @@ test('old progress: nothing is lost, the backlog shrinks, 90 days', async () => 
   const n = await (await import('../src/scripts/progress')).ready(); const c0 = M.counts(), due0 = M.dueList(await M.itemById(), day).length;
   expect(Object.keys(M.state.w).length).toBeGreaterThanOrEqual(words - 5); expect(M.state.lv).toEqual(old.lv); expect(M.state.r).toEqual(old.r);
   const r = await live(90, day, 1 / 7, 11, true), c = M.counts(); let k = r.due.findIndex((x: number) => x <= 25);
-  console.log('OLD', JSON.stringify({ right: r.right, really: r.really, k, lastDue: r.due.at(-1), inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, main: r.main, small: r.small, rem: c.rem, solid: c.solid, due30: r.due[29], due60: r.due[59] }), n, 'of', words, c0, 'waiting', due0, 'caught up after', k, 'study days', { main: r.main, small: r.small, cards: Math.max(...r.cards) }, c);
+  console.log('OLD', JSON.stringify({ right: r.right, really: r.really, k, lastDue: r.due.at(-1), hard: r.hard, inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, main: r.main, small: r.small, rem: c.rem, solid: c.solid, due30: r.due[29], due60: r.due[59] }), n, 'of', words, c0, 'waiting', due0, 'caught up after', k, 'study days', { main: r.main, small: r.small, cards: Math.max(...r.cards) }, c);
   expect(never(r.end)).toBe(0); expect(M.duePassages(r.end).length).toBeLessThan(15); expect(r.due.slice(-10).reduce((a, b) => a + b) / 10).toBeLessThan(due0 / 2); expect(c.rem).toBeGreaterThan(c0.rem + 80);
 }, 60000);

@@ -1,7 +1,7 @@
 // Loads the generated data files (public/data/, built by scripts/data/build-data.mjs). Cached per page.
 import { base } from './util';
 
-export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string }; al?: number; hm?: 1 };
+export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string }; al?: number; hm?: 1; /** set when the form shown is not "he did" */ fl?: string };
 export type Surah = { n: number; ar: string; tname: string; en: string; tr: string; trMean: string | null; enMean: string | null; ayas: number; type: string; order: number; rukus: number; start: number };
 /** A word in a verse: [item indexes, Turkish meaning here, English meaning here, root, grammar: 'ASPECT|PERSON|PASSIVE' for verbs, else the part of speech] */
 /** [5], when present: a review flag on the Turkish meaning of this place (shifted | voice | person | wrong). */
@@ -29,8 +29,10 @@ async function phrasePlaces(it: Item): Promise<Place[]> {
   return out;
 }
 /** A verse of the surah you are studying, as a place. */
-export const placeOf = (s: number, V: Verse, w: number): Place => ({ s, v: V.n, w, n: V.t.length, t: V.t, g: V.w.map((x) => [x[2], x[1]]), en: V.en, tr: V.tr, r: V.e113 });
+export const placeOf = (s: number, V: Verse, w: number): Place => ({ s, v: V.n, w, n: V.t.length, t: V.t, g: under(V), en: V.en, tr: V.tr, r: V.e113 });
 export const surahs = () => load<Surah[]>('surahs.json');
+/** Meanings under the words of a verse; a doubtful Turkish one gets a mark (explained by flagNote). */
+export const under = (V: Verse) => V.w.map((w) => [w[2], w[1] ? w[1] + (w[5] ? ' ⁎' : '') : w[1]] as [string | null, string | null]);
 /** Twelve real forms of one verb: 'PERF|3MS' → [word, surah, verse]. */
 export const verbTable = () => load<{ id: string; f: Record<string, [string, number, number]> }>('forms.json');
 export const vreq = () => load<number[][][]>('vreq.json');
