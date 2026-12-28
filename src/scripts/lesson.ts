@@ -239,7 +239,7 @@ document.addEventListener('click', async (e) => {
   L = next; S = (await surahs())[L.s - 1]; vs = await surah(L.s);
   for (const V of vs) ctx.set(`${L.s}:${V.n}`, V);
   for (const tk of L.teach) if (!ctx.has(`${tk.s}:${tk.v}`)) ctx.set(`${tk.s}:${tk.v}`, (await surah(tk.s))[tk.v - 1]);
-  const pools = new Map<number, string[]>();
+  const pools = new Map<number, string[]>([[L.s, await surahPool(L.s)]]); // always today's surah: some days teach only words from elsewhere
   for (const tk of L.teach) if (!pools.has(tk.s)) pools.set(tk.s, await surahPool(tk.s));
   pq = L.teach.map((tk) => { const V = vOf(tk), g = quizGloss(V.w[tk.i]); return { key: tokKey(tk.s, tk.v, tk.i), s: tk.s, v: tk.v, i: tk.i, right: g, opts: optionsFor(g, [...pools.get(tk.s)!, ...pools.get(L.s)!]), tries: 0, item: lemmaOf(V.w[tk.i], all).id }; });
   renderTop();

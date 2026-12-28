@@ -70,7 +70,7 @@ export async function openWordSheet(s: number, v: number, i: number) {
   if (lix >= 0) {
     const uses = await otherUses(lix, { s, v, gloss: pick(w[1], w[2]) });
     const el = $('#sh-uses'); if (!el) return;
-    el.innerHTML = `<div class="lh">${t('shOther')}</div>` + (uses.length ? `<p class="note">${t('shOtherSub')}</p>` + uses.map((u) => `<div class="use">${verseHtml(u.V, null, { mark: u.w })}<p><b>${esc(u.gloss)}</b> <span class="ref">${u.s}:${u.v}</span></p><p class="tl note">${esc(trText(u.V))}</p><div class="row" style="justify-content:flex-end;gap:8px">${playBtn(u.s, u.v, t('play'), 'sm')}<a class="btn quiet" href="${base()}listen/?v=${u.s}:${u.v}">${t('listen')}</a></div></div>`).join('') + `<p class="src">${t('srcAk')} · ${esc(trName())}</p>` : `<p class="note">${t('shOnly')}</p>`);
+    el.innerHTML = `<div class="lh">${t('shOther')}</div>` + (uses.length ? `<p class="note">${t('shOtherSub')}</p>` + uses.map((u) => `<div class="use">${verseHtml(u.V, null, { mark: u.w })}<p><b>${esc(u.gloss)}</b> <span class="ref">${u.s}:${u.v}</span></p><p class="tl note">${esc(trText(u.V))}</p><div class="row" style="justify-content:flex-end;gap:8px">${playBtn(u.s, u.v, t('play'), 'sm')}<a class="btn quiet" href="${base()}listen/?v=${u.s}:${u.v}">${t('listen')}</a></div></div>`).join('') + `<p class="src">${t('srcAk')} · ${esc(trName())}</p>` : `<p class="note">${t(lemma!.n > 1 ? 'shSame' : 'shOnly')}</p>`);
   }
 }
 
