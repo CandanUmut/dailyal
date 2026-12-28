@@ -92,17 +92,19 @@ function cardWord(c: Card & { k: 'word' }, ps: Place[]) {
   return h + dock('next', t('next'));
 }
 /** The by-ear step of a passage: play it, then choose which of four meanings was in it. */
-const earStep = (e: Ear) => `<p class="note">${e.heard ? '' : t('earS')}</p><div class="tablet"><div class="earbox">${pBtn('range', t('listenV'), true)}</div></div><div class="center">${speeds()}</div>${e.heard ? `<h2 class="ask two">${t(e.m ? 'earMT' : 'earT')}</h2><div class="opts">${e.opts.map((o, i) => `<button class="opt ${e.m ? 'sm' : ''}" data-a="earans" data-k="${i}">${esc(o)}</button>`).join('')}<button class="opt quiet" data-a="earans" data-k="-1">${t('idk')}</button></div>${e.m ? `<p class="src">${esc(e.m)}</p>` : ''}` : ''}<p class="center"><button class="linkbtn" data-a="earskip">${t('cantListen')}</button></p>`;
+const earStep = (e: Ear) => `${e.heard ? `<div class="prow">${pBtn('range', t('listenV'))}${speeds()}</div>` : `<p class="note">${t('earS')}</p><div class="tablet"><div class="earbox">${pBtn('range', t('listenV'), true)}</div></div><div class="center">${speeds()}</div>`}${e.heard ? `<h2 class="ask two">${t(e.m ? 'earMT' : 'earT')}</h2><div class="opts">${e.opts.map((o, i) => `<button class="opt ${e.m ? 'sm' : ''}" data-a="earans" data-k="${i}">${esc(o)}</button>`).join('')}<button class="opt quiet" data-a="earans" data-k="-1">${t('idk')}</button></div>${e.m ? `<p class="src">${esc(e.m)}</p>` : ''}` : ''}<p class="center"><button class="linkbtn" data-a="earskip">${t('cantListen')}</button></p>`;
 const earFb = (e: Ear, V: Verse) => { const ok = e.chosen === e.right; return `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(e.chosen ? 'tapNo' : 'idkSaidAr')}</b>${e.m ? `<span>${esc(e.right)}</span>` : `<span><span class="ar">${esc(V.t[e.i])}</span> ${esc(e.right)}</span>`}${!ok && e.chosen ? `<span class="note">${t('youChose', { x: esc(e.chosen) })}</span>` : ''}</div>`; };
 const asksEar = (e: Ear | undefined): e is Ear => !!e && listening() && e.chosen == null;
 function cardNv(c: Card & { k: 'nv' }, V: Verse) {
   const read = c.read || !listening(), ans = c.chosen != null, ok = c.chosen === c.right, key = `${c.nv.s}:${c.nv.v}`;
   let h = `<h1 class="ask">${t(c.nv.back ? 'nvBackT' : 'nvT')}</h1>`;
   if (!ans) {
-    h += `<p class="note">${read ? t('nvRead') : t('nvS')}</p>`;
+    // Once you have heard it the player gets small, so that the choices fit on the screen.
+    const small = !read && !!c.heard; if (!small) h += `<p class="note">${read ? t('nvRead') : t('nvS')}</p>`;
     if (c.nv.unknown.length) h += `<p class="help">${t('nvHelp')} ${c.nv.unknown.map((i) => `<span class="ar big-ar">${esc(V.t[i])}</span>`).join(' · ')}</p>`;
-    h += `<div class="tablet">${read ? line(V.t, { key, end: V.n, cls: 'c' }) : `<div class="earbox">${pBtn('nvplay', t('listenV'), true)}</div>`}</div>`;
-    if (!read) h += `<div class="center">${speeds()}</div>`;
+    if (small) h += `<div class="prow">${pBtn('nvplay', t('listenV'))}${speeds()}</div>`;
+    else h += `<div class="tablet">${read ? line(V.t, { key, end: V.n, cls: 'c' }) : `<div class="earbox">${pBtn('nvplay', t('listenV'), true)}</div>`}</div>`;
+    if (!read && !small) h += `<div class="center">${speeds()}</div>`;
     if (read || c.heard) h += `<div class="opts">${c.opts!.map((o, i) => `<button class="opt sm" data-a="nvans" data-k="${i}">${esc(o)}</button>`).join('')}<button class="opt sm quiet" data-a="nvans" data-k="-1">${t('idk')}</button></div><p class="src">${esc(c.by!)}</p>`;
     else h += `<p class="note center">${t('nvListenFirst')}</p>`;
     if (!read) h += `<p class="center"><button class="linkbtn" data-a="nvread">${t('cantListen')}</button></p>`;
@@ -163,23 +165,30 @@ async function prepNv(c: Card & { k: 'nv' }) {
 
 /** Shows the choices of a question that waited for you to say the meaning first. */
 function reveal(c: Card) { if (c.k !== 'q' || S.cards[S.i] !== c || c.q.chosen != null || c.q.ready) return; c.q.ready = 1; const l = $('#late'); if (l) l.hidden = false; $('#think')?.remove(); store(); }
+/** What a card needs before it can be shown. The next card is prepared while you look at this one, so there is no wait after "Next". */
+const prepared = new WeakMap<Card, Promise<void>>();
+const prep = (c: Card) => { let p = prepared.get(c); if (!p) { p = prepNow(c); prepared.set(c, p); p.catch(() => prepared.delete(c)); } return p; };
+async function prepNow(c: Card) {
+  if (c.k === 'nv') await prepNv(c);
+  else if (c.k === 'find' && !c.today && !c.shown && asksEar(c.ear) && !c.ear.m && !c.ear.heard) try { c.ear = (await earVerse(c.s, (await surah(c.s)).slice(c.a - 1, c.b))) || c.ear; } catch { /* offline: the word question stays */ }
+}
 async function render() {
   const c = S.cards[S.i], el = $('#lesson')!; let body = '';
   if (!c) body = await cardEnd();
   else if (c.k === 'q') {
-    // A missed word comes back with other wrong choices, so it cannot be found by elimination.
-    if (c.q.again && !c.q.mixed) { const y = await makeQ(c.q.id, { mode: c.q.mode, place: c.q.p }); if (y && y.right === c.q.right) c.q.opts = y.opts; c.q.mixed = 1; }
+    // A missed word comes back with other wrong choices and in another verse, so it cannot be found by elimination.
+    if (c.q.again && !c.q.mixed) { const y = await makeQ(c.q.id, { mode: c.q.mode, salt: 3 }); if (y && y.right === c.q.right && y.mode === c.q.mode) { c.q.opts = y.opts; if (!S.cards.some((z) => z.k === 'nv' && z.nv.s === y.p.s && z.nv.v === y.p.v)) c.q.p = y.p; } c.q.mixed = 1; }
     body = cardQ(c);
   }
   else if (c.k === 'verse') { const V = (await surah(c.s))[c.v - 1]; body = cardVerse(c, V, trText(V)); }
   else if (c.k === 'word') body = cardWord(c, await places(byId.get(c.id)!));
-  else if (c.k === 'find' && !c.today && !c.shown && asksEar(c.ear) && !c.ear.m && !c.ear.heard) { const vs = (await surah(c.s)).slice(c.a - 1, c.b); try { c.ear = (await earVerse(c.s, vs)) || c.ear; } catch { /* offline: the word question stays */ } store(); body = cardFind(c, vs); }
-  else if (c.k === 'find') body = cardFind(c, (await surah(c.s)).slice(c.a - 1, c.b));
+  else if (c.k === 'find') { await prep(c); store(); body = cardFind(c, (await surah(c.s)).slice(c.a - 1, c.b)); }
   else if (c.k === 'forms') body = await cardForms();
   else if (c.k === 'who') body = await cardWho(c);
-  else if (c.k === 'nv') { await prepNv(c); body = cardNv(c, (await surah(c.nv.s))[c.nv.v - 1]); }
+  else if (c.k === 'nv') { await prep(c); body = cardNv(c, (await surah(c.nv.s))[c.nv.v - 1]); }
   el.innerHTML = head() + `<div class="cardin ${shown === S.i ? '' : 'new'}">${body}</div>`;
   if (c?.k === 'q' && c.q.chosen == null && !c.q.ready && !c.q.first) window.setTimeout(() => reveal(c), c.q.mode === 'recall' ? 6000 : 4000);
+  const nx = S.cards[S.i + 1]; if (nx) prep(nx).catch(() => { /* tried again when it is shown */ });
   shown = S.i; el.dataset.card = c ? c.k : 'end';
   for (const e of el.querySelectorAll<HTMLElement>('[data-trk]')) { const [s, v] = e.dataset.trk!.split(':').map(Number); surah(s).then((vs) => { e.textContent = trText(vs[v - 1]); }); }
 }

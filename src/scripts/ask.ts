@@ -17,6 +17,7 @@ const small = (x: Item) => x.k !== 'l' || x.id.includes('#');
 /** Small words are compared whole: "not" and "did not", or "in" and "by, in", could both be right. */
 const whole = (x: Item) => mean(x).toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^\p{L}'-]+/u).filter((w) => w && !/^(the|a|of|bir)$/.test(w));
 export const clash = (x: Item, y: Item) => {
+  if (x.k === 'ph' && y.k === 'ph') return mean(x) === mean(y) || mean(x).includes(mean(y)) || mean(y).includes(mean(x));
   if (small(x) || small(y)) { const W = new Set(whole(x)); if (whole(y).some((w) => W.has(w))) return true; }
   const A = new Set(words(mean(x))), sens = (lang() === 'tr' ? x.senses?.tr : x.senses?.en)?.flatMap(([g]) => words(g)) || []; sens.forEach((w) => A.add(w)); return mean(x) === mean(y) || words(mean(y)).some((w) => A.has(w) || (w.length > 2 && w.length < 5 && [...A].some((z) => z.length < 6 && (z.startsWith(w) || w.startsWith(z))))); };
 
@@ -27,12 +28,13 @@ async function wrong(x: Item, n: number, not = new Set<string>()): Promise<Item[
   const all = await items(), byId = await itemById(), k = kindOf(x);
   // Choices come first from words you are learning (you must tell them apart), then from words about as frequent.
   const mine = shuffle(Object.keys(state.w).map((id) => byId.get(id)).filter((y): y is Item => !!y && kindOf(y) === k));
-  const r0 = Math.max(0, (x.k === 'ph' ? 0 : x.r) - 60), near = x.k === 'ph' ? shuffle([...byId.values()].filter((y) => y.k === 'ph').slice(0, 60)) : shuffle(all.slice(r0, r0 + 220).filter((y) => kindOf(y) === k));
+  const share = x.k === 'ph' ? new Set(words(mean(x))) : null; // phrases: wrong choices that share a word come first
+  const r0 = Math.max(0, (x.k === 'ph' ? 0 : x.r) - 60), near = x.k === 'ph' ? shuffle([...byId.values()].filter((y) => y.k === 'ph').slice(0, 200)).sort((p, q) => Number(words(mean(q)).some((w) => share!.has(w))) - Number(words(mean(p)).some((w) => share!.has(w)))) : shuffle(all.slice(r0, r0 + 220).filter((y) => kindOf(y) === k));
   const any = shuffle(all.slice(0, 200).filter((y) => y.k === (x.k === 'ph' ? 'l' : x.k)));
   const out: Item[] = [];
   // One choice sounds like the right word, so you have to know it, not half-recognise it.
   const twin = x.k === 'l' && state.w[x.id]?.b ? shuffle(all.slice(0, 900).filter((y) => kindOf(y) === k && y.ar !== x.ar && alike(x.ar, y.ar) >= 0.66)).sort((a, b) => Number(!!state.w[b.id]) - Number(!!state.w[a.id])).slice(0, 4) : [];
-  for (const y of [...twin.slice(0, 1), ...mine, ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || not.has(y.id) || y.al != null || !mean(y) || y.ar === x.ar || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
+  for (const y of [...twin.slice(0, 1), ...(share ? [] : mine), ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || not.has(y.id) || y.al != null || !mean(y) || y.ar === x.ar || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
   return out;
 }
 export const listening = () => state.set.quiet !== dayQuiet();

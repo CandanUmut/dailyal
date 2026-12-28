@@ -3,7 +3,8 @@
 export const PART_MEANING = {
   // لَمْ: the source writes its meaning inside the verb after it ("doğurmadı"), so the word itself has no gloss of its own.
   'l:lam#NEG': ['did not', '-medi, -madı'],
-  'p:wa': ['and', 've'], 'p:fa': ['so, then', 'böylece, sonra'], 'p:al': ['the', 'belirli kılar (bir ev değil, o ev)'], 'p:bi': ['with, by, in', 'ile, -de, -e'],
+  'l:maA#PREV': ['only (in إِنَّمَا)', 'ancak (إِنَّمَا içinde)'],
+  'p:wa': ['and', 've'], 'p:fa': ['so, then', 'böylece, sonra'], 'p:al': ['the', 'o bilinen (belirlilik)'], 'p:bi': ['with, by, in', 'ile, -de, -e'],
   'p:la': ['for, to', 'için, -e'], 'p:ka': ['like, as', 'gibi'], 'p:a': ['asks a question', 'soru: … mı?'], 'p:sa': ['will (soon)', '-ecek'],
   'p:ya': ['O! (calling)', 'ey! (çağırma)'], 'p:ha': ['O! (with ayyuhā)', 'ey! (ayyuhā ile)'], 'p:ta': ['by (in an oath)', 'andolsun (yemin)'],
   'pr:1S': ['I, me, my', 'ben, beni, benim'], 'pr:1P': ['we, us, our', 'biz, bizi, bizim'], 'pr:2MS': ['you, your (one man)', 'sen, seni, senin (erkek)'], 'pr:2FS': ['you, your (one woman)', 'sen, seni, senin (kadın)'],

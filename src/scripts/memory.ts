@@ -49,10 +49,11 @@ export function dueList(byId: Map<string, Item>, day: number, st = state): strin
 /** How many new words today: 1 to 3 while reviews pile up (chosen by simulation, test/days.test.ts), but never none. */
 export function budget(due: number, p = pace()) { const over = due - CAP; return Math.min(p, over > 20 ? 1 : over > 10 ? 2 : over > 0 ? 3 : p); }
 /** Weeks until the pile is gone (6 study days a week), from simulations: with 87% right it shrinks by about 11 a day, with 72% by about 3.
- *  With enough answers in the last 7 days your own rate is used; before that, the whole range. */
+ *  Your own rate of the last 7 days counts more and more as answers come in, so the estimate narrows without jumping. */
 export function weeksLeft(due: number, r: { a: number; r: number }): [number, number] {
   const over = Math.max(0, due - CAP), net = (x: number) => Math.min(12, Math.max(2, 3 + ((x - 0.72) / 0.15) * 8)), wk = (n: number) => over / n / 6;
-  const [lo, hi] = r.a >= 40 ? [wk(net(r.r)) * 0.75, wk(net(r.r)) * 1.55] : [wk(11), wk(2.2)]; const a = Math.max(1, Math.round(lo)); return [a, Math.max(a + 1, Math.round(hi))];
+  const w = Math.min(1, r.a / 200), x = net((0.78 * 80 + r.r * r.a) / (80 + r.a)), [lo, hi] = [wk(x) * (0.5 + 0.25 * w), wk(x) * (2.6 - 1.05 * w)]; // the more answers, the narrower
+  const a = Math.max(1, Math.round(lo)); return [a, Math.max(a + 1, Math.round(hi))];
 }
 
 /** First answer to a word on a day. */

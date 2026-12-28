@@ -223,6 +223,8 @@ for (const it of items) {
     // An ending (ـهُمْ) is shown only where it is joined to a word, never on the separate pronoun (هُمْ).
     if (it.k === 'pr' && W.items.length < 2) continue;
     const V = verseMap.get(`${W.s}:${W.v}`), len = V.cw.length; if (seenV.has(V.key)) continue; seenV.add(V.key);
+    // The source's English for بِعَزِيزٍ here is "great", but the verse says "not difficult": not used as an example.
+    if (V.key === '14:20' || V.key === '35:17') continue;
     const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || !g?.tr) continue;
     const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
     const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;

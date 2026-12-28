@@ -45,7 +45,8 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   const fat = [...here.values()].filter((o) => o.s === 1);
   if (!fat.length) for (const [a, v] of done) { if (vr[ss[a - 1].start + v - 1].flat().some((ix) => free(canonOf(all, all[ix])))) await look(a, (await surah(a))[v - 1], 0); }
   const room = Math.max(1, fat.length ? Math.round(N * 0.6) : Math.round(N * 0.4)), worth = (x: Item) => (near.get(x.id) || 0) * 1.2 + Math.log2(x.n) * 1.5;
-  const list = fat.length ? fat : [...here.values()].filter((o) => (N < 3 ? o.x.n >= 60 || (near.get(o.x.id) || 0) >= 3 : o.x.n >= USEFUL || (near.get(o.x.id) || 0) >= 3)).sort((a, b) => worth(b.x) + b.c - worth(a.x) - a.c);
+  // One new word a day (while you catch up): the most frequent one there is. A main word and a small word take turns; a rare word of your surah waits.
+  const list = N === 1 ? [] : fat.length ? fat : [...here.values()].filter((o) => (N < 3 ? o.x.n >= 60 || (near.get(o.x.id) || 0) >= 3 : o.x.n >= USEFUL || (near.get(o.x.id) || 0) >= 3)).sort((a, b) => worth(b.x) + b.c - worth(a.x) - a.c);
   for (const o of list) { if (out.length >= Math.min(room, N)) break; const V = (await surah(o.s))[o.v - 1]; if (free(o.x)) add(o.x, placeOf(o.s, V, o.i), 'surah'); }
   // The very frequent small words (مِن, فِى, و …) are in almost every verse: while any with 1,000+ places is left, more of them.
   const big = all.some((y) => y.al == null && y.n >= 1000 && free(y) && (y.k !== 'l' || isFn(y)));
@@ -55,7 +56,8 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   for (const y of all) {
     if (out.length >= N) break;
     if (y.al != null || !free(y) || y.n < 3) continue;
-    const sm = y.k !== 'l' || isFn(y); if (sm && (small >= most || (N === 1 && !skip.length && (dayNum() % 3 || y.id === 'p:al')))) continue;
+    const sm = y.k !== 'l' || isFn(y); if (sm && (small >= most || (N === 1 && !skip.length && (dayNum() % 2 || y.id === 'p:al')))) continue;
+    if (N === 1 && !skip.length && !sm && !(dayNum() % 2) && all.some((z) => z.al == null && z.n >= 300 && z.id !== 'p:al' && free(z) && (z.k !== 'l' || isFn(z)))) continue;
     if (y.k !== 'l' && joined >= mostJ && !skip.length) continue;
     const ps = await places(y); if (!ps.length) continue;
     add(y, ps[0], 'freq'); if (sm) small++; if (y.k !== 'l') joined++;
@@ -75,6 +77,9 @@ export async function newVerses(count: number, not: string[] = [], due = new Set
   // Verses with the same words (a refrain, 26:109 and 26:127) count as one: seen once, seen.
   const same = (i: number) => vr[i].join('|'), at = (k: string) => { const [s, v] = k.split(':').map(Number); return ss[s - 1].start + v - 1; };
   const seen = new Set([...Object.keys(state.lv), ...Object.keys(state.nv)].map((k) => same(at(k))));
+  // Nearly the same as a verse you have seen (19:36 is 3:51 with "and") is not new: more than 60% of the same words, or all its main words in one seen verse.
+  const setOf = (i: number) => new Set(vr[i].flat().map((x) => all[x].al ?? x)), old = [...Object.keys(state.lv), ...Object.keys(state.nv), ...Object.keys(state.sv), ...not].map((k) => setOf(at(k)));
+  const close = (i: number) => { const A = setOf(i), M = [...A].filter((x) => all[x].k === 'l' && !isFn(all[x])); return old.some((B) => { let c = 0; for (const x of A) if (B.has(x)) c++; return c / (A.size + B.size - c) > 0.6 || M.every((x) => B.has(x)); }); };
   const out: (NV & { sc: number })[] = [];
   for (const S of ss) for (let i = S.start; i < S.start + S.ayas; i++) {
     const V = vr[i]; if (V.length < 3 || V.length > 12) continue; const v = i - S.start + 1, key = `${S.n}:${v}`;
@@ -85,7 +90,7 @@ export async function newVerses(count: number, not: string[] = [], due = new Set
     out.push({ s: S.n, v, unknown, sc: use / Math.sqrt(V.length) - unknown.length * 0.8 + V.length * 0.12 });
   }
   out.sort((a, b) => b.sc - a.sc);
-  const pick: NV[] = [], su = new Set<number>(); for (const x of out) { if (pick.length >= count) break; const text = same(ss[x.s - 1].start + x.v - 1); if (su.has(x.s) || seen.has(text)) continue; su.add(x.s); seen.add(text); pick.push({ s: x.s, v: x.v, unknown: x.unknown }); }
+  const pick: NV[] = [], su = new Set<number>(); for (const x of out) { if (pick.length >= count) break; const text = same(ss[x.s - 1].start + x.v - 1); const g = ss[x.s - 1].start + x.v - 1; if (su.has(x.s) || seen.has(text) || close(g)) continue; old.push(setOf(g)); su.add(x.s); seen.add(text); pick.push({ s: x.s, v: x.v, unknown: x.unknown }); }
   return pick;
 }
 
