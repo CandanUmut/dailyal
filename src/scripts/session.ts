@@ -90,6 +90,8 @@ function cardQ(c: Card & { k: 'q' }) {
   h += `<div class="fb ${ok ? 'good' : q.chosen ? 'no' : 'idk'}" role="status"><b>${ok ? '✓ ' + t(far ? 'rightFar' : 'right') : t(q.chosen ? (arab ? 'wrongIsAr' : 'wrongIs') : arab ? 'idkSaidAr' : 'idkSaid')}${ok ? '' : ` <span class="${arab ? 'ar' : ''}">${esc(q.right)}</span>`}</b><span class="note">${ok ? (q.first || q.again || S.early ? ''  : gap <= 1 ? t('nextIn1') : t('nextIn', { n: gap })) : `${q.chosen ? `${t('youChose', { x: '§' }).replace('§', arab ? `${arTr(q.chosen)}${choseMean(q)}` : esc(q.chosen))} · ` : ''}${!q.back ? t('nextIn1') : q.first || q.again || S.early ? t('comesBackSoon') : t('comesBack')}`}</span></div>`;
   // Raḥmān and raḥīm mixed up: both, side by side.
   const two = byId.get(PAIR[q.id] || ''); if (!ok && two && (q.chosen === mean(two) || q.chosen === face(two))) h += `<p class="help">${t('mixUp')} ${[x, two].map((y) => `<span class="nb"><span class="ar big-ar">${esc(y.ar)}</span> ${esc(mean(y))}</span>`).join(' · ')}</p>`;
+  // مَا taken for "not" where it is "what": both are meanings of the same letters.
+  const hom = !ok && q.mode !== 'reverse' && x.hm ? [...byId.values()].find((y) => y.id !== x.id && y.ar === x.ar && mean(y) === q.chosen) : undefined; if (hom) h += `<p class="help">${t('homo', { a: esc(mean(hom)), b: esc(q.right) }).replace('§', `<span class="ar big-ar">${esc(x.ar)}</span>`)}</p>`;
   h += proof(q.p, x, q.mode !== 'reverse' && x.k === 'l' && !x.id.includes('#') && !!here(q.p, x)) + alsoLine(x);
   return h + dock('next', t('next'));
 }
@@ -284,7 +286,6 @@ async function render() {
   else if (c.k === 'who') body = await cardWho(c);
   else if (c.k === 'nv') { await prep(c); body = cardNv(c, (await surah(c.nv.s))[c.nv.v - 1]); }
   el.innerHTML = head() + `<div class="cardin ${shown === S.i ? '' : 'new'}">${body}</div>`;
-  if (c?.k === 'q' && c.q.chosen == null && !c.q.ready && !c.q.first && c.q.mode !== 'listen') window.setTimeout(() => reveal(c), c.q.mode === 'recall' ? 6000 : 4000);
   const nx = S.cards[S.i + 1]; if (nx) prep(nx).catch(() => { /* tried again when it is shown */ });
   shown = S.i; el.dataset.card = c ? c.k : 'end';
   for (const e of el.querySelectorAll<HTMLElement>('[data-trk]')) { const [s, v] = e.dataset.trk!.split(':').map(Number); surah(s).then((vs) => { e.textContent = trText(vs[v - 1]); }); }

@@ -20,7 +20,7 @@ export async function earVerse(s: number, vs: Verse[]): Promise<Ear | undefined>
 const plainAr = (w: string) => w.normalize('NFD').replace(/[^\u0621-\u064A\u0671]/g, '').replace(/^[وف](?=.{3})/, '');
 /** Today's verses by ear: one of them is played, the choices are what the others say. Each verse needs a meaning of its own. */
 export async function earToday(s: number, vs: Verse[], V: Verse): Promise<Ear | undefined> {
-  const all = await items(), pick = [V], ok = (x: Verse) => { if (pick.some((y) => sameSense(all, x, y))) return false; const t = checkSet([...pick, x]).texts; return !!t[t.length - 1] && t.slice(0, -1).every((y) => similar(y, t[t.length - 1]) < 0.6); };
+  const all = await items(), pick = [V], ok = (x: Verse) => { if (pick.some((y) => sameSense(all, x, y)) || (!vs.includes(x) && x.w.some((w) => w[0].some((ix) => all[ix].id === 'l:walad')) /* "they attribute to the Most Merciful a son": what is denied elsewhere is no choice out of its context */)) return false; const t = checkSet([...pick, x]).texts; return !!t[t.length - 1] && t.slice(0, -1).every((y) => similar(y, t[t.length - 1]) < 0.6); };
   for (const x of shuffle(vs)) if (x !== V && ok(x)) pick.push(x);
   for (const [a, v] of await lookalikes(s, V.n)) { if (pick.length >= 4) break; if (a === s && vs.some((x) => x.n === v)) continue; try { const x = (await surah(a))[v - 1]; if (ok(x)) pick.push(x); } catch { /* not on the phone */ } }
   // Too few verses that look alike: others of the same surah, the ones about as long first.
@@ -216,7 +216,8 @@ export async function buildDay(start = true): Promise<Ses> {
     const taught = (id: string) => isMet(id) || nw.some((w) => w.id === id), a = V.vs[0].n, z = V.vs[V.vs.length - 1].n, pz = await puzzleOf(V.vs, taught, 0);
     cards.push({ k: 'find', key: passKey(V.s, a, z), s: V.s, a, b: z, qs: pz ? [] : await toFind(V.vs, 2, { known: taught }), at: 0, ok: 0, ...(pz ? { pz } : {}), today: 1, shown: 1, sec: 'practice' });
     // The goal of the lesson, last: the same verses once more, only by ear.
-    const e: Ear[] = []; if (listening()) for (const x of shuffle(V.vs)) { const y = await earToday(V.s, V.vs, x); if (y) e.push(y); }
+    const e: Ear[] = []; let ord = shuffle(V.vs); while (ord.length > 1 && ord.every((x, i) => x === V.vs[i])) ord = shuffle(ord); // never in the order just studied
+    if (listening()) for (const x of ord) { const y = await earToday(V.s, V.vs, x); if (y) e.push(y); }
     if (e.length) cards.push({ k: 'ears', s: V.s, e, at: 0, sec: 'practice' });
     // "In a verse you have not studied" is not said where it is nearly one of today's verses (37:182 is 1:2 with "and").
     for (const c of cards) if (c.k === 'q' && !V.vs.some((x) => x.n === (c as Card & { k: 'q' }).q.p.v && V.s === (c as Card & { k: 'q' }).q.p.s)) { const T = new Set(c.q.p.t.map(plainAr)); if (V.vs.some((x) => { const m = new Set(x.t.map(plainAr)); return [...T].filter((w) => m.has(w)).length / T.size >= 0.7; })) c.q.near = 1; }

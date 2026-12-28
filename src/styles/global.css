@@ -71,6 +71,7 @@ main { padding-top: 8px; padding-bottom: 24px; }
 .q .w.l .wa { border-bottom: 2px dotted var(--rule-strong); }
 .q .w.this .wa { border-bottom-color: var(--accent); }
 .q .w.on .wa { border-bottom: 3px solid var(--accent); }
+.q:has(.w.this) .w.on:not(.this) .wa { border-bottom-color: transparent; background: color-mix(in srgb, var(--gold) 30%, transparent); border-radius: 8px; } /* the word being recited is not taken for the word that is asked */
 .q .wg { font: 400 13px/1.25 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: var(--ink-soft); max-width: 104px; padding: 9px 0 8px; text-align: center; }
 .q .end { font-size: 24px; color: var(--ink-soft); }
 .q .last { white-space: nowrap; } .q .last .w { white-space: normal; }
