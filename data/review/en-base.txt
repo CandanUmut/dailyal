@@ -7,7 +7,7 @@ l:jaA^'a ; come ; came, come
 l:Eamila ; do ; do, did
 l:A^taY ; give ; gave, given
 l:ra'aA ; see ; see, saw
-l:$aA^'a ; will ; wills
+l:$aA^'a ; wish, will ; wills
 l:xalaqa ; create ; created
 l:>anzala ; reveal, send down ; revealed, sent down
 l:ka*~aba ; deny ; denied, deny
@@ -16,7 +16,7 @@ l:>araAda ; intend, desire ; intends, desires
 l:>arosala ; send ; sent, sends
 l:>axa*a ; take ; took, take
 l:{t~axa*a ; take ; take, taken
-l:Zalama ; wrong ; wronged
+l:Zalama ; do wrong ; wronged
 l:wajada ; find ; find, found
 l:>axoraja ; bring forth ; brings forth, bring forth
 l:faEala ; do ; do, did
@@ -59,7 +59,7 @@ l:naj~aY` ; save ; saved
 l:rad~a ; return, send back ; returned, sent back
 l:*ahaba ; go ; went, go
 l:nasiYa ; forget ; forgot, forget
-l:{sotawaY`^ ; be equal, establish ; equal, established
+l:{sotawaY`^ ; be equal, be established ; equal, established
 l:qaAma ; stand ; stand, stood
 l:kafaY` ; be sufficient ; sufficient
 l:nahaY` ; forbid ; forbid, forbidden
@@ -103,7 +103,7 @@ l:kal~ama ; speak ; spoke, speak
 l:saEaY` ; strive ; strives
 l:sabaqa ; precede ; preceded
 l:nafaxa ; blow ; blown
-l:*uk~ira ; remind ; reminded
+l:*uk~ira ; be reminded ; reminded
 l:>uxofiYa ; conceal, hide ; conceal, hidden
 l:m~at~aEo ; bestow, let enjoy ; bestowed, enjoyment
 l:niEoma ; how excellent ; excellent
@@ -148,7 +148,7 @@ l:qaEada ; sit ; sit, sat
 l:saqaY` ; give to drink ; give drink, given to drink
 l:waqaEa ; fall ; fell
 l:xar~a ; fall ; fell, fall
-l:yunZaru ; give respite ; respite
+l:yunZaru ; be given respite ; respite
 l:yuwqinu ; be certain ; certain
 l:{SoTafaY` ; choose ; chosen
 l:{sota_#o*ana ; ask permission ; ask permission, permission
@@ -641,3 +641,4 @@ l:{sotuHofiZu ; entrust ; entrusted
 l:{t~asaqa ; become full ; becomes full
 l:{zodujira ; repel ; repelled
 l:{z~ay~anato ; beautify ; beautified
+l:>ay~uhaA ; O you ; o you
