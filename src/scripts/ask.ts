@@ -5,7 +5,7 @@ import { items, itemById, places, canonOf, type Item, type Place } from './data'
 import { lang } from './i18n';
 import { shuffle } from './util';
 export type Mode = 'read' | 'ear' | 'recall' | 'reverse';
-export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1 };
+export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1; back?: 1 };
 export const mean = (x: Item) => (x.c ? (lang() === 'tr' ? x.c.tr || x.c.en : x.c.en || x.c.tr) : '');
 /** The Arabic shown on a card: for pronouns the attached form, which is what you hear most. */
 export const face = (x: Item) => x.ar;
@@ -13,7 +13,12 @@ const RUNG: Mode[] = ['read', 'ear', 'recall', 'ear', 'reverse', 'ear', 'recall'
 const kindOf = (x: Item) => (x.k !== 'l' ? x.k : x.id.includes('#') ? 'fn' : x.pos === 'V' ? 'v' : x.pos === 'PN' ? 'pn' : 'n');
 const words = (g: string) => g.toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^\p{L}']+/u).filter((w) => w.length > 2 && !/^(the|and|for|ile|bir|you|not)$/.test(w)).map((w) => w.slice(0, 5));
 /** Meanings that could also be right are never offered as wrong choices. */
-const clash = (x: Item, y: Item) => { const A = new Set(words(mean(x))), sens = (lang() === 'tr' ? x.senses?.tr : x.senses?.en)?.flatMap(([g]) => words(g)) || []; sens.forEach((w) => A.add(w)); return mean(x) === mean(y) || words(mean(y)).some((w) => A.has(w)); };
+const small = (x: Item) => x.k !== 'l' || x.id.includes('#');
+/** Small words are compared whole: "not" and "did not", or "in" and "by, in", could both be right. */
+const whole = (x: Item) => mean(x).toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^\p{L}'-]+/u).filter((w) => w && !/^(the|a|of|bir)$/.test(w));
+export const clash = (x: Item, y: Item) => {
+  if (small(x) || small(y)) { const W = new Set(whole(x)); if (whole(y).some((w) => W.has(w))) return true; }
+  const A = new Set(words(mean(x))), sens = (lang() === 'tr' ? x.senses?.tr : x.senses?.en)?.flatMap(([g]) => words(g)) || []; sens.forEach((w) => A.add(w)); return mean(x) === mean(y) || words(mean(y)).some((w) => A.has(w)); };
 
 const bones = (s: string) => s.normalize('NFD').replace(/[^\u0621-\u064A]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ت').replace(/ا/g, '');
 /** How alike two words look and sound: shared letters in the same order (عمل / علم, أنزل / أرسل). */

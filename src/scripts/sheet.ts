@@ -33,12 +33,14 @@ export async function otherUses(ix: number, not: { s: number; v: number; gloss?:
   all.sort((a, b) => Number(my.has(b.s)) - Number(my.has(a.s)) || Number(b.s >= 78) - Number(a.s >= 78) || a.len - b.len);
   const cand = all.slice(0, 40), surahsNeeded = [...new Set(cand.map((p) => p.s))].slice(0, 10);
   const loaded = new Map(await Promise.all(surahsNeeded.map(async (s) => [s, await surah(s)] as const)));
+  // Small words: only meanings that come back (one-off entries are often shifted: فِى = "go" in 105:2).
+  const x = (await items())[ix], ok = x.id.includes('#') ? new Set((x.senses ? [...x.senses.tr, ...x.senses.en] : []).map(([g]) => stemKey(g))) : null;
   const seen = new Set<string>(not?.gloss ? [stemKey(not.gloss)] : []), out: Use[] = [];
   for (const p of cand) {
     const vs = loaded.get(p.s); if (!vs) continue;
     const V = vs[p.v - 1], g = quizGloss(V.w[p.w]);
     const key = stemKey(g);
-    if (!g || seen.has(key)) continue;
+    if (!g || seen.has(key) || (ok && !ok.has(key))) continue;
     seen.add(key); out.push({ s: p.s, v: p.v, w: p.w, gloss: g, V });
     if (out.length === n) break;
   }

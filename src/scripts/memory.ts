@@ -66,6 +66,8 @@ export function review(id: string, ok: boolean, day: number, early = false) {
   rollDay(); if (!(early && ok)) answer(id, ok, day);
   state.day.rv = (state.day.rv || 0) + 1; bump(0); if (!ok) bump(1); save();
 }
+/** "I know this already": no first lesson; the word is checked in 5 days and counts as remembered only after three right answers. */
+export function claim(id: string, day: number, st = state) { if (!st.w[id]) st.w[id] = { b: 2, due: day + INTERVALS[2], f: day, l: day, n: 0, m: 0 }; }
 export function learn(id: string, day: number, st = state) { if (!st.w[id]) st.w[id] = { b: 0, due: day + 1, f: day, l: day, n: 0, m: 0 }; }
 
 /** Studied verses come back by ear: after 2 days, 10 days, 45 days, then twice a year. One missed word: back to the start. */

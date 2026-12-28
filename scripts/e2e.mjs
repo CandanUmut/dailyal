@@ -2,6 +2,7 @@
 // Run `npm run build` first. Usage: node scripts/e2e.mjs [screenshot dir] [pages|flows]
 // Fails on any page error, console error, sideways overflow, or tap target under 48px; goes through a whole study,
 // leaves and comes back, extra practice, placement, and backup/restore by tapping.
+let knew = 0;
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -60,6 +61,9 @@ async function study(p, name, stop = 999) {
     if (await p.$('.earbox [data-a=word]')) { const gone = (ms) => p.waitForSelector('.earbox [data-a=word]', { state: 'detached', timeout: ms }); await gone(1200).catch(() => p.tap('.earbox [data-a=word]').then(() => gone(8000))); }
     if (await p.$('[data-a=ready]')) { await p.tap('[data-a=ready]'); await p.waitForSelector('.opt'); }
     if (await p.$('[data-a=nvread]')) { await p.tap('[data-a=nvread]'); await p.waitForSelector('.opt'); }
+    // "I know this word already", once: another word must take its place.
+    if (!knew && (await p.$('[data-a=know]'))) { knew = 1; const w = () => p.textContent('.tablet .word'), was = await w(); await p.tap('[data-a=know]'); await p.waitForFunction((x) => document.querySelector('.tablet .word')?.textContent !== x, was); console.log('know:', was, '→', await w()); }
+    if (await p.$('[data-a=earskip]')) { await p.tap('[data-a=earskip]'); await p.waitForSelector('[data-a=earskip]', { state: 'detached' }); }
     if (await p.$('[data-a=text]') && (await p.getAttribute('#lesson', 'data-card')) === 'find') { await p.tap('[data-a=text]'); await p.waitForSelector('.tapq'); }
     if (await p.$('.opt')) { await p.tap(`.opt >> nth=${q++ % 5}`); await p.waitForSelector('.fb'); }
     if (await p.$('.tapq')) { await p.tap(`.tapq .w >> nth=${q++ % 2}`); await p.waitForFunction(() => !document.querySelector('.tapq')); }
@@ -74,7 +78,7 @@ async function fresh() {
   must(/Continue/.test(await p.textContent('.hero')), 'Today does not offer to continue');
   await p.tap('.hero .btn'); await p.waitForSelector('.cardin'); must((await p.textContent('.slab')) === at, 'did not come back to the same card');
   await study(p, 'day 1'); await p.screenshot({ path: `${OUT}/flow-day1-end.png`, fullPage: true });
-  const st = await get(p); must(Object.keys(st.w).length === 5, `day 1 taught ${Object.keys(st.w).length} words, not 5`); must(Object.keys(st.lv).length >= 2, 'day 1: no verses');
+  const st = await get(p); must(Object.keys(st.w).length === 5 + knew, `day 1 taught ${Object.keys(st.w).length} words, not ${5 + knew}`); must(Object.keys(st.lv).length >= 2, 'day 1: no verses');
   await p.goto(ROOT); await p.waitForSelector('.hero'); must(/done/.test(await p.textContent('.hero')), 'Today does not say done');
   for (const m of ['review', 'phrases', 'verses', 'ear']) { await p.goto(ROOT + 'lesson/?m=' + m); await study(p, m); }
   await p.goto(ROOT + 'place/'); await p.waitForSelector('.opt');

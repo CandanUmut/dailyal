@@ -208,16 +208,17 @@ What a month of real use showed: `reviews/after-one-month.md`. Umut said yes to 
 
 **One study a day** (`src/scripts/build.ts`, `session.ts`), about 12 minutes, one card at a time:
 1. **Remember:** up to 30 words that are due. Yesterday's new words and misses first, then the most overdue and the most frequent.
-2. **Your surah:** the next 1–3 verses, a meaning under every word, a line under the word being recited.
-3. **New words:** 5 a day (3 or 7 in Settings). About a third from today's verses (only words that come 8+ times in the Quran), the rest the most frequent words not known yet. At most half are small words or joined parts.
-4. **Practise:** every new word twice, first by eye, then by ear or in another verse. Then the verses once more without the text.
-5. **A new verse:** one never seen in the app, with at most one word not taught yet. Listen, choose what it says.
+2. **Verses you studied come back** (`find` cards): 1 or 2 passages a day, after 2, 10, 45 and 180 days. First by ear, without text: which of four meanings was in it? Then tap two words in the text. Then the meanings. When more than 5 passages wait, the day goes to those and no new verses are added.
+3. **Your surah:** the next 1–3 verses, a meaning under every word, a line under the word being recited.
+4. **New words:** 5 a day (3 or 7 in Settings). About a third from today's verses (only words that come 8+ times in the Quran), the rest the most frequent words not known yet. About half are small words or joined parts, one more while words with 1,000+ places are left. "I know this word already" skips the lesson; the word is checked in 5 days.
+5. **Practise:** every new word twice, first by eye, then by ear or in another verse. Then today's verses once more by ear, with one question.
+6. **A new verse:** not studied and not shown on any card, with at most one word not taught yet. Listen, choose what it says; the wrong choices are real verses that share its words. Then tap one word in it. Both must be right. Two a day once 100 words are remembered.
 
-**How a word is asked** grows with the word: see it → hear it alone → find its meaning in another verse → from the meaning to the Arabic. Words written the same with different meanings are always asked inside a verse.
+**How a word is asked** grows with the word: see it → hear it alone → find its meaning in another verse → from the meaning to the Arabic. One wrong choice sounds like the right word. Verbs are taught in the past form (قَالَ), the card shows the other forms (يَقُولُ, قُلْ), and later questions use them. Words written the same with different meanings are always asked inside a verse. There is an "I don't know" button, so nobody has to guess.
 
-**Memory** (`memory.ts`): gaps of 1, 2, 5, 12, 30, 75, 180, 300 days. Right: next gap. Missed: asked again in the same session and tomorrow, two steps back. "Remembered" = right on two later days or more, not missed since.
+**Memory** (`memory.ts`): gaps of 1, 2, 5, 12, 30, 75, 180, 300 days. Right: next gap. Missed: asked again in the same session and tomorrow, two steps back. "Remembered" = right on three different days, over at least a week, and not missed since.
 
-**New words slow down** to 3, 2 or 1 a day while more than 30, 40 or 50 reviews wait. This rule was chosen by simulation on the real code and data (`test/days.test.ts`). The first version of the rule never shrank the pile. With the final one, progress like Umut's (151 words waiting) catches up in about 7 weeks and goes from 46 to about 290 remembered words in 90 days. The simulated learner is a model, not a promise.
+**New words slow down** to 3, 2 or 1 a day while more than 30, 40 or 50 reviews wait. Tested again on five simulated learners with progress like Umut's: with 2 new words a day instead of 1, about as many words were remembered after 90 days (257 against 278), fewer were solid (68 against 102), and far more reviews still waited on day 60 (98 against 36). So it stays at 1. The simulated learner is a model, not a promise (`test/days.test.ts`).
 
 **Old progress** is moved once (`progress.ts`): the records of the old version stay in the save, and an exact copy is kept and can be saved or restored in Settings.
 

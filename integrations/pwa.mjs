@@ -54,6 +54,6 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.includes('/_astro/')) { e.respondWith(caches.match(r).then((hit) => hit || fetch(r).then((res) => { const c = res.clone(); caches.open(ASSETS).then((x) => x.put(r, c)); return res; }))); return; }
   // Pages and data come from this version's own set (fast, and all from one version). A new version is fetched in the background and used from the next page on.
   e.respondWith(caches.open(SHELL).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r.mode === 'navigate' ? r : new Request(r, { cache: 'no-cache' }))
-    .then((res) => { if (res.ok && !res.redirected) c.put(r, res.clone()); return res; }).catch(() => c.match(BASE)))));
+    .then((res) => { if (res.ok && !res.redirected) c.put(r, res.clone()); return res; }).catch(async (err) => { const home = r.mode === 'navigate' && (await c.match(BASE)); if (home) return home; throw err; }))));
 });
 `;

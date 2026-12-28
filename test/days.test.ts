@@ -21,14 +21,15 @@ async function live(days: number, first: number, skip: number, seed: number, log
       if (c.k === 'verse') st().lv[`${c.s}:${c.v}`] = d;
       if (c.k === 'word') { M.learn(c.id, d); half.set(c.id, 1.6); news.push(c.id); expect(taught).not.toContain(c.id); taught.push(c.id); if (/^(p|pr):|#/.test(c.id)) out.small++; else out.main++; expect(c.p.t.length).toBeGreaterThan(0); }
       if (c.k === 'q') {
-        expect(new Set(c.q.opts).size).toBe(4); expect(c.q.opts).toContain(c.q.right);
+        expect(c.q.p.t.length).toBeGreaterThan(0); expect(new Set(c.q.opts).size).toBe(4); expect(c.q.opts).toContain(c.q.right);
         const m = st().w[c.q.id], h = half.get(c.q.id) || 1.5, pr = c.q.first || c.q.again ? 0.92 : Math.max(0.25, 0.25 + 0.75 * 2 ** (-(d - m.l) / h)), ok = R() < pr; if (!c.q.first && !c.q.again) { out.rv = (out.rv || 0) + 1; if (ok) out.rt = (out.rt || 0) + 1; }
         if (!c.q.first && !c.q.again) { M.review(c.q.id, ok, d); half.set(c.q.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); }
         if (!ok) M.askAgain(S, c, byId);
       }
       if (c.k === 'again') M.studiedPassage(c.s, c.a, c.b, d);
-      if (c.k === 'find') { out.back = (out.back || 0) + 1; M.heardPassage(c.key, R() < 0.7, d); }
-      if (c.k === 'nv') { const V = vr[ss[c.nv.s - 1].start + c.nv.v - 1].join('|'); expect(texts.has(V)).toBe(false); texts.add(V); st().nv[`${c.nv.s}:${c.nv.v}`] = [d, 1, 0]; out.nv[c.nv.unknown.length]++; }
+      if (c.k === 'find') { out.back = (out.back || 0) + 1; M.heardPassage(c.key, R() < 0.6, d); expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
+      if (c.k === 'q') M.sawVerse(c.q.p.s, c.q.p.v); if (c.k === 'word') M.sawVerse(c.p.s, c.p.v);
+      if (c.k === 'nv') { expect(st().sv[`${c.nv.s}:${c.nv.v}`]).toBeUndefined(); const V = vr[ss[c.nv.s - 1].start + c.nv.v - 1].join('|'); expect(texts.has(V)).toBe(false); texts.add(V); st().nv[`${c.nv.s}:${c.nv.v}`] = [d, 1, 0]; out.nv[c.nv.unknown.length]++; }
     }
     st().lessonDays[d] = 1; const key = news.join(); if (key && key === last) out.same++; last = key; out.cards.push(n);
     if (log && (d - first) % 10 === 9) { const c = M.counts(), o = await M.overview(); console.log(`day ${d - first + 1}: due ${out.due.at(-1)} cards ${n} remembered ${c.rem} solid ${c.solid} learning ${c.learning} all ${(o.all * 100).toFixed(0)}% main ${(o.main * 100).toFixed(0)}% clear verses ${o.clear}`); }
@@ -40,6 +41,7 @@ const never = (day: number) => Object.values(M.state.w).filter((m: any) => m.n =
 test('a new learner, 120 days, misses 1 day in 7: no word taught twice, reviews keep up, words stay', async () => {
   M.replace(M.blank()); M.state.mig = 4;
   const r = await live(120, D0, 1 / 7, 7, true), c = M.counts();
+  console.log('FIRST', r.taught.slice(0, 50).join(' ')); for (const id of ['l:min#P', 'l:fiY#P']) expect(r.taught.indexOf(id)).toBeLessThan(25);
   console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
   expect(r.same).toBe(0); expect(Math.max(...r.due)).toBeLessThan(110); expect(r.due.slice(-20).reduce((a, b) => a + b) / 20).toBeLessThan(75); expect(never(r.end)).toBe(0);
   expect(M.duePassages(r.end).length).toBeLessThan(15);

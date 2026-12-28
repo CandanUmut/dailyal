@@ -88,7 +88,7 @@ for (const id of choices.keys()) if (!idx.has(id)) badChoices.push(id + ': no su
 const items = ranked.map((id, rank) => {
   const kind = id.slice(0, id.indexOf(':')), code = id.slice(id.indexOf(':') + 1), list = occ.get(id);
   const it = { id, k: kind, n: count.get(id), r: rank + 1 };
-  if (kind === 'l') { it.ar = lemmaForm.get(id); it.root = lemmaRoot.get(id) || null; it.pos = lemmaPos.get(id); }
+  if (kind === 'l') { it.ar = lemmaForm.get(id).replace(/^([\u0621-\u064A])\u0651/, '$1'); it.root = lemmaRoot.get(id) || null; it.pos = lemmaPos.get(id); }
   else if (kind === 'p') { it.ar = PREFIX_FORM[code]; it.pos = 'PFX'; }
   else { it.ar = PRONOUN_FORM[code]; it.pos = 'PRON'; it.person = code; }
   // Meaning (fixed after the Phase 1 review): Açık Kuran glosses a word in its context, so the same dictionary form
@@ -119,7 +119,8 @@ const items = ranked.map((id, rank) => {
     // Function words (split by role) have no base form: count their meanings across all places.
     const alone = scored.filter((x) => x.W.items.length === 1);
     const near = code.includes('#') ? (alone.length >= 5 ? alone : scored) : scored.filter((x) => x.sc >= best - 1);
-    const senses = (lang) => { const m = new Map(); for (const x of near) { const g = x.g[lang]; if (g) m.set(g, (m.get(g) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]).slice(0, 4); };
+    // "Not" and "not" are one meaning; a meaning written only once is often a shifted entry in the source (فِى = "go" in 105:2) and is not listed.
+    const senses = (lang) => { const m = new Map(); for (const x of near) { const g = x.g[lang]?.trim(); if (!g) continue; const k = g.toLocaleLowerCase(lang === 'tr' ? 'tr-TR' : 'en-GB').replace(/[()[\].,;:!?]/g, '').trim(); if (!k) continue; const e = m.get(k) || m.set(k, [g[0] === g[0].toUpperCase() && it.pos !== 'PN' && !/^(Allah|God)/.test(g) ? k : g, 0]).get(k); e[1]++; } return [...m.values()].filter(([, n], i) => i === 0 || n > 1).sort((a, b) => b[1] - a[1]).slice(0, 4); };
     const st = senses('tr'), se = senses('en'); if (st.length > 1 || se.length > 1) it.senses = { tr: st, en: se };
   }
   // Core meaning: the one meaning the word is taught and asked with (reviewed list first, see core.mjs). Parts: from parts.mjs.
@@ -140,6 +141,8 @@ if (badChoices.length) { console.error('Core meanings not found in the source:\n
 // "heart, hearts" says the same thing twice: a second English meaning with the same stem is dropped.
 const stemEn = (x) => x.toLowerCase().split(' ').map((w) => (w.length > 3 ? w.replace(/(ies|es|s|ed|d|ing|e|y)$/, '') : w)).join(' ');
 for (const it of items) if (it.c?.en) { const seen = new Set(); it.c.en = it.c.en.split(', ').filter((x) => { const k = stemEn(x); return !seen.has(k) && seen.add(k); }).join(', '); }
+// "covered them" → "covered": the object belongs to the verse, not to the verb. After a preposition it stays ("part with them").
+for (const it of items) if (it.pos === 'V' && it.c?.en) it.c.en = it.c.en.split(', ').map((x) => x.replace(/^((?!.*\b(not|you|them|him|her)\b.*\b(it|them|him|her|you|me)$).*\b(?!(?:concerning|of|to|for|from|with|on|in|at|by|seek|named)\b)[a-z']+) (them|him|her|you|me|it)$/i, '$1')).join(', ');
 // The corpus splits some words by grammar role (قَبْل as noun and as time word). When the meaning is the same, it is one thing to learn:
 // al = index of the more frequent twin, whose progress counts for both.
 const byBase = new Map();
@@ -177,11 +180,16 @@ const PER = 25, buckets = [];
 let noPlace = 0, noClip = 0;
 for (const it of items) {
   const seenV = new Set(), cands = [];
-  for (const W of occ.get(it.id)) { const V = verseMap.get(`${W.s}:${W.v}`), len = V.cw.length; if (seenV.has(V.key)) continue; seenV.add(V.key);
+  for (const W of occ.get(it.id)) {
+    // An ending (ـهُمْ) is shown only where it is joined to a word, never on the separate pronoun (هُمْ).
+    if (it.k === 'pr' && W.items.length < 2) continue;
+    const V = verseMap.get(`${W.s}:${W.v}`), len = V.cw.length; if (seenV.has(V.key)) continue; seenV.add(V.key);
     const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || !g?.tr) continue;
     const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
     const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;
-    cands.push({ W, V, c, sc: (ok ? 4 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) }); }
+    cands.push({ W, V, c, ok, sc: (ok ? 4 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) }); }
+  // Places where the word means something else (رَمَىٰ "accuse" in 24:23) are left out when at least two fit.
+  if (cands.filter((x) => x.ok).length >= 2) cands.splice(0, cands.length, ...cands.filter((x) => x.ok));
   cands.sort((a, b) => b.sc - a.sc);
   // Not the same surah twice where there is a choice (refrains like 55:13 would fill the list).
   const pick = [], su = new Set(); const max = it.r <= 1500 ? 5 : 2;

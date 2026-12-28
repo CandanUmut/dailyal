@@ -65,7 +65,7 @@ l:ka*~aba ; denied, deny ; yalanladı
 l:sabiyl ; way, path ; yol
 l:daEaA ; call, invoke ; çağırdı
 l:>amor ; command, matter ; emir, iş
-l:{t~aqaY` ; fear, righteous ; korunur, korkun
+l:{t~aqaY` ; fear, become righteous ; korunur, korkun
 l:Ealiym ; All-Knower, All-Knowing ; bilen
 l:maA#PREV ; only ; ancak, sadece
 l:Eind#LOC ; with, near ; yanında, katında
@@ -432,7 +432,7 @@ l:lisaAn ; tongue ; dil
 l:m~akaAn ; place ; yer
 l:m~iyva`q ; covenant ; söz, andlaşma
 l:qadara ; has power, restricts ; kıs, gücü yet
-l:xalaA ; passed away, alone ; gelip geçti
+l:xalaA ; passed away, alone ; gelip geçti, yalnız kaldıkları
 l:ya$oEuru ; perceive ; farkında
 l:<iy~aA#PRON ; alone ; ancak
 l:>aY~ ; which, whatever ; hangi
@@ -445,7 +445,7 @@ l:TaEaAm ; food ; yemek, yiyecek
 l:ganiY~ ; rich, self-sufficient ; zengin
 l:kaAda ; almost ; neredeyse
 l:liqaA^' ; meeting ; kavuşmayı, karşılaşmayı
-l:tawaf~aY` ; dies, take them in death ; öldür
+l:tawaf~aY` ; take them in death ; canlarını alırken
 l:wakiyl ; guardian, trustee ; vekil
 l:$aha`dap ; testimony ; şahidlik
 l:*ikoraY` ; reminder ; öğüt
@@ -539,7 +539,7 @@ l:>amosaka ; withhold, retain ; tut
 l:>asar~a ; conceal ; gizle
 l:>awofaY` ; fulfill, give full ; yerine getir
 l:>u*unN ; ears, ear ; kulak
-l:>uEiydu ; repeat, repeats ; yeniden
+l:>uEiydu ; repeat, repeats ; tekrarlayan
 l:>uxofiYa ; conceal, hidden ; gizle, sakla
 l:EaAda ; return, returned ; dön
 l:darajap ; degrees ; derece
@@ -587,7 +587,7 @@ l:yaEoquwb ; Yaqub ; Ya'kub
 l:{ntahaY` ; desist ; vazgeç
 l:{sotamaEa ; listen ; dinle
 l:>afosadu ; spread corruption ; bozgunculuk
-l:>agonaY` ; availed, avail ; zengin
+l:>agonaY` ; availed, avail ; yarar, zengin
 l:>atobaEa ; followed ; izle, tut
 l:>ax~ara ; delayed, delay ; ertele
 l:>uw*iYa ; harmed ; incit, eziyet ed
@@ -612,7 +612,7 @@ l:{EotadaY` ; transgressed ; haddi aş, saldır
 l:$aAkir ; grateful ; şükreden
 l:>aEotadato ; prepared ; hazırla
 l:>avar ; footsteps ; iz, eser
-l:>axolafu ; break ; dön
+l:>axolafu ; break, fail ; sözümden caydım
 l:>uxot ; sister ; kızkardeş
 l:DaA^l~ ; astray ; sapık, sapmış
 l:Eadala ; justice, just ; adalet
@@ -628,7 +628,7 @@ l:laEonap ; curse ; la'net
 l:laqu ; meet, met ; rastla, karşıla
 l:madiynap ; city ; şehir
 l:m~uhiyn ; humiliating ; alçaltıcı
-l:nakaHa ; marry ; nikah
+l:nakaHa ; marry ; evlenmek
 l:qaAdir ; able ; kadir
 l:waAlid ; parents, father ; ana baba, baba
 l:xaA$iE ; humbled, humble ; saygılı
@@ -663,7 +663,7 @@ l:>aEolan ; declare ; açığa vur
 l:>aSam~ ; deaf ; sağır
 l:>afowa`h ; mouths ; ağız
 l:>aroHaAm ; wombs ; rahim
-l:>aworava ; inherit ; varis, miras
+l:>aworava ; caused to inherit ; miras
 l:>axozayo ; disgrace ; rezil, perişan
 l:Ea`mil ; working ; çalış, yap
 l:HaA^j~a ; argue, argued ; tartış
@@ -694,7 +694,7 @@ l:wizor ; burden ; yük, günah
 l:xa`liq ; creator ; yaratıcı, yaratan
 l:xar~a ; fell, fall ; kapan
 l:yaHo*aru ; beware, fear ; sakın, çekin
-l:yunZaru ; respite ; mühlet, fırsat
+l:yunZaru ; respite ; fırsat
 l:yuwqinu ; certain ; kesin
 l:zak~aY` ; purify, purifies ; temizle, arındır, yücelt
 l:{sota_#o*ana ; ask permission, permission ; izin iste
@@ -750,7 +750,7 @@ l:HaAqa ; surrounded, surround ; kuşat
 l:SaAHib ; companion ; arkadaş
 l:Sar~afo ; explain, explained ; anlat, açıkla
 l:Tal~aqa ; divorce ; boşa
-l:Zahara ; apparent, appeared ; galebe çaldı
+l:Zahara ; apparent, gain dominance ; görünenler, galib gelselerdi
 l:baxila ; stingy, withhold ; cimrilik
 l:faTara ; created ; yarat
 l:fasaqa ; disobey, disobedient ; yoldan çık
@@ -761,7 +761,7 @@ l:magorib ; west ; batı
 l:mar~a ; pass, passed ; uğra, geç
 l:m~uHoDar ; brought ; getir
 l:naba*a ; threw, threw away ; at
-l:nazaEa ;  ; çıkar
+l:nazaEa ; remove, take away ; çıkardı
 l:qatol ; killing ; öldür
 l:saEoy ; effort, striving ; çalışma, çaba
 l:suwrap ; Surah ; sure
@@ -780,3 +780,18 @@ l:>amolaY` ; respite ; mühlet, süre
 l:>aqobala ; approached, returned ; dön
 l:>asa`Tiyr ; tales ; masal
 l:>ay~ada ; supported, strengthened ; destekle
+l:qad~ara ; determined, decreed ; takdir ettik, ölçtü biçti
+l:Sad~aqa ; confirmed, believed ; doğruladın
+l:kaf~a ; restrain, withheld ; savmıştım, çekti
+l:kiydu ; plot, plan ; tuzak kurun
+l:nafara ; go forth, advance ; sefere çıkacak
+l:ham~a ; resolved, determined ; yeltendi, arzu etmişti
+l:HafiZa ; guard, protect ; korurlar
+l:daAmu ; as long as, remain ; olduğu sürece, sürekli
+l:dal~a ; show, direct ; göstereyim
+l:dam~ara ; destroyed ; yok ettik, yıktık
+l:hawaY` ; desire, goes down ; meylettir, aşağı kaydığı
+l:{$otahato ; desire ; arzu ettikleri, canların çektiği
+l:>ujiybat ; respond, answered ; cevap verdiniz, karşılık veririm
+l:kabura ; great, difficult, grow up ; büyüyen, ağır geldi
+l:yahobiTu ; go down ; inin

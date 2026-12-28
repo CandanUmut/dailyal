@@ -19,6 +19,8 @@ export type State = {
   nv: Record<string, number[]>;
   /** Passages you studied, to hear again: 's:from-to' → [step, next day]. */
   pas: Record<string, number[]>;
+  /** Verses shown on any card (s:v → day), so they are never used as "a verse you have not seen". */
+  sv: Record<string, number>;
   /** Day → [remembered, being learned], for the growth line. */
   grow: Record<string, number[]>;
   heard: Record<string, Heard>;
@@ -39,7 +41,7 @@ export type State = {
   updated: number;
 };
 export const MY_DEFAULT = [1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
-export const blank = (): State => ({ v: 1, r: {}, w: {}, mig: 0, nv: {}, pas: {}, grow: {}, heard: {}, day: { d: 0, nw: 0, done: 0, heard: 0 }, set: { newPerDay: 8, theme: 'auto', lang: 'auto', reciter: 'Alafasy_128kbps', en: 32 }, my: MY_DEFAULT.slice(), units: {}, met: {}, lv: {}, lessonDays: {}, disc: {}, placed: 0, hist: {}, updated: 0 });
+export const blank = (): State => ({ v: 1, r: {}, w: {}, mig: 0, nv: {}, pas: {}, sv: {}, grow: {}, heard: {}, day: { d: 0, nw: 0, done: 0, heard: 0 }, set: { newPerDay: 8, theme: 'auto', lang: 'auto', reciter: 'Alafasy_128kbps', en: 32 }, my: MY_DEFAULT.slice(), units: {}, met: {}, lv: {}, lessonDays: {}, disc: {}, placed: 0, hist: {}, updated: 0 });
 export function normalize(s: unknown): State {
   const b = blank() as Record<string, unknown>;
   if (s && typeof s === 'object') for (const k in b) { const v = (s as Record<string, unknown>)[k]; if (v !== undefined && v !== null && typeof v === typeof b[k] && Array.isArray(v) === Array.isArray(b[k])) b[k] = k === 'set' ? { ...(b[k] as object), ...(v as object) } : v; }
@@ -57,4 +59,5 @@ export function bump(i: number, k = 1) { const t = dayNum(), h = state.hist[t] |
 /** Remembered = answered right on three different days, over at least a week, and not missed since. Shown words and a few lucky guesses do not count. */
 export const known = (m: Mem | undefined) => !!m && m.b >= 3 && !m.x && m.n - m.m >= 3;
 export const isKnown = (id: string) => known(state.w[id]);
+export const sawVerse = (s: number, v: number) => { state.sv[`${s}:${v}`] ||= dayNum(); };
 export const isMet = (id: string) => !!state.w[id];
