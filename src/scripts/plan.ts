@@ -1,5 +1,5 @@
 // What to study today (v4). About 15 minutes: review, the next verses of your surah, a few new words, and one verse you have never seen.
-import { state, isMet, isKnown } from './store';
+import { state, isMet, isKnown, given } from './store';
 import { items, surahs, surah, vreq, tlen, places, placeOf, canonOf, TRANSLATORS, type Item, type Verse, type Place, type Word } from './data';
 import { dayNum, shuffle } from './util';
 import { checkSet, similar } from './trans';
@@ -15,12 +15,16 @@ export async function course() {
 export const VERSE_WORDS = 12, MAX_VERSES = 3, USEFUL = 5;
 export const readV = (s: number, v: number) => !!state.lv[`${s}:${v}`];
 
+/** Main and linking words of a verse that were not taught yet, in order (Al-Fatiha: all of them are taught, so that its verses are really understood). */
+export async function freshIn(V: Verse, not = new Set<string>()) { const all = await items(), out: { x: Item; i: number }[] = []; V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); if (x.k === 'l' && !!x.c && !isMet(x.id) && !w[5] && !not.has(x.id)) { not.add(x.id); out.push({ x, i }); } } }); return out; }
+/** At most this many new words with the verses of Al-Fatiha in one lesson: 1:1-3, 1:4-5, 1:6, 1:7. */
+export const FATIHA = 6;
 /** The next verses of the surah you are in: up to 3, stopping at about 12 words. */
 export async function nextVerses(): Promise<{ s: number; vs: Verse[] } | null> {
   for (const s of await course()) {
     const all = await surah(s), i = all.findIndex((V) => !readV(s, V.n)); if (i < 0) continue;
-    const vs: Verse[] = []; let w = 0;
-    for (const V of all.slice(i)) { if (readV(s, V.n) || vs.length === MAX_VERSES || (vs.length && w + V.t.length > VERSE_WORDS)) break; vs.push(V); w += V.t.length; }
+    const vs: Verse[] = [], got = new Set<string>(); let w = 0;
+    for (const V of all.slice(i)) { if (readV(s, V.n) || vs.length === MAX_VERSES || (vs.length && w + V.t.length > VERSE_WORDS)) break; if (s === 1) { await freshIn(V, got); if (vs.length && got.size > FATIHA) break; } vs.push(V); w += V.t.length; }
     return { s, vs };
   }
   return null;
@@ -56,11 +60,13 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   const start = Object.keys(state.w).length < 40, rare = start ? [] : words.filter((o) => prayed(o) && o.x.n < 60), sur = rare.length ? [rare[0], ...words.filter((o) => o !== rare[0] && !rare.includes(o)), ...rare.slice(1)] : words;
   // While words of Al-Fatiha are left and you already study another surah: one of the first, two of the second, so that surah is not read without its words.
   const both = fat.length > 0 && sur.length > 0 && N >= 4, room = both ? 3 : Math.max(1, Math.round(N * (fat.length ? 0.6 : 0.4)));
-  const list = N === 1 ? [] : both ? [...fat.slice(0, 1), ...sur.slice(0, 2), ...fat.slice(1)] : fat.length ? fat : sur;
+  // Verses of Al-Fatiha: all their words, in the order of the verse, so that at the end the whole verse is understood.
+  if (s === 1) { const got = new Set<string>(skip); for (const V of vs) for (const { x, i } of await freshIn(V, got)) if (out.length < N) add(x, placeOf(1, V, i), 'surah'); }
+  const list = s === 1 && vs.length ? [] : N === 1 ? [] : both ? [...fat.slice(0, 1), ...sur.slice(0, 2), ...fat.slice(1)] : fat.length ? fat : sur;
   for (const o of list) { if (out.length >= Math.min(room, N)) break; const V = (await surah(o.s))[o.v - 1]; if (free(o.x)) add(o.x, placeOf(o.s, V, o.i), 'surah'); }
   // The very frequent small words (مِن, فِى, و …) are in almost every verse: while any with 1,000+ places is left, more of them.
   const big = all.some((y) => y.al == null && y.n >= 1000 && free(y) && (y.k !== 'l' || isFn(y)));
-  let small = out.filter((o) => o.id.includes('#')).length; const most = Math.max(1, Math.floor(N / 2) + (big && N > 1 ? 1 : 0));
+  let small = s === 1 ? 0 : out.filter((o) => o.id.includes('#')).length; const most = Math.max(1, Math.floor(N / 2) + (big && N > 1 ? 1 : 0));
   // Joined parts (ٱل, وَ) and separate small words (مِن, فِى) are mixed: joined ones take at most half, rounded up.
   // With one place left they take turns.
   const metJ = Object.keys(state.w).filter((x) => /^(p|pr):/.test(x)).length, metS = Object.keys(state.w).filter((x) => x.startsWith('l:') && x.includes('#')).length;
@@ -88,7 +94,7 @@ export type NV = { s: number; v: number; unknown: number[]; back?: 1 };
 export async function newVerses(count: number, not: string[] = [], due = new Set<string>()): Promise<NV[]> {
   const [all, vr, ss] = await Promise.all([items(), vreq(), surahs()]), day = dayNum();
   const met = new Uint8Array(all.length), val = new Float32Array(all.length);
-  all.forEach((x, i) => { const y = canonOf(all, x), m = state.w[y.id]; if (m && m.f < day) { met[i] = 1; val[i] = due.has(y.id) ? 2.2 : isKnown(y.id) ? 0.3 : m.b < 1 || m.x ? -0.3 : 1; } else if (y.k !== 'l') met[i] = 2; });
+  all.forEach((x, i) => { const y = canonOf(all, x), m = state.w[y.id]; if (given.has(y.id)) met[i] = 2; else if (m && m.f < day) { met[i] = 1; val[i] = due.has(y.id) ? 2.2 : isKnown(y.id) ? 0.3 : m.b < 1 || m.x ? -0.3 : 1; } else if (y.k !== 'l') met[i] = 2; });
   // Verses with the same words (a refrain, 26:109 and 26:127) count as one: seen once, seen.
   const same = (i: number) => vr[i].join('|'), at = (k: string) => { const [s, v] = k.split(':').map(Number); return ss[s - 1].start + v - 1; };
   const seen = new Set([...Object.keys(state.lv), ...Object.keys(state.nv)].map((k) => same(at(k))));

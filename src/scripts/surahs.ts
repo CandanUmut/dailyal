@@ -15,7 +15,7 @@ const qs = new URLSearchParams(location.search), n = Number(qs.get('n')), v0 = N
 
 async function list() {
   await ready(); const [ss, ov, nx] = await Promise.all([surahs(), overview(), nextVerses()]), L = lang() === 'tr';
-  $('#surahs')!.innerHTML = `<h1 class="h1">${t('quran')}</h1><ul class="list surahs">${ss.map((s) => { const st = studied(s.n, s.ayas), here = nx?.s === s.n; return `<li class="${here ? 'here' : ''}"><a href="${base()}surahs/read/?n=${s.n}"><span class="num">${s.n}</span><span class="gr"><b>${esc(L ? s.tr : s.tname)}</b><span class="note">${here ? `<b>${t('hereNow')}</b> · ` : ''}${st === s.ayas ? `✓ ${t('studied')} · ` : st ? `${st}/${s.ayas} ${t('studied')} · ` : `${t('verses', { n: s.ayas })} · `}${t('knownMain', { p: Math.round(ov.per[s.n - 1] * 100) })}</span></span><span class="ar la">${esc(s.ar)}</span></a></li>`; }).join('')}</ul>`;
+  $('#surahs')!.innerHTML = `<h1 class="h1">${t('quran')}</h1><ul class="list surahs">${ss.map((s) => { const st = studied(s.n, s.ayas), here = nx?.s === s.n; return `<li class="${here ? 'here' : ''}"><a href="${base()}surahs/read/?n=${s.n}"><span class="num">${s.n}</span><span class="gr"><b>${esc(L ? s.tr : s.tname)}</b><span class="note">${here ? `<b>${t('hereNow')}</b> · ` : ''}${st === s.ayas ? `✓ ${t('studied')}` : st ? `${st}/${s.ayas} ${t('studied')}` : t('verses', { n: s.ayas })}${ov.per[s.n - 1] >= 0.005 ? ` · ${t('knownMain', { p: Math.round(ov.per[s.n - 1] * 100) })}` : ''}</span></span><span class="ar la">${esc(s.ar)}</span></a></li>`; }).join('')}</ul>`;
 }
 // Long surahs are shown in parts: from a few verses before the one you asked for.
 let first = v0 > 20 ? v0 - 3 : 1, limit = first + 29, hide = false, now = 0, gloss = state.set.gloss ?? 1;

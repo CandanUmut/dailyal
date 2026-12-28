@@ -2,7 +2,7 @@
 //  - Reviews come before new words, about 15 in a lesson; the freshest and the most useful words first.
 //  - Right: the gap grows. Wrong: back two boxes, again tomorrow (and again in the same session, see session.ts).
 //  - New words slow down while many reviews are waiting, so the pile shrinks instead of growing.
-import { state, save, rollDay, bump, known, type Mem, type State } from './store';
+import { state, save, rollDay, bump, known, given, type Mem, type State } from './store';
 import type { Item } from './data';
 import { dayNum } from './util';
 export const INTERVALS = [1, 2, 5, 12, 30, 75, 180, 300];
@@ -41,7 +41,7 @@ export function migrate(st: State, tokItem: (s: number, v: number, i: number) =>
 export function dueList(byId: Map<string, Item>, day: number, st = state): string[] {
   const out: [string, number][] = [];
   for (const [id, m] of Object.entries(st.w)) {
-    if (m.due > day || m.l >= day) continue; const it = byId.get(id); if (!it) continue;
+    if (m.due > day || m.l >= day || given.has(id)) continue; const it = byId.get(id); if (!it) continue;
     const fresh = m.b <= 1 && day - m.l <= 3 ? 10 : 0;
     out.push([id, fresh + Math.min(3, (day - m.due) / INTERVALS[m.b]) + Math.log10(it.n + 1)]);
   }
@@ -93,5 +93,5 @@ export function passagesFromVerses(day: number) {
 /** Solid: remembered over a gap of a month or more, and not missed since. */
 const solid = (m: Mem) => known(m) && (m.g ?? (m.b >= 5 ? 30 : 0)) >= 30;
 export const strength = (m: Mem | undefined) => (!m ? 0 : m.x || m.b < 1 ? 1 : !known(m) ? 2 : !solid(m) ? 3 : 4);
-export function counts(st = state) { let rem = 0, learning = 0, sol = 0, phrases = 0; for (const [id, m] of Object.entries(st.w)) { if (id.startsWith('ph:')) { phrases++; continue; } if (known(m)) { rem++; if (solid(m)) sol++; } else learning++; } return { rem, learning, solid: sol, phrases }; }
+export function counts(st = state) { let rem = 0, learning = 0, sol = 0, phrases = 0; for (const [id, m] of Object.entries(st.w)) { if (given.has(id)) continue; if (id.startsWith('ph:')) { phrases++; continue; } if (known(m)) { rem++; if (solid(m)) sol++; } else learning++; } return { rem, learning, solid: sol, phrases }; }
 export function right7(day: number) { let a = 0, m = 0; for (let d = day - 6; d <= day; d++) { const h = state.hist[d]; if (h) { a += h[0] || 0; m += h[1] || 0; } } return { a, r: a ? (a - m) / a : 0 }; }

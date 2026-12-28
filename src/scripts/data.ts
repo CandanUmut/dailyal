@@ -1,4 +1,5 @@
 // Loads the generated data files (public/data/, built by scripts/data/build-data.mjs). Cached per page.
+import { given } from './store';
 import { base } from './util';
 
 export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; /** pronunciation of the dictionary form, where the Quran has exactly this form: [English, Turkish spelling] */ say?: [string, string]; c?: { en: string; tr: string; /** the English form found in the source, for comparing */ m?: string }; al?: number; hm?: 1; /** a phrase with a natural meaning from a named translation */ nat?: 1; /** set when the form shown is not "he did" */ fl?: string };
@@ -18,7 +19,7 @@ export type Place = { s: number; v: number; w: number; n: number; a?: number; t:
 
 const cache: Record<string, Promise<unknown>> = {};
 const load = <T>(f: string): Promise<T> => (cache[f] ||= fetch(base() + 'data/' + f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }).catch((e) => { delete cache[f]; throw e; /* tried again next time */ })) as Promise<T>;
-export const items = () => load<Item[]>('items.json');
+export const items = () => load<Item[]>('items.json').then((all) => { if (given.size < 2) for (const x of all) if (x.pos === 'PN') given.add(x.id); return all; });
 const tidy = (g: string) => g.replace(/[()[\]]/g, '');
 /** Phrases: the most repeated runs of words (built from Tanzil), shaped like items so the review deck can use them. */
 export const phrases = () => load<{ id: string; ar: string; n: number; len: number; at: string[]; gl: { tr: string; en: string } | null; c?: { en: string; tr: string } }[]>('phrases.json').then((ps) => ps.map((p, i) => ({ id: p.id, k: 'ph' as const, n: p.n, r: i + 1, ar: p.ar, pos: 'PH', len: p.len, gl: p.gl ? { ...p.gl, pure: false } : undefined, nat: p.c ? (1 as const) : undefined, c: p.c || (p.gl ? { en: tidy(p.gl.en), tr: tidy(p.gl.tr) } : undefined), ex: p.at })));

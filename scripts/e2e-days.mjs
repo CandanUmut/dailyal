@@ -25,9 +25,9 @@ for (day = 1; day <= DAYS; day++) {
     await p.waitForSelector('.cardin');
     // The clicks run inside the page: thousands of separate browser calls would take many minutes.
     const r = await p.evaluate(async () => {
-      const q = (x) => document.querySelector(x), words = [], L = q('#lesson'), pair = (i) => { const a = [...document.querySelectorAll('.pair:not(:disabled)')], m = a.filter((x) => x.dataset.s === 'm'); return !a.length ? null : q('.pair.sel') ? m[(i >> 1) % m.length] : a.find((x) => x.dataset.s === 'a'); }, tick = () => new Promise((ok) => setTimeout(ok, 0)); let n = 0;
+      const q = (x) => document.querySelector(x), words = [], L = q('#lesson'), pair = (i) => { const a = [...document.querySelectorAll('.pair[data-s]:not(:disabled)')], m = a.filter((x) => x.dataset.s === 'm'); return !a.length ? null : q('.pair.sel') ? m[(i >> 1) % m.length] : a.find((x) => x.dataset.s === 'a'); }, tick = () => new Promise((ok) => setTimeout(ok, 0)); let n = 0;
       for (let i = 0; i < 900 && L.dataset.card !== 'end'; i++) {
-        const b = q('[data-a=ready]') || q('[data-a=nvread]') || q('[data-a=earskip]') || pair(i) || (q('.opt:not(.pair)') && [...document.querySelectorAll('.opt')][i % 5]) || (L.dataset.card === 'find' && q('[data-a=text]')) || q('.tapq .w') || (q('.bank') && [...document.querySelectorAll('.bank .chip:not(:disabled)')][0]) || q('[data-a=putok]') || q('[data-a=next]');
+        const b = q('[data-a=ready]') || q('[data-a=nvread]') || q('[data-a=earskip]') || pair(i) || (q('.opt:not(.pair)') && [...document.querySelectorAll('.opt')][i % 5]) || (L.dataset.card === 'find' && q('[data-a=text]')) || q('.tapq .w') || (q('.bank') && [...document.querySelectorAll('.bank .chip:not(:disabled)')][0]) || q('[data-a=putok]') || q('[data-a=open]') || q('[data-a=next]');
         if (!b) { await tick(); continue; }
         if (b.dataset.a === 'next') { n++; if (L.dataset.card === 'word' && q('[data-a=know]')) words.push(q('.tablet .word').textContent + '|' + q('.tablet .tm').textContent); }
         const was = L.innerHTML; b.click(); for (let k = 0; k < 200 && L.innerHTML === was; k++) await tick(); await tick();

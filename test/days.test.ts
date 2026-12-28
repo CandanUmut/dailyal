@@ -27,10 +27,11 @@ async function live(days: number, first: number, skip: number, seed: number, log
       if (c.k === 'q') {
         expect(c.q.p.t.length).toBeGreaterThan(0); expect(new Set(c.q.opts).size).toBe(4); expect(c.q.opts).toContain(c.q.right);
         const m = st().w[c.q.id], h = half.get(c.q.id) || 1.5, pr = c.q.first || c.q.again ? 0.92 : Math.max(0.25, 0.25 + 0.75 * 2 ** (-(d - m.l) / h)), ok = R() < pr; if (!c.q.first && !c.q.again) { out.rv = (out.rv || 0) + 1; if (ok) out.rt = (out.rt || 0) + 1; }
-        if (c.q.os) { expect(Object.keys(c.q.os).sort()).toEqual([...c.q.opts].sort()); expect(c.q.p.t[c.q.p.w - (c.q.p.a || 0)]).toBe(c.q.right); if (c.q.mode === 'gap') expect(c.q.p.t.filter((t: string) => c.q.opts.includes(t))).toEqual([c.q.right]); } if (c.q.mode === 'listen') expect(c.q.first).toBe(1);
+        expect(M.given.has(c.q.id)).toBe(false); if (c.q.os) { const o = c.q.hear || c.q; expect(Object.keys(c.q.os).sort()).toEqual([...o.opts].sort()); expect(c.q.p.t[c.q.p.w - (c.q.p.a || 0)]).toBe(o.right); if (c.q.mode === 'gap') expect(c.q.p.t.filter((t: string) => c.q.opts.includes(t))).toEqual([c.q.right]); } if (c.q.mode === 'listen') expect(c.q.first).toBe(1);
         if (!c.q.first && !c.q.again) { M.review(c.q.id, ok, d); half.set(c.q.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); }
         if (!ok) M.askAgain(S, c, byId);
       }
+      if (c.k === 'start') continue;
       if (c.k === 'match') { expect(c.ids.length).toBeGreaterThan(3); expect(new Set(c.ids).size).toBe(c.ids.length); expect([...c.r].sort()).toEqual(c.ids.map((_: string, i: number) => i)); }
       if (c.k === 'find') { out.back = (out.back || 0) + 1; if (c.today) M.studiedPassage(c.s, c.a, c.b, d); else { const parts = (c.pz ? 2 : c.qs.length) + (c.ear ? 1 : 0); let good = 0; for (let k = 0; k < parts; k++) if (R() < 0.75) good++; M.heardPassage(c.key, good / parts, d); } expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
       if (c.k === 'q') M.sawVerse(c.q.p.s, c.q.p.v); if (c.k === 'word') M.sawVerse(c.p.s, c.p.v);
@@ -54,7 +55,7 @@ test('a new learner, 120 days, misses 1 day in 7: no word taught twice, reviews 
   const r = await live(120, D0, 1 / 7, 7, true), c = M.counts();
   // The seven surahs said in most prayers: nearly all their main words are taught, also the rare ones.
   { const { items, surah, canonOf } = await import('../src/scripts/data'), all = await items(), left: string[] = []; let n = 0;
-    for (let q = 108; q <= 114; q++) for (const V of await surah(q)) for (const w of V.w) for (const ix of w[0]) { const y = canonOf(all, all[ix]); if (y.k !== 'l' || y.id.includes('#')) continue; n++; if (!r.taught.includes(y.id)) left.push(y.ar); }
+    for (let q = 108; q <= 114; q++) for (const V of await surah(q)) for (const w of V.w) for (const ix of w[0]) { const y = canonOf(all, all[ix]); if (y.k !== 'l' || y.id.includes('#')) continue; if (M.given.has(y.id)) continue; n++; if (!r.taught.includes(y.id)) left.push(y.ar); }
     console.log('PRAYED', n - left.length, 'of', n, 'left:', left.join(' ')); expect(left.length / n).toBeLessThan(0.1); }
   console.log('FIRST', r.taught.slice(0, 50).join(' ')); for (const id of ['l:min#P', 'l:fiY#P']) expect(r.taught.indexOf(id)).toBeLessThan(25);
   console.log('NEW', JSON.stringify({ min: [Math.min(...r.min), Math.max(...r.min)], right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, hard: r.hard, inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);

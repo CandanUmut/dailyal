@@ -4,6 +4,7 @@ import { surahs, itemById } from './data';
 import { ready } from './progress';
 import { dueList, counts, CAP } from './memory';
 import { saved, makeAhead } from './session';
+import { fatiha } from './coverage';
 import { buildDay, planLesson, lessonsToday, DAILY } from './build';
 import { t, lang, num } from './i18n';
 import { $, base, esc, dayNum } from './util';
@@ -37,7 +38,10 @@ import { $, base, esc, dayNum } from './util';
   if (mv) h += `<section class="moved" id="moved"><h2 class="h2">${t('movedT')}</h2><p>${t('movedS', { n: num(+mv) })}</p><button class="btn" data-moved>${t('ok')}</button></section>`;
   if (!fresh) {
     const nvs = Object.values(state.nv), tot = c.rem + c.learning;
-    h += `<section class="sec"><h2 class="sh">${t('tKnowT')}</h2><div class="know"><div class="kbar" aria-hidden="true"><i style="width:${tot ? (100 * c.rem) / tot : 0}%"></i></div><p class="kl"><span><b>${num(c.rem)}</b> ${t('tRem')}</span><span><b>${num(c.learning)}</b> ${t('tLearning')}</span></p><p class="note">${nvs.length ? t('tNvStat', { ok: nvs.filter((x) => x[1]).length, n: nvs.length }) : t('tNvNone')}</p><a class="lnk" href="${base()}you/">${t('tMore')} ›</a></div></section>`;
+    const f = await fatiha();
+    if (f.met < f.all) h += `<section class="sec"><h2 class="sh">${t('tFatT')}</h2><div class="know"><div class="kbar" aria-hidden="true"><i style="width:${(100 * f.met) / f.all}%"></i></div><p>${t('gFat', { k: f.met, n: f.all })}</p></div></section>`;
+    h += c.rem ? '' : `<section class="sec"><h2 class="sh">${t('tKnowT')}</h2><div class="know"><p class="kl"><span><b>${num(c.learning)}</b> ${t(c.learning === 1 ? 'tLearn1' : 'tLearnN')}</span></p><p class="note">${t('tRemSoon')}</p><a class="lnk" href="${base()}you/">${t('tMore')} ›</a></div></section>`;
+    if (c.rem) h += `<section class="sec"><h2 class="sh">${t('tKnowT')}</h2><div class="know"><div class="kbar" aria-hidden="true"><i style="width:${tot ? (100 * c.rem) / tot : 0}%"></i></div><p class="kl"><span><b>${num(c.rem)}</b> ${t('tRem')}</span><span><b>${num(c.learning)}</b> ${t('tLearning')}</span></p><p class="note">${nvs.length ? t('tNvStat', { ok: nvs.filter((x) => x[1]).length, n: nvs.length }) : t('tNvNone')}</p><a class="lnk" href="${base()}you/">${t('tMore')} ›</a></div></section>`;
   }
   $('#today')!.innerHTML = h;
   $('[data-moved]')?.addEventListener('click', () => { try { sessionStorage.removeItem('fahm-moved'); } catch { /* private mode */ } $('#moved')?.remove(); });

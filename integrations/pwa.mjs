@@ -22,7 +22,7 @@ export default function pwa() {
         const urls = [];
         for (const f of files) {
           const rel = path.relative(out, f).split(path.sep).join('/');
-          if (rel === 'sw.js' || rel === '.nojekyll' || rel.startsWith('data/s/') || rel.startsWith('data/t/') || (/^data\/x\/(\d+)\.json$/.test(rel) && +rel.match(/(\d+)\.json$/)[1] >= 60)) { if (rel.startsWith('data/')) hash.update(rel).update(readFileSync(f)); continue; }
+          if (rel === 'sw.js' || rel === '.nojekyll' || (rel.startsWith('data/s/') && rel !== 'data/s/1.json') /* Al-Fatiha: every ending counts its words */ || rel.startsWith('data/t/') || (/^data\/x\/(\d+)\.json$/.test(rel) && +rel.match(/(\d+)\.json$/)[1] >= 60)) { if (rel.startsWith('data/')) hash.update(rel).update(readFileSync(f)); continue; }
           hash.update(rel).update(readFileSync(f));
           urls.push(base + (rel.endsWith('index.html') ? rel.slice(0, -'index.html'.length) : rel));
         }

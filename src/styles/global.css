@@ -87,7 +87,7 @@ main { padding-top: 8px; padding-bottom: 24px; }
 .pron { font: 500 15px/1.35 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; font-style: italic; color: var(--ink-soft); unicode-bidi: isolate; }
 .pron.big { font-size: 20px; }
 .tablet .pron.big { display: block; text-align: center; color: var(--tablet-soft); margin: 0 0 14px; }
-.opt .pron { display: block; line-height: 1.3; margin-top: 6px; }
+.opt .pron { display: block; line-height: 1.3; margin-top: 10px; }
 .q .wp { font: italic 500 13px/1.25 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: var(--ink-soft); max-width: 104px; padding: 8px 0 0; text-align: center; }
 .q .wp + .wg { padding-top: 2px; }
 .tablet .q .wp { color: var(--tablet-soft); }
@@ -204,6 +204,10 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .pair.sel { border: 2.5px solid var(--accent); background: var(--accent-soft, var(--card)); }
 .pair.bad { border: 2.5px dashed var(--missed); }
 .pair.done { background: var(--known-soft); border-color: transparent; color: var(--known); cursor: default; }
+.pairs.three { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pairs.three .pair { padding: 6px 4px; font-size: 25px; min-height: 84px; } .stm { display: block; font: 600 14px/1.25 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; margin-top: 4px; }
+.wr { display: grid; justify-items: center; } .wr > * { grid-area: 1 / 1; } .q .wg.room { visibility: hidden; }
+.fb.idk { background: var(--accent-soft); }
+.gain { margin-top: 18px; } .gain .prow { align-items: center; flex-wrap: nowrap; } .gain .prow .note { margin: 0; } .gain .note { color: var(--ink-soft); } .nb { white-space: nowrap; }
 .bank { justify-content: center; margin-top: 16px; }
 .bank .chip { font-size: 17px; border-radius: 16px; }
 .bank .chip:disabled { visibility: hidden; }
