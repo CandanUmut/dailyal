@@ -34,6 +34,9 @@ const tags = JSON.parse(readFileSync(`${SRC}/qac-tagset.json`, 'utf8')).tags;
 
 // ---------- Açık Kuran (optional while downloading) ----------
 const akWords = existsSync(`${AK}/words.json`) ? JSON.parse(readFileSync(`${AK}/words.json`, 'utf8')) : {};
+// Pronunciation of every word, as given by Açık Kuran: [Turkish spelling, English spelling].
+const akSay = existsSync(`${AK}/say.json`) ? JSON.parse(readFileSync(`${AK}/say.json`, 'utf8')) : {};
+const sayOf = (key, a = 0, z = 1e9) => { const p = akSay[key]?.slice(a, z); return p?.length ? { p: [p.map((x) => x[1]).join('|'), p.map((x) => x[0]).join('|')] } : {}; };
 const akRoots = existsSync(`${AK}/roots.json`) ? JSON.parse(readFileSync(`${AK}/roots.json`, 'utf8')) : {};
 const akTr = (a) => (existsSync(`${AK}/translation-${a}.json`) ? JSON.parse(readFileSync(`${AK}/translation-${a}.json`, 'utf8')) : {});
 const trTR = akTr(11), trEN = akTr(32), trElm = akTr(15), trAtes = akTr(27), trHaleem = akTr(113);
@@ -304,7 +307,7 @@ for (const it of items) {
   buckets[b][it.r - 1] = pick.map(({ W, V, c, okTr }) => {
     // Long verses: only the words around it are shown (up to 11), cut at the same words as the text.
     const n = V.t.length, i = W.w - 1; let a = 0, z = n; if (n > 16) { a = Math.max(0, i - 5); z = Math.min(n, a + 11); a = Math.max(0, z - 11); }
-    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); const tr = trShown(x, V); return [g?.en ?? null, tr ? tr + (isFlagged(x) ? ' ⁎' : '') : null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: PERSON_NO.has(`${W.s}:${W.v}:${W.w}`) ? verbTag(W).split('|')[0] + '||' : verbTag(W) } : {}), ...((/#(NEG|PRO)$/.test(it.id) ? /değil|yok|asla|sakın|hiç|hayır|m[ae]y[ıi]n/i.test(rawGloss(W)?.tr || '') : okTr) ? {} : { x: 1 }) }; });
+    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), ...sayOf(V.key, a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); const tr = trShown(x, V); return [g?.en ?? null, tr ? tr + (isFlagged(x) ? ' ⁎' : '') : null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: PERSON_NO.has(`${W.s}:${W.v}:${W.w}`) ? verbTag(W).split('|')[0] + '||' : verbTag(W) } : {}), ...((/#(NEG|PRO)$/.test(it.id) ? /değil|yok|asla|sakın|hiç|hayır|m[ae]y[ıi]n/i.test(rawGloss(W)?.tr || '') : okTr) ? {} : { x: 1 }) }; });
 }
 
 // ---------- Roots ----------
@@ -323,6 +326,11 @@ const j = (f, o) => writeFileSync(`${OUT}/${f}`, JSON.stringify(o));
 j('forms.json', verbForms);
 
 // Phrases and items carry their own example places in x/<n>.json (25 items per file); the old ex lists stay for the word sheet.
+// Pronunciation of a dictionary form: only where the Quran has exactly this written form (the source spells words, not dictionary forms); the most frequent spelling.
+{ const same = (x) => x.normalize('NFC').replace(/^(.)\u0651/, '$1').replace(/\u0653/g, ''), seen = new Map();
+  for (const V of verses) { const p = akSay[V.key]; if (p?.length === V.t.length) V.t.forEach((x, i) => { if (!p[i][0] || !p[i][1]) return; const k = same(x), m = seen.get(k) || seen.set(k, new Map()).get(k), y = p[i].join('|'); m.set(y, (m.get(y) || 0) + 1); }); }
+  let n = 0; for (const it of items) { const m = it.k === 'l' && seen.get(same(it.ar)); if (m) { const [tr, en] = [...m].sort((a, b) => b[1] - a[1])[0][0].split('|'); it.say = [en, tr]; n++; } }
+  console.log(`pronunciation: ${Object.keys(akSay).length} verses, ${n} dictionary forms`); }
 j('items.json', items);
 buckets.forEach((b, i) => j(`x/${i}.json`, b));
 for (const [r, k] of Object.entries(RECITERS)) { mkdirSync(`${OUT}/t/${r}`, { recursive: true }); for (let s = 1; s <= 114; s++) j(`t/${r}/${s}.json`, verses.filter((V) => V.s === s).map((V) => times[k].get(V.key))); }
@@ -348,6 +356,7 @@ for (let s = 1; s <= 114; s++) {
     b: V.basmala ? 1 : 0,
     ...(V.basmala ? { bt: V.basmala } : {}),
     t: V.t,
+    ...sayOf(V.key),
     w: V.cw.map((W) => { const g = rawGloss(W); return [W.items.map((i) => idx.get(i)), trShown(W, V), g?.en ?? null, W.root ?? null, W.pos === 'V' ? [W.f.asp, W.f.per, W.f.pass].join('|') : W.pos, ...(isFlagged(W) || carriesNot(W) ? [isFlagged(W) ? trFlags[`${W.s}:${W.v}:${W.w}`].why : ''] : []), ...(carriesNot(W) ? [V.cw.slice(Math.max(0, W.w - 4), W.w - 1).some(isNot) ? 1 : 2] : [])]; }),
     tr: trTR[V.key] ?? null,
     en: trEN[V.key] ?? null,

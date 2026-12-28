@@ -1,20 +1,20 @@
 // Loads the generated data files (public/data/, built by scripts/data/build-data.mjs). Cached per page.
 import { base } from './util';
 
-export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string; /** the English form found in the source, for comparing */ m?: string }; al?: number; hm?: 1; /** a phrase with a natural meaning from a named translation */ nat?: 1; /** set when the form shown is not "he did" */ fl?: string };
+export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; /** pronunciation of the dictionary form, where the Quran has exactly this form: [English, Turkish spelling] */ say?: [string, string]; c?: { en: string; tr: string; /** the English form found in the source, for comparing */ m?: string }; al?: number; hm?: 1; /** a phrase with a natural meaning from a named translation */ nat?: 1; /** set when the form shown is not "he did" */ fl?: string };
 export type Surah = { n: number; ar: string; tname: string; en: string; tr: string; trMean: string | null; enMean: string | null; ayas: number; type: string; order: number; rukus: number; start: number };
 /** A word in a verse: [item indexes, Turkish meaning here, English meaning here, root, grammar: 'ASPECT|PERSON|PASSIVE' for verbs, else the part of speech] */
 /** [5], when present: a review flag on the Turkish meaning of this place (shifted | voice | person | wrong). */
 /** The last one: the Turkish meaning holds a "not" that is not in this word (1: it belongs to a word just before, لَا يُحِبُّ "sevmez"; 2: from elsewhere in the sentence). */
 export type Word = [number[], string | null, string | null, string | null, string, string?, (1 | 2)?];
 /** b/bt: the verse opens the surah with the Basmala, bt is Tanzil's text of it (it differs in 95 and 97). */
-export type Verse = { n: number; b: 0 | 1; bt?: string; t: string[]; w: Word[]; tr: string | null; en: string | null; t15?: string | null; t27?: string | null; e113?: string | null; ruku: 0 | 1 };
+export type Verse = { n: number; b: 0 | 1; bt?: string; t: string[]; /** pronunciation of the words (Açık Kuran), joined with |: [English spelling, Turkish spelling] */ p?: [string, string]; w: Word[]; tr: string | null; en: string | null; t15?: string | null; t27?: string | null; e113?: string | null; ruku: 0 | 1 };
 /** tw: Turkish words derived from this root, as listed by Açık Kuran ('Türkçe'ye girmiş türevler'). */
 export type Root = { ar: string; n: number; items: number[]; akCount?: number; mean?: 1; tw?: string };
 
 /** A place to teach or ask a word: verse words t (from word a on, if the verse is long), meanings under them g [en, tr], translations when the whole verse is shown
  *  (en Sahih, r Abdel Haleem, tr Diyanet), c: [start, end] of the word in ms for the four reciters, and f: tense and person of a verb ('IMPF|3MP|0'). */
-export type Place = { s: number; v: number; w: number; n: number; a?: number; t: string[]; g: [string | null, string | null][]; en?: string | null; tr?: string | null; r?: string | null; c?: number[]; f?: string; /** the source's Turkish meaning here is not the meaning of this word */ x?: 1 };
+export type Place = { s: number; v: number; w: number; n: number; a?: number; t: string[]; /** pronunciation of the words in t, as in Verse */ p?: [string, string]; g: [string | null, string | null][]; en?: string | null; tr?: string | null; r?: string | null; c?: number[]; f?: string; /** the source's Turkish meaning here is not the meaning of this word */ x?: 1 };
 
 const cache: Record<string, Promise<unknown>> = {};
 const load = <T>(f: string): Promise<T> => (cache[f] ||= fetch(base() + 'data/' + f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }).catch((e) => { delete cache[f]; throw e; /* tried again next time */ })) as Promise<T>;
@@ -26,11 +26,11 @@ export const places = async (it: Item): Promise<Place[]> => (it.k === 'ph' ? phr
 export const times = (rec: string, s: number) => load<number[][]>(`t/${rec}/${s}.json`);
 async function phrasePlaces(it: Item): Promise<Place[]> {
   const out: Place[] = [];
-  for (const ref of it.ex) { const [s, v, w] = ref.split(':').map(Number), V = (await surah(s))[v - 1], n = V.t.length, a = n > 18 ? Math.max(0, Math.min(w - 4, n - 14)) : 0, z = n > 18 ? Math.min(n, a + 14) : n; out.push({ s, v, w: w - 1, n, ...(z - a < n ? { a } : {}), t: V.t.slice(a, z), g: V.w.slice(a, z).map((x) => [x[2], x[1]]), ...(z - a === n ? { en: V.en, tr: V.tr, r: V.e113 } : {}) }); }
+  for (const ref of it.ex) { const [s, v, w] = ref.split(':').map(Number), V = (await surah(s))[v - 1], n = V.t.length, a = n > 18 ? Math.max(0, Math.min(w - 4, n - 14)) : 0, z = n > 18 ? Math.min(n, a + 14) : n; out.push({ s, v, w: w - 1, n, ...(z - a < n ? { a } : {}), t: V.t.slice(a, z), ...(V.p ? { p: V.p.map((y) => y.split('|').slice(a, z).join('|')) as [string, string] } : {}), g: V.w.slice(a, z).map((x) => [x[2], x[1]]), ...(z - a === n ? { en: V.en, tr: V.tr, r: V.e113 } : {}) }); }
   return out;
 }
 /** A verse of the surah you are studying, as a place. */
-export const placeOf = (s: number, V: Verse, w: number): Place => ({ s, v: V.n, w, n: V.t.length, t: V.t, g: under(V), en: V.en, tr: V.tr, r: V.e113 });
+export const placeOf = (s: number, V: Verse, w: number): Place => ({ s, v: V.n, w, n: V.t.length, t: V.t, p: V.p, g: under(V), en: V.en, tr: V.tr, r: V.e113 });
 export const surahs = () => load<Surah[]>('surahs.json');
 /** Meanings under the words of a verse; a doubtful Turkish one gets a mark (explained by flagNote). */
 export const under = (V: Verse) => V.w.map((w) => [w[2], w[1] ? w[1] + (w[5] ? ' ⁎' : '') : w[1]] as [string | null, string | null]);

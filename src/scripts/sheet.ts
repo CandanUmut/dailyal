@@ -13,7 +13,7 @@ import { meaning, grammarLabel, roleLabel } from './grammar';
 import { trText, trName } from './trans';
 import { learn } from './memory';
 import { stop } from './audio';
-import { t, pick, lang, enRef, stemKey, placeFlag, quizGloss } from './i18n';
+import { t, pick, lang, enRef, stemKey, placeFlag, quizGloss, says, pron } from './i18n';
 import { esc, base, toast, dayNum, $ } from './util';
 
 type Use = { s: number; v: number; w: number; gloss: string; V: Verse };
@@ -57,7 +57,7 @@ export async function openWordSheet(s: number, v: number, i: number) {
   const lemma = w[0].map((x) => all[x]).find((x) => x.k === 'l');
   const lix = lemma ? all.indexOf(lemma) : -1;
   const affixes = w[0].map((x) => all[x]).filter((x) => x.k !== 'l');
-  let h = `<div class="sheet-ar" lang="ar">${esc(V.t[i])}</div>`;
+  let h = `<div class="sheet-ar" lang="ar">${esc(V.t[i])}</div>${says(V.p)[i] ? `<p class="center">${pron(says(V.p)[i], true)}</p>` : ''}`;
   h += `<div class="layer"><div class="lh">${t('shHere')}</div><p class="big-mean">${esc(pick(w[1], w[2])) || '—'}</p>${enRef(w[1], w[2]) ? `<p class="note">${esc(enRef(w[1], w[2]))}</p>` : ''}${placeFlag(w) ? `<p class="note bad">${esc(placeFlag(w))}</p>` : ''}${gr ? `<p class="note">${esc(gr)}</p>` : ''}<p class="src">${t('srcAk')} · ${s}:${v}</p></div>`;
   if (affixes.length) h += `<div class="layer"><div class="lh">${t('shParts')}</div><div class="chips">${affixes.map((x) => `<span class="chip static"><span class="ar" style="font-size:20px">${esc(x.ar.split(' · ')[0])}</span>&nbsp;${esc(meaning(x).split(/,| \(/)[0])}</span>`).join('')}</div></div>`;
   if (lemma) {

@@ -10,7 +10,7 @@ import { playWord, playVerse } from './audio';
 import { trText } from './trans';
 import { surah } from './data';
 import { openWordSheet } from './sheet';
-import { t, lang, num, pick, type Key } from './i18n';
+import { t, lang, num, pick, type Key, says, pron } from './i18n';
 import { $, base, esc, dayNum, toast, ICON_PLAY } from './util';
 
 const one = new URLSearchParams(location.search).get('id');
@@ -37,9 +37,9 @@ async function list() {
 async function page(id0: string) {
   const byId = await itemById(), all = await items(), x0 = byId.get(id0); if (!x0) { location.replace(base() + 'words/'); return; }
   const x = x0.k === 'ph' ? x0 : canonOf(all, x0), m = state.w[x.id], ps = (await places(x)).slice(0, 4), [rs, rm] = await Promise.all([roots(), rootMeans()]), tr = lang() === 'tr';
-  let h = `<a class="back" href="${base()}words/">‹ ${t('wT')}</a><div class="tablet"><p class="word ${x.k === 'ph' ? 'ph' : ''}">${esc(x.ar)}</p><p class="tm">${esc(mean(x) || pick(x.gl?.tr, x.gl?.en) || '—')}</p><p class="tnote">${x.k === 'l' ? esc(roleLabel(x)) + ' · ' : ''}${t('nTimes', { n: num(x.n) })}</p></div>`;
+  let h = `<a class="back" href="${base()}words/">‹ ${t('wT')}</a><div class="tablet"><p class="word ${x.k === 'ph' ? 'ph' : ''}">${esc(x.ar)}</p>${pron(says(x.say)[0], true)}<p class="tm">${esc(mean(x) || pick(x.gl?.tr, x.gl?.en) || '—')}</p><p class="tnote">${x.k === 'l' ? esc(roleLabel(x)) + ' · ' : ''}${t('nTimes', { n: num(x.n) })}</p></div>`;
   h += `<section class="sec"><h2 class="sh">${t('wpHow')}</h2>${m ? `<p>${pips(m)} <b>${t(('st' + strength(m)) as Key)}</b></p><p class="note">${t('wpAsked', { n: m.n, m: m.m, d: when(m) })}</p>` : `<p class="note">${t('wpNot')}</p>${mean(x) && ps.length ? `<div class="stackb"><button class="btn" data-a="learn" data-id="${esc(x.id)}">${t('wpAdd')}</button></div>` : ''}`}</section>`;
-  if (ps.length) h += `<section class="sec"><h2 class="sh">${t('wpPlaces')}</h2>${ps.map((p, i) => `<div class="proof">${line(p.t, { from: p.a, total: p.n, key: `${p.s}:${p.v}`, mark: [p.w, x.len || 1], g: p.g, show: () => true })}<p class="tl" data-trk="${p.s}:${p.v}"></p><div class="prow">${x.k === 'l' && p.c ? `<button class="btn sm" data-a="word" data-k="${i}">${ICON_PLAY}${t('hearWord')}</button>` : ''}<button class="btn sm" data-a="verse" data-k="${i}">${ICON_PLAY}${t('hearVerse')}</button><a class="ref" href="${base()}surahs/read/?n=${p.s}&v=${p.v}">${p.s}:${p.v}</a></div></div>`).join('')}<p class="src">${t('srcAk')}</p></section>`;
+  if (ps.length) h += `<section class="sec"><h2 class="sh">${t('wpPlaces')}</h2>${ps.map((p, i) => `<div class="proof">${line(p.t, { from: p.a, total: p.n, key: `${p.s}:${p.v}`, mark: [p.w, x.len || 1], p: says(p.p), g: p.g, show: () => true })}<p class="tl" data-trk="${p.s}:${p.v}"></p><div class="prow">${x.k === 'l' && p.c ? `<button class="btn sm" data-a="word" data-k="${i}">${ICON_PLAY}${t('hearWord')}</button>` : ''}<button class="btn sm" data-a="verse" data-k="${i}">${ICON_PLAY}${t('hearVerse')}</button><a class="ref" href="${base()}surahs/read/?n=${p.s}&v=${p.v}">${p.s}:${p.v}</a></div></div>`).join('')}<p class="src">${t('srcAk')}</p></section>`;
   const sen = (tr ? x.senses?.tr : x.senses?.en) || [];
   // Only when the counted places are a fair part of all its places: 7 out of 136 says little.
   if (sen.length > 1 && sen.reduce((n, [, c]) => n + c, 0) >= x.n * 0.3) h += `<section class="sec"><h2 class="sh">${t('wpSenses')}</h2><p>${sen.map(([g, n]) => `${esc(g)} <span class="note">(${n})</span>`).join(' · ')}</p></section>`;
