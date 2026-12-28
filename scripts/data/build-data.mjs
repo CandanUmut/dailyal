@@ -9,6 +9,7 @@ import { readTrDict, checkTr } from './tr-dict.mjs';
 import { readCorpus, PREFIX_FORM, PRONOUN_FORM } from './morph.mjs';
 import { readChoices, coreMeaning, clean } from './core.mjs';
 import { PART_MEANING } from './parts.mjs';
+import { readPhrases, standsIn, enough } from './phrase-tr.mjs';
 import { agreesTr } from '../../src/scripts/agree.mjs';
 
 const SRC = 'data/sources', AK = 'data/acikkuran', OUT = 'public/data';
@@ -69,6 +70,8 @@ const trFlags = existsSync('data/review/tr-flags.json') ? JSON.parse(readFileSyn
 const isFlagged = (W) => { const f = trFlags[`${W.s}:${W.v}:${W.w}`]; return f && f.why !== 'missing'; };
 // A hyphen left at the end of a meaning ("görüyor-") only shows that the source's sentence goes on: it is not shown.
 for (const k in akWords) for (const L of ['tr', 'en']) if (/\S\s*-+$/.test(akWords[k][L] || '')) akWords[k][L] = akWords[k][L].replace(/\s*-+$/, '');
+// Al-Fatiha 7 has عَلَيْهِمْ twice; the source is right once in each language, so each place takes the right one of the two (English "on them", Turkish "kendilerine").
+if (akWords['1:7:4']?.en === 'on them' && akWords['1:7:7']?.tr === 'kendilerine') { akWords['1:7:4'].tr = akWords['1:7:7'].tr; akWords['1:7:7'].en = akWords['1:7:4'].en; delete trFlags['1:7:4']; }
 const rawGloss = (W) => akWords[`${W.s}:${W.v}:${W.w}`];
 /** For choosing dictionary meanings, a flagged Turkish gloss is not used. */
 const gloss = (W) => { const g = rawGloss(W); return g && isFlagged(W) ? { ...g, tr: null } : g; };
@@ -91,7 +94,7 @@ const top500 = new Set(ranked.slice(0, 500));
  *  else the nearest form that stands in the Quran, with a label that says who and when (عُذْتُ: past, I). Returns [form, label]. */
 const tidy = (t) => t.replace(/[\u06D6-\u06DC]/g, '').replace(/^([\u0621-\u064A])\u0651/, '$1').replace(/\u0653$/, '');
 // Chosen by hand where the dictionary form misleads; each must stand in the text letter for letter (checked below).
-const SHOW = { 'l:bunaY~': ['بَنِينَ', ''], 'l:tawaASa': ['تَوَاصَوْا۟', 'PERF|3MP|0'], 'l:{l~a*iY#REL': ['ٱلَّذِى ٱلَّذِينَ', ''] };
+const SHOW = { 'l:bunaY~': ['بَنِينَ', ''], 'l:talaY`': ['يَتْلُوا۟', 'IMPF|3MS|0'], 'l:tawaASa': ['تَوَاصَوْا۟', 'PERF|3MP|0'], 'l:{l~a*iY#REL': ['ٱلَّذِى ٱلَّذِينَ', ''] };
 // The letters are taken from the text itself, not from this file.
 { const bare = (x) => x.normalize('NFC').replace(/[\u06D6-\u06ED]/g, ''), own = new Map(); for (const V of verses) for (const t of V.t) if (!own.has(bare(t))) own.set(bare(t), tidy(t));
   for (const [id, e] of Object.entries(SHOW)) e[0] = e[0].split(' ').map((w) => { const f = own.get(bare(w)) || [...own].find(([k]) => k.endsWith(bare(w)))?.[0]; if (!f) { console.error('form not in the text:', id, w); process.exit(1); } let y = f; while (bare(y) !== bare(w) && y.length) y = y.slice(1); return y || f; }).join(' '); }
@@ -231,13 +234,13 @@ for (const it of items) {
   const seenV = new Set(), cands = [];
   for (const W of occ.get(it.id)) {
     // An ending (ـهُمْ) is shown only where it is joined to a word, never on the separate pronoun (هُمْ).
-    if (it.k === 'pr' && W.items.length < 2) continue;
+    if (it.k === 'pr' && (W.items.length < 2 || W.stemPos === 'PRON')) continue; // لَهُوَ is لَ + the word هُوَ, not an ending
     const V = verseMap.get(`${W.s}:${W.v}`), len = V.cw.length; if (seenV.has(V.key)) continue; seenV.add(V.key);
     // The source's English for بِعَزِيزٍ here is "great", but the verse says "not difficult": not used as an example.
     if (V.key === '14:20' || V.key === '35:17') continue;
-    const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || !g?.tr) continue;
+    const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || (!g.tr && !/#(NEG|PRO)$/.test(it.id))) continue; // the source writes the Turkish negation inside the next word
     // In Turkish the meaning here must agree too: for small words the source often has the meaning of a neighbour (75:12 إِلَىٰ "Rabbinin").
-    const okTr = it.k !== 'l' || /^l:(la|lan|lam|laA|maA)#(NEG|PRO)$/.test(it.id) ? !/^[·\s]*$/.test(g.tr) : agreesTr(it.c?.tr, g.tr);
+    const okTr = it.k === 'pr' ? !/^(çünkü|şüphesiz|ve|için|doğrusu|elbette|muhakkak|gerçekten|üzere)$/i.test((g.tr || '').trim()) : it.id === 'l:<ilaY`#P' ? /(^|\s)(sana|bana|ona|o'na|onlara|size|bize|kendi\S*ne|\S+ine|\S+ına|kadar|doğru|-e|-a|-ye|-ya)(\s|$)/i.test(g.tr || '') : it.k !== 'l' || /#(NEG|PRO)$/.test(it.id) ? true : agreesTr(it.c?.tr, g.tr);
     const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
     const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;
     cands.push({ W, V, c, ok, okTr, sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) }); }
@@ -319,18 +322,22 @@ console.log(`meaning check: ${flagged.length} of the top 1000 still look negated
 const bare = (w) => w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[ٱأإآ]/g, 'ا');
 const grams = new Map();
 for (const V of verses) for (let n = 3; n <= 7; n++) for (let i = 0; i + n <= V.t.length; i++) {
-  const key = V.t.slice(i, i + n).map(bare).join(' '), e = grams.get(key) || { n: 0, len: n, forms: new Map(), at: [] };
-  e.n++; const f = V.t.slice(i, i + n).join(' '); e.forms.set(f, (e.forms.get(f) || 0) + 1); if (e.at.length < 3) e.at.push(`${V.s}:${V.v}:${i + 1}`); grams.set(key, e);
+  const key = V.t.slice(i, i + n).map(bare).join(' '), e = grams.get(key) || { n: 0, len: n, forms: new Map(), at: [], ks: new Set() };
+  e.n++; e.ks.add(V.key); const f = V.t.slice(i, i + n).join(' '); e.forms.set(f, (e.forms.get(f) || 0) + 1); if (e.at.length < 3) e.at.push(`${V.s}:${V.v}:${i + 1}`); grams.set(key, e);
 }
 let phr = [...grams].filter(([, e]) => e.n >= 5);
 phr = phr.filter(([k, e]) => !phr.some(([k2, e2]) => e2.len > e.len && k2.includes(k) && e2.n >= e.n * 0.8));
 phr.sort((a, b) => b[1].n * b[1].len - a[1].n * a[1].len);
+const natural = readPhrases(), phrBad = [];
 const phrases = phr.slice(0, 300).map(([, e], i) => {
   const ar = [...e.forms].sort((a, b) => b[1] - a[1])[0][0], [s, v, w] = e.at[0].split(':').map(Number);
   const ws = verseMap.get(`${s}:${v}`).cw.slice(w - 1, w - 1 + e.len), g = ws.map((W) => gloss(W));
-  return { id: `ph:${i + 1}`, ar, n: e.n, len: e.len, at: e.at, gl: g.every(Boolean) ? { tr: g.map((x) => x.tr).filter(Boolean).join(' · '), en: g.map((x) => x.en).filter(Boolean).join(' · ') } : null };
+  const N = natural.get(i + 1), ks = [...e.ks]; if (N) { const x = standsIn(N.en, ks, [trEN]), y = standsIn(N.tr, ks, [trTR, trElm, trAtes]); if (!enough(x, ks.length)) phrBad.push(`${i + 1} en "${N.en}" ${x}/${ks.length}`); if (!enough(y, ks.length)) phrBad.push(`${i + 1} tr "${N.tr}" ${y}/${ks.length}`); }
+  return { id: `ph:${i + 1}`, ar, n: e.n, ...(N ? { c: N } : {}), len: e.len, at: e.at, gl: g.every(Boolean) ? { tr: g.map((x) => x.tr).filter(Boolean).join(' · '), en: g.map((x) => x.en).filter(Boolean).join(' · ') } : null };
 });
 j('phrases.json', phrases);
+if (phrBad.length) { console.error('Phrase meanings not found in the translations:\n' + phrBad.join('\n')); process.exit(1); }
+console.log(`phrases with a natural meaning: ${phrases.filter((p) => p.c).length}`);
 console.log(`phrases ${phrases.length} (repeated 5+ times; ${phrases.filter((p) => p.gl).length} with word meanings)`);
 const withGloss = items.filter((x) => x.gl).length, wordsWithAk = Object.keys(akWords).length;
 console.log(`items ${items.length} (${withGloss} with a meaning); roots ${Object.keys(roots).length}; Açık Kuran words ${wordsWithAk}/77429; translations tr ${Object.keys(trTR).length}, en ${Object.keys(trEN).length}`);

@@ -45,9 +45,12 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   for (const [a, v] of done) if (a === 1) await look(1, (await surah(1))[v - 1], 0);
   const fat = [...here.values()].filter((o) => o.s === 1);
   if (!fat.length) for (const [a, v] of done) { if (vr[ss[a - 1].start + v - 1].flat().some((ix) => free(canonOf(all, all[ix])))) await look(a, (await surah(a))[v - 1], 0); }
-  const room = Math.max(1, fat.length ? Math.round(N * 0.6) : Math.round(N * 0.4)), worth = (x: Item) => (near.get(x.id) || 0) * 1.2 + Math.log2(x.n) * 1.5;
+  const worth = (x: Item) => (near.get(x.id) || 0) * 1.2 + Math.log2(x.n) * 1.5;
   // One new word a day (while you catch up): the most frequent one there is. A main word and a small word take turns; a rare word of your surah waits.
-  const list = N === 1 ? [] : fat.length ? fat : [...here.values()].filter((o) => (N < 3 ? o.x.n >= 60 || (near.get(o.x.id) || 0) >= 3 : o.x.n >= USEFUL || (near.get(o.x.id) || 0) >= 3)).sort((a, b) => worth(b.x) + b.c - worth(a.x) - a.c);
+  const sur = [...here.values()].filter((o) => o.s !== 1 && (N < 3 ? o.x.n >= 60 || (near.get(o.x.id) || 0) >= 3 : o.x.n >= USEFUL || (near.get(o.x.id) || 0) >= 3)).sort((a, b) => worth(b.x) + b.c - worth(a.x) - a.c);
+  // While words of Al-Fatiha are left and you already study another surah: one of the first, two of the second, so that surah is not read without its words.
+  const both = fat.length > 0 && sur.length > 0 && N >= 4, room = both ? 3 : Math.max(1, Math.round(N * (fat.length ? 0.6 : 0.4)));
+  const list = N === 1 ? [] : both ? [...fat.slice(0, 1), ...sur.slice(0, 2), ...fat.slice(1)] : fat.length ? fat : sur;
   for (const o of list) { if (out.length >= Math.min(room, N)) break; const V = (await surah(o.s))[o.v - 1]; if (free(o.x)) add(o.x, placeOf(o.s, V, o.i), 'surah'); }
   // The very frequent small words (مِن, فِى, و …) are in almost every verse: while any with 1,000+ places is left, more of them.
   const big = all.some((y) => y.al == null && y.n >= 1000 && free(y) && (y.k !== 'l' || isFn(y)));
@@ -130,7 +133,7 @@ export async function verseChoices(s: number, V: Verse, avoid = new Set<string>(
 }
 const SMALL = new Set('the and most who whom which that those they them their will have has had was were are his her your our you for from with not this then those çok ile için olan onlar onların onları sizin sizi bizim kimse kimseler şey var'.split(' '));
 /** Words to look for in a verse: main words with a meaning of their own here. The ones you do not remember yet come first. */
-export async function toFind(vs: Verse[], count: number, o: { due?: Set<string>; skip?: number[] } = {}): Promise<{ v: number; i: number; g: string; id?: string }[]> {
+export async function toFind(vs: Verse[], count: number, o: { due?: Set<string>; skip?: number[]; /** ask only these words; others only when there is none */ known?: (id: string) => boolean } = {}): Promise<{ v: number; i: number; g: string; id?: string }[]> {
   const all = await items(), L = lang() === 'tr' ? 1 : 2, out: { v: number; i: number; g: string; id: string; fit: boolean; sc: number }[] = [], tidy = (g: string) => g.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(), n = new Map<string, number>();
   const cut = (g: string) => new Set(g.toLocaleLowerCase().split(/[^\p{L}']+/u).filter((x) => x.length > 2 && !SMALL.has(x)).map((x) => x.slice(0, 5)));
   for (const V of vs) V.w.forEach((w) => { const g = tidy(w[L] || ''); for (const k of cut(g)) n.set(k, (n.get(k) || 0) + 1); });
@@ -138,6 +141,7 @@ export async function toFind(vs: Verse[], count: number, o: { due?: Set<string>;
     const g = tidy(w[L] || ''), x0 = w[0].map((y) => all[y]).find((y) => y.k === 'l' && !isFn(y)); if (!x0 || !g || w[5] || o.skip?.includes(i) || ![...cut(g)].length || [...cut(g)].some((k) => n.get(k)! > 1)) return;
     const x = canonOf(all, x0), fit = fitsHere(x, w); out.push({ v: V.n, i, g, id: x.id, fit, sc: (o.due?.has(x.id) && fit ? 4 : 0) + (isMet(x.id) ? (isKnown(x.id) ? 1 : 2) : 0.6) + Math.min(1, x.n / 100) + Math.random() * 0.8 - (x.id === 'l:{ll~ah' ? 3 : 0) });
   });
+  if (o.known && out.some((y) => o.known!(y.id))) out.splice(0, out.length, ...out.filter((y) => o.known!(y.id)));
   out.sort((a, b) => b.sc - a.sc); const pick: typeof out = []; for (const y of out) if (pick.length < count && !pick.some((p) => p.id === y.id || (p.v === y.v && Math.abs(p.i - y.i) < (count > 2 ? 1 : 2)))) pick.push(y);
   // id only where the meaning here is the one that was taught: then the tap counts as a review of that word.
   return pick.map(({ v, i, g, id, fit }) => ({ v, i, g, ...(fit && isMet(id) ? { id } : {}) }));

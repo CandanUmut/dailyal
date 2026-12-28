@@ -15,11 +15,11 @@ export async function earVerse(s: number, vs: Verse[]): Promise<Ear | undefined>
   const V = shuffle(vs.filter((x) => x.t.length >= 3))[0] || vs[0], q = await verseChoices(s, V, new Set(vs.map((x) => `${s}:${x.n}`)));
   return q.opts.length === 4 ? { v: V.n, i: 0, right: q.right, opts: q.opts, m: q.by } : undefined;
 }
-export async function earOf(vs: Verse[]): Promise<Ear | undefined> {
+export async function earOf(vs: Verse[], known: (id: string) => boolean = isMet): Promise<Ear | undefined> {
   const all = await items(), byId = await itemById(), main = (x: Item) => x.k === 'l' && !x.id.includes('#') && !!x.c && x.id !== 'l:{ll~ah', here = new Map<string, Item>(), cand: { v: number; i: number; x: Item }[] = [];
-  for (const V of vs) V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); here.set(x.id, x); if (main(x) && !w[5] && fitsHere(x, w)) cand.push({ v: V.n, i, x }); } });
-  // Words already taught come first: this checks what you can hear, not what you were never told.
-  const pick = shuffle(cand).sort((a, b) => Number(isMet(b.x.id)) - Number(isMet(a.x.id)))[0]; if (!pick) return;
+  for (const V of vs) V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); here.set(x.id, x); if (main(x) && !w[5] && known(x.id) && fitsHere(x, w)) cand.push({ v: V.n, i, x }); } });
+  // Only words already taught: this checks what you can hear, not what you were never told.
+  const pick = shuffle(cand)[0]; if (!pick) return;
   const met = shuffle(Object.keys(state.w).map((id) => byId.get(id)!).filter((x) => x && main(x))), out: Item[] = [], inside = [...here.values()];
   for (const y of [...met, ...shuffle(all.slice(0, 200).filter(main))]) { if (out.length === 3) break; if (here.has(y.id) || !mean(y) || inside.some((x) => clash(x, y)) || out.some((o) => clash(o, y))) continue; out.push(y); }
   return out.length === 3 ? { v: pick.v, i: pick.i, right: mean(pick.x), opts: shuffle([mean(pick.x), ...out.map(mean)]) } : undefined;
@@ -27,7 +27,7 @@ export async function earOf(vs: Verse[]): Promise<Ear | undefined> {
 /** A word to look for in a verse: verse v, word i, its meaning there. */
 export type Find = { v: number; i: number; g: string; id?: string };
 export type Sec = 'remember' | 'verse' | 'words' | 'practice' | 'new';
-export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' | 'again' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms' } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string; /** only heard, not shown */ ear?: 1 } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
+export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' | 'again' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms'; two?: 1 } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string; /** only heard, not shown */ ear?: 1 } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
 export type Ses = { d: number; mode: string; cards: Card[]; i: number; rev: number; ok: number; miss: string[]; fresh: string[]; nvOk?: 'ear' | 'read'; back?: [number, number]; early?: 1 };
 
 /** Verses for today: 1 or 2 studied passages that come back by ear, then new ones. When more than 5 passages wait, the day goes to those and no new verses are added. */
@@ -35,7 +35,7 @@ export async function versesToday(day: number, due: number): Promise<{ back: (Ca
   const wait = duePassages(day), many = wait.length > 5, most = many ? 3 : due > CAP ? 1 : 2, back: (Card & { k: 'find' })[] = [];
   for (const key of wait) {
     if (back.length === most) break;
-    const [s, r] = key.split(':'), [a, b] = r.split('-').map(Number), vs = (await surah(+s)).slice(a - 1, b), qs = await toFind(vs, vs.reduce((n, V) => n + V.t.length, 0) > 5 ? 2 : 1);
+    const [s, r] = key.split(':'), [a, b] = r.split('-').map(Number), vs = (await surah(+s)).slice(a - 1, b), qs = await toFind(vs, vs.reduce((n, V) => n + V.t.length, 0) > 5 ? 2 : 1, { known: isMet });
     if (qs.length) back.push({ k: 'find', key, s: +s, a, b, qs, at: 0, ok: 0, ear: await earOf(vs), sec: 'verse' });
   }
   return { back, fresh: !(many && back.length === most) };
@@ -48,13 +48,21 @@ export function fitsPerson(g: [string | null, string | null], per: string) {
   if (lang() === 'tr') { const x = (g[1] || '').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\s]/gu, '').trim(); return !!x && (per === '3MS' ? !/(s[ıiuü]n|s[ıiuü]n[ıiuü]z|[dt][ıiuü]n[ıiuü]z|l[ae]r|[ıiuü]m|[ıiuü]z)$/i.test(x) : TR_P[per].test(x) && !(per === '1P' && /(s[ıiuü]n|[dt][ıiuü]n)[ıiuü]z$/i.test(x))); }
   const x = g[0] || '', k = per[0] === '2' ? '2' : per; return EN_P[k].test(x) && !Object.entries(EN_P).some(([o, r]) => o !== k && !(k[0] === '3' && o[0] === '3') && r.test(x.split(/\b(?:that|to|from)\b/)[0]) && !EN_P[k].test(x.split(/\b(?:that|to|from)\b/)[0]));
 }
+/** A word before the verb can turn its time around (أَلَمْ نَجْعَل "did We not make", إِذَا رَأَوْا۟ "when they see"): such places are not asked. */
+function tenseFits(y: Place, T: string, x: Item) {
+  const k = y.w - (y.a || 0), prev = y.t[k - 1] || '', en = (y.g[k][0] || '').toLowerCase();
+  if (T === 'IMPF') return !/(لَمْ|لَمَّا|كَانُوا۟|كُنتُمْ|كَانَ)$/.test(prev) && !/\b(did|was|were|used to)\b/.test(en);
+  return !/(إِذَا|إِذَآ|إِن|مَن|مَنْ|لَوْ|كُلَّمَآ?)$/.test(prev) && !(x.c?.en || '').split(', ').some((m) => new RegExp(`\\b(he|she|it|they|we|you|i) ${m}s?\\b`).test(en));
+}
 /** "Who is doing it?" After 12 verbs the table of forms is shown once; from then on two short questions a day on verbs you know. */
 async function whoCards(day: number, byId: Map<string, Item>): Promise<Card[]> {
   const verbs = Object.keys(state.w).map((id) => byId.get(id)!).filter((x) => x?.pos === 'V' && x.k === 'l'); if (verbs.length < 12) return [];
-  const out: Card[] = state.who[0] ? [] : [{ k: 'forms', sec: 'practice' }], got = new Set<string>();
+  // Two steps: first the past only; after six questions the present too.
+  const two = !!state.who[3] || (state.who[1] || 0) >= 6;
+  const out: Card[] = !state.who[0] ? [{ k: 'forms', sec: 'practice' }] : two && !state.who[3] ? [{ k: 'forms', two: 1, sec: 'practice' }] : [], got = new Set<string>();
   for (const x of shuffle(verbs)) {
     if (out.filter((c) => c.k === 'who').length === 2) break;
-    const p = shuffle((await places(x)).filter((y) => { const [T, per, pas] = (y.f || '').split('|'); return /PERF|IMPF/.test(T) && WHO.includes(per) && pas !== '1' && !(T === 'PERF' && per === '3MS') && !got.has(per) && fitsPerson(y.g[y.w - (y.a || 0)], per); }))[0]; if (!p) continue;
+    const p = shuffle((await places(x)).filter((y) => { const [T, per, pas] = (y.f || '').split('|'); return (two ? /PERF|IMPF/ : /PERF/).test(T) && tenseFits(y, T, x) && WHO.includes(per) && pas !== '1' && !(T === 'PERF' && per === '3MS') && !got.has(per) && fitsPerson(y.g[y.w - (y.a || 0)], per); }))[0]; if (!p) continue;
     const per = p.f!.split('|')[1]; got.add(per); const heard = listening() && !!p.c && out.some((c) => c.k === 'who'); // the second one by ear only
     out.push({ k: 'who', id: x.id, p, right: per, ...(heard ? { ear: 1 as const } : {}), opts: shuffle([per, ...shuffle(WHO.filter((y) => y !== per)).slice(0, 3)]), sec: 'practice' });
   }
@@ -95,8 +103,8 @@ export async function buildDay(): Promise<Ses> {
     nw.forEach((w) => cards.push({ k: 'word', id: w.id, p: w.p, from: w.from, sec: 'words' }));
     cards.push(...(await practice(nw.map((w) => w.id), new Map(nw.map((w) => [w.id, w.p])))));
     cards.push(...(await whoCards(day, byId)));
-    const a = V.vs[0].n, z = V.vs[V.vs.length - 1].n;
-    cards.push({ k: 'find', key: passKey(V.s, a, z), s: V.s, a, b: z, qs: await toFind(V.vs, 2), at: 0, ok: 0, ear: await earOf(V.vs), today: 1, sec: 'practice' });
+    const taught = (id: string) => isMet(id) || nw.some((w) => w.id === id), a = V.vs[0].n, z = V.vs[V.vs.length - 1].n;
+    cards.push({ k: 'find', key: passKey(V.s, a, z), s: V.s, a, b: z, qs: await toFind(V.vs, 2, { known: taught }), at: 0, ok: 0, ear: await earOf(V.vs, taught), today: 1, sec: 'practice' });
   }
   cards.push(...nvs);
   return { d: day, mode: 'day', cards, i: 0, rev: 0, ok: 0, miss: [], fresh: [] };
@@ -121,7 +129,7 @@ export async function buildExtra(mode: string): Promise<Ses> {
   } else if (mode === 'verses') cards.push(...(await nvCards(4, [], new Set(dueList(byId, day)), day)));
   else if (mode === 'phrases') {
     for (const id of dueList(byId, day).filter((x) => x.startsWith('ph:')).slice(0, 12)) { const q = await makeQ(id); if (q) cards.push({ k: 'q', q, sec: 'remember' }); }
-    const fresh = (await phrases()).filter((x) => x.gl && !state.w[x.id]).slice(0, 3);
+    const fresh = (await phrases()).filter((x) => x.nat && !state.w[x.id]).slice(0, 3);
     for (const x of fresh) cards.push({ k: 'word', id: x.id, p: (await places(byId.get(x.id)!))[0], from: 'ph', sec: 'words' });
     for (const x of shuffle(fresh)) { const q = await makeQ(x.id, { mode: 'read', first: true }); if (q) cards.push({ k: 'q', q, sec: 'practice' }); }
   }

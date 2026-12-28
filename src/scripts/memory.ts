@@ -4,6 +4,7 @@
 //  - New words slow down while many reviews are waiting, so the pile shrinks instead of growing.
 import { state, save, rollDay, bump, known, type Mem, type State } from './store';
 import type { Item } from './data';
+import { dayNum } from './util';
 export const INTERVALS = [1, 2, 5, 12, 30, 75, 180, 300];
 export const CAP = 30;
 /** The gaps used before v4, to read the day of the last answer out of old records. */
@@ -47,7 +48,9 @@ export function dueList(byId: Map<string, Item>, day: number, st = state): strin
   return out.sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
 /** How many new words today: 1 to 3 while reviews pile up (chosen by simulation, test/days.test.ts), but never none. */
-export function budget(due: number, p = pace()) { const over = due - CAP; return Math.min(p, over > 20 ? 1 : over > 10 ? 2 : over > 0 ? 3 : p); }
+export function budget(due: number, p = pace(), day = dayNum()) { const over = due - CAP, n = Math.min(p, over > 20 ? 1 : over > 10 ? 2 : over > 0 ? 3 : p); return hardDay(day) ? Math.max(1, Math.min(n, p - 2)) : n; }
+/** After a study day with fewer than 65% right (at least 12 answers) the next one brings two new words fewer. */
+export function hardDay(day: number) { for (let d = day - 1; d > day - 8; d--) { const h = state.hist[d]; if (h?.[0]) return h[0] >= 12 && (h[0] - (h[1] || 0)) / h[0] < 0.65; } return false; }
 /** Weeks until the pile is gone (6 study days a week), from simulations: with 87% right it shrinks by about 11 a day, with 72% by about 3.
  *  Your own rate of the last 7 days counts more and more as answers come in, so the estimate narrows without jumping. */
 export function weeksLeft(due: number, r: { a: number; r: number }): [number, number] {

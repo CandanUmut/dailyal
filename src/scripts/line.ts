@@ -9,7 +9,7 @@ export function line(t: string[], o: LineOpt = {}) {
     const i = a + k, m = o.mark && i >= o.mark[0] && i < o.mark[0] + o.mark[1], u = m ? 'this' : o.under?.(i) || '';
     // Where the source gives one meaning for two words together, it is written once and a small mark points back to it.
     const me = o.g?.[k]?.[L] || '·', same = k > 0 && me.includes(' ') && o.g?.[k - 1]?.[L] === me && o.show?.(i - 1);
-    const gl = o.g && o.show?.(i) ? `<span class="wg" lang="${L ? 'tr' : 'en'}" dir="ltr">${same ? '〃' : esc(me)}</span>` : '';
+    const gl = o.g && o.show?.(i) ? `<span class="wg" lang="${L ? 'tr' : 'en'}" dir="ltr">${same ? `<span aria-label="${L ? 'önceki kelimeyle birlikte' : 'together with the word before'}">→</span>` : esc(me)}</span>` : '';
     return `<button class="w ${u}" data-a="w" data-i="${i}"><span class="wa">${esc(x)}</span>${gl}</button>`;
   });
   if (o.end) parts.push(`<span class="last">${parts.pop()} <span class="end" aria-label="${L ? 'ayet' : 'verse'} ${o.end}">۝${arNum(o.end)}</span></span>`);

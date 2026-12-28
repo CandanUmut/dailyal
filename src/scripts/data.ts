@@ -1,7 +1,7 @@
 // Loads the generated data files (public/data/, built by scripts/data/build-data.mjs). Cached per page.
 import { base } from './util';
 
-export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string }; al?: number; hm?: 1; /** set when the form shown is not "he did" */ fl?: string };
+export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string }; al?: number; hm?: 1; /** a phrase with a natural meaning from a named translation */ nat?: 1; /** set when the form shown is not "he did" */ fl?: string };
 export type Surah = { n: number; ar: string; tname: string; en: string; tr: string; trMean: string | null; enMean: string | null; ayas: number; type: string; order: number; rukus: number; start: number };
 /** A word in a verse: [item indexes, Turkish meaning here, English meaning here, root, grammar: 'ASPECT|PERSON|PASSIVE' for verbs, else the part of speech] */
 /** [5], when present: a review flag on the Turkish meaning of this place (shifted | voice | person | wrong). */
@@ -20,7 +20,7 @@ const load = <T>(f: string): Promise<T> => (cache[f] ||= fetch(base() + 'data/' 
 export const items = () => load<Item[]>('items.json');
 const tidy = (g: string) => g.replace(/[()[\]]/g, '');
 /** Phrases: the most repeated runs of words (built from Tanzil), shaped like items so the review deck can use them. */
-export const phrases = () => load<{ id: string; ar: string; n: number; len: number; at: string[]; gl: { tr: string; en: string } | null }[]>('phrases.json').then((ps) => ps.map((p, i) => ({ id: p.id, k: 'ph' as const, n: p.n, r: i + 1, ar: p.ar, pos: 'PH', len: p.len, gl: p.gl ? { ...p.gl, pure: false } : undefined, c: p.gl ? { en: tidy(p.gl.en), tr: tidy(p.gl.tr) } : undefined, ex: p.at })));
+export const phrases = () => load<{ id: string; ar: string; n: number; len: number; at: string[]; gl: { tr: string; en: string } | null; c?: { en: string; tr: string } }[]>('phrases.json').then((ps) => ps.map((p, i) => ({ id: p.id, k: 'ph' as const, n: p.n, r: i + 1, ar: p.ar, pos: 'PH', len: p.len, gl: p.gl ? { ...p.gl, pure: false } : undefined, nat: p.c ? (1 as const) : undefined, c: p.c || (p.gl ? { en: tidy(p.gl.en), tr: tidy(p.gl.tr) } : undefined), ex: p.at })));
 export const places = async (it: Item): Promise<Place[]> => (it.k === 'ph' ? phrasePlaces(it) : (await load<Record<string, Place[]>>(`x/${Math.floor((it.r - 1) / 25)}.json`))[it.r - 1] || []);
 export const times = (rec: string, s: number) => load<number[][]>(`t/${rec}/${s}.json`);
 async function phrasePlaces(it: Item): Promise<Place[]> {
