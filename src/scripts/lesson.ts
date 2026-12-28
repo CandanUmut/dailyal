@@ -20,7 +20,8 @@ export async function course() { const ss = await surahs(); return [...FIRST, ..
 export const SURAH_WORDS = 4, FREQ_WORDS = 2, USEFUL = 3, MAX_VERSES = 5;
 const tokKey = (s: number, v: number, i: number) => `t:${s}:${v}:${i}`;
 const lemmaOf = (w: Verse['w'][number], all: Item[]) => w[0].map((x) => all[x]).find((x) => x.k === 'l') || all[w[0][0]];
-export type Tok = { s: number; v: number; i: number; freq?: true };
+/** item: the dictionary form a frequent word was picked for. It can be the second one in the written word (فَإِنَّمَا holds إِنَّ and مَا). */
+export type Tok = { s: number; v: number; i: number; freq?: true; item?: string };
 export type Lesson = { s: number; verses: number[]; teach: Tok[]; rare: Tok[]; partial: boolean };
 
 /** Today's lesson: verses of the current surah until 4 useful new words, plus 2 frequent words from anywhere. */
@@ -33,10 +34,11 @@ export async function nextLesson(): Promise<Lesson | null> {
     for (const V of vs) {
       if (state.lv[`${s}:${V.n}`]) continue;
       if (L.verses.length >= MAX_VERSES) break;
-      const useful: Tok[] = [], rare: Tok[] = [];
+      const useful: Tok[] = [], rare: Tok[] = [], here = new Set<string>(); // here: a word that comes twice in a verse is taught once
       V.w.forEach((w, i) => {
         if (!w[0].length || !quizGloss(w)) return; const l = lemmaOf(w, all);
-        if (!l || state.met[l.id] || seen.has(l.id)) return;
+        if (!l || state.met[l.id] || seen.has(l.id) || here.has(l.id)) return;
+        here.add(l.id);
         (l.n >= USEFUL ? useful : rare).push({ s, v: V.n, i });
       });
       const room = SURAH_WORDS - L.teach.length;
@@ -54,12 +56,16 @@ export async function nextLesson(): Promise<Lesson | null> {
       if (L.teach.filter((x) => x.freq).length >= FREQ_WORDS) break;
       if (it.k !== 'l' || state.met[it.id] || taughtIds.has(it.id)) continue;
       const refs = [...(it.ex30 || []), ...it.ex].sort((a, b) => Number(!!state.lv[b.split(':').slice(0, 2).join(':')]) - Number(!!state.lv[a.split(':').slice(0, 2).join(':')]));
-      for (const ref of refs) { const [rs, rv, rw] = ref.split(':').map(Number), RV = (await surah(rs))[rv - 1]; if (quizGloss(RV.w[rw - 1])) { L.teach.push({ s: rs, v: rv, i: rw - 1, freq: true }); taughtIds.add(it.id); break; } }
+      // Already taught through one of these places (before Dec 2026 such a word was not marked, and came back every day).
+      if (refs.some((ref) => { const [rs, rv, rw] = ref.split(':').map(Number); return state.r[tokKey(rs, rv, rw - 1)]; })) continue;
+      for (const ref of refs) { const [rs, rv, rw] = ref.split(':').map(Number), RV = (await surah(rs))[rv - 1]; if (quizGloss(RV.w[rw - 1])) { L.teach.push({ s: rs, v: rv, i: rw - 1, freq: true, item: it.id }); taughtIds.add(it.id); break; } }
     }
     return L;
   }
   return null;
 }
+/** Marks a taught word as met: its main dictionary form, and the form it was picked for (else a frequent-word slot offers it again every day). */
+export function markMet(tk: Tok, w: Verse['w'][number], all: Item[], day: number) { const l = lemmaOf(w, all); if (l) state.met[l.id] ||= day; if (tk.item) state.met[tk.item] ||= day; }
 export const lessonsDays = () => Object.keys(state.lessonDays).length;
 export const doneToday = () => !!state.lessonDays[dayNum()];
 export const learnedCount = () => Object.keys(state.met).length;
@@ -129,7 +135,9 @@ function render() {
     const tk = L.teach[wi], V = vOf(tk), w = V.w[tk.i], l = lemmaOf(w, all), parts = w[0].map((x) => all[x]).filter((x) => x.k !== 'l'), gr = grammarLabel(w[4]);
     h += `<p class="eyebrow">${t('lsWordN', { k: wi + 1, n: L.teach.length })}${tk.freq ? ` · <b class="rub">${t('lsFreq')}</b>` : ''}</p><div class="wcard"><div class="wcard-ar" lang="ar">${esc(V.t[tk.i])}</div><p class="wcard-mean">${esc(quizGloss(w))}</p>${gr ? `<p class="note">${esc(gr)}</p>` : ''}`;
     if (parts.length) h += `<p class="note">${t('lsParts')}: ${parts.map((x) => `<span class="ar" style="font-size:19px">${esc(x.ar.split(' · ')[0])}</span> ${esc(meaning(x).split(/,| \(/)[0])}`).join(' · ')}</p>`;
-    if (l && l.k === 'l') h += `<p class="note">${t('lsDict')}: <span class="ar" style="font-size:19px">${esc(l.ar)}</span> · <b>${t('times', { n: num(l.n) })}</b></p>`;
+    const joined = tk.item && l && tk.item !== l.id ? all.find((x) => x.id === tk.item) : undefined;
+    if (joined) h += `<p class="note">${t('lsDict')}: <span class="ar" style="font-size:19px">${esc(l.ar)} + ${esc(joined.ar)}</span> · <b>${t('times', { n: num(joined.n) })}</b></p>`;
+    else if (l && l.k === 'l') h += `<p class="note">${t('lsDict')}: <span class="ar" style="font-size:19px">${esc(l.ar)}</span> · <b>${t('times', { n: num(l.n) })}</b></p>`;
     h += `<p class="src">${t('srcAk')}</p></div>`;
     if (tk.freq) h += `<p class="note" style="margin-top:12px">${t('lsFreqWhere', { s: tk.s, v: tk.v })}</p>${verseBlock(V, { mark: tk.i })}<p class="tl note">${esc(trText(V))}</p>${oneVersePlayer(tk.s, tk.v)}`;
     else h += `<p class="note" style="margin-top:12px">${t('lsWhere')}</p>${verseBlock(V, { mark: tk.i })}${oneVersePlayer(tk.s, tk.v)}`;
@@ -166,9 +174,9 @@ async function finishLesson() {
   rollDay();
   const t0 = dayNum();
   for (const tk of L.teach) {
-    const V = vOf(tk), key = tokKey(tk.s, tk.v, tk.i), l = lemmaOf(V.w[tk.i], all);
+    const V = vOf(tk), key = tokKey(tk.s, tk.v, tk.i);
     if (!state.r[key]) state.r[key] = { b: 0, due: t0 + 1, n: 1, m: 0, f: t0 };
-    if (l) state.met[l.id] ||= t0;
+    markMet(tk, V.w[tk.i], all, t0);
   }
   L.verses.forEach((n, k) => { if (!(L.partial && k === L.verses.length - 1)) state.lv[`${L.s}:${n}`] = t0; });
   state.lessonDays[t0] = (state.lessonDays[t0] || 0) + 1;
