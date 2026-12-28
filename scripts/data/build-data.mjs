@@ -194,7 +194,8 @@ items.forEach((it, i) => { if (it.k !== 'l' || !it.c?.en) return; const b = it.i
 { const NEG = /m[ae](z|d[ıi]|y|s[ıi]n|m[ae]k|k|$|[^\p{L}])|m[ıi]y|değil|yok|asla|hiç|hayır/iu; for (const id of ['l:laA#NEG', 'l:laA#PRO', 'l:maA#NEG', 'l:lan#NEG', 'l:lam#NEG']) { const vs = [...new Set(occ.get(id).map((W) => `${W.s}:${W.v}`))], k = vs.filter((v) => [trTR[v], trElm[v], trAtes[v]].filter((x) => NEG.test(x || '')).length >= 2).length / vs.length; console.log(`negation ${id}: ${(100 * k).toFixed(0)}% of its verses are negated in Turkish`); if (k < 0.85) { console.error('too few'); process.exit(1); } } }
 // hm: written the same as another item with a different meaning (مَا = what / not): it is always asked inside a verse.
 const byForm = new Map(); for (const it of items) if (it.al == null) byForm.set(it.ar, (byForm.get(it.ar) || 0) + 1);
-for (const it of items) if (byForm.get(it.ar) > 1) it.hm = 1;
+{ const names = new Set(items.filter((x) => x.pos === 'PN').map((x) => x.id)), plain = new Map(); for (const it of items) if (it.k === 'l' && !names.has(it.id) && it.al == null) plain.set(it.ar, (plain.get(it.ar) || 0) + 1);
+  for (const it of items) if (byForm.get(it.ar) > 1 && (it.k !== 'l' || names.has(it.id) || plain.get(it.ar) > 1)) it.hm = 1; } // a name written the same (Malik, مَٰلِك) is no second meaning of the word
 console.log('one meaning, two roles:', items.filter((x) => x.al != null).length, items.filter((x) => x.al != null && x.r < 400).map((x) => `${x.ar} ${x.id.split('#')[1] || x.pos}=${x.c.en}`).join(' | '));
 
 // ---------- Verb forms: who is doing it ----------
@@ -229,10 +230,11 @@ const known500 = new Set(ranked.slice(0, 300));
 const wordsOf = (s, L) => (s || '').toLocaleLowerCase(L === 'tr' ? 'tr-TR' : 'en-GB').split(/,\s*/).filter(Boolean);
 const PART_RE = { 'p:wa': /\band\b/i, 'p:fa': /\b(so|then)\b/i, 'p:al': /\bthe\b/i, 'p:bi': /\b(with|by|in)\b/i, 'p:la': /\b(for|to)\b/i, 'p:ka': /\b(like|as)\b/i, 'p:sa': /\bwill\b|soon/i, 'p:ya': /^o\b/i };
 // What the Turkish meaning must show for a joined part to be visible in it (يَٰمُوسَىٰ "Musa" does not show "ey").
+const PR_EN = { '3MP': /\b(they|them|their|theirs|those)\b/i, '3MS': /\b(he|him|his|it|its)\b/i, '2MP': /\byours?\b|\byou\b/i, '1P': /\b(we|us|our|ours)\b/i, '3FS': /\b(she|her|it|its|them|they|their)\b/i, '2MS': /\b(you|your|yours)\b/i, '1S': /\b(I|me|my|mine)\b/i, '3FP': /\b(they|them|their)\b/i, '3D': /\b(they|them|their|both)\b/i, '2D': /\b(you|your)\b/i, '2FS': /\b(you|your)\b/i, '2FP': /\b(you|your)\b/i };
 const PART_TR = { 'p:ya': /^ey\b/i, 'p:ka': /gibi|kadar/i, 'p:wa': /^ve\b/i, 'p:fa': /^(böylece|sonra|o halde|o zaman|artık|hemen|öyleyse|ve|de|derken|fakat)\b/i, 'p:la': /için|\S[ae]($|\s)|\S[ıiuü]n($|dır|dir|\s)|elbette|muhakkak/i, 'p:bi': /ile|\S[ae]($|\s)|\S[dt][ae]n?\b/i };
 const agrees = (it, W) => { if (it.k !== 'l') return PART_RE[it.id] ? PART_RE[it.id].test(gloss(W)?.en || '') : true; const g = gloss(W); if (!g) return false;
   const en = ' ' + clean(g.en).toLowerCase() + ' ', stem = (x) => x.replace(/(ies|s|ed|e|y)$/, '');
-  return wordsOf(it.c?.en, 'en').some((m) => en.includes(' ' + stem(m))); };
+  return wordsOf(it.c?.m || it.c?.en, 'en').some((m) => en.includes(' ' + stem(m))); };
 const verbTag = (W) => (W.pos === 'V' ? [W.f.asp, W.f.per, W.f.pass].join('|') : '');
 // لَا يُحِبُّ: the Turkish source writes the "not" inside the verb ("sevmez") and nothing under لَا. The verb alone means "loves", so such places never teach or ask the verb in Turkish.
 const NOT_TR = /(^|\s)değil|\byok(tur|tu|sunuz)?(?![\p{L}])|\p{L}m[ae]z|\p{L}m[ıiuü]yor|\p{L}m[ae](d[ıi]|y[ıiea]|m[ıi]ş|s[ıi]n)/iu, NOT_EN = /\b(not|no|never|nor|without|neither|none|cannot|unless|lest)\b|n't/i;
@@ -241,6 +243,9 @@ const carriesNot = (W) => { const g = rawGloss(W); return !!g?.tr && !isNot(W) &
 /** Under لَا itself: "(olumsuz)" when the source has left the "not" in one of the next words. */
 const trShown = (W, V) => { const g = rawGloss(W); return g?.tr || (isNot(W) && V.cw.slice(W.w, W.w + 4).some(carriesNot) ? '(olumsuz)' : null); };
 { let n = 0, m = 0; for (const V of verses) for (const W of V.cw) { if (carriesNot(W)) n++; if (!rawGloss(W)?.tr && trShown(W, V)) m++; } console.log(`Turkish "not" written inside another word: ${n} places; "(olumsuz)" shown under ${m} negation words`); }
+// Verbs in English: the base form (say, give), like the Turkish -mek/-mak. The form found in the source stays in m, to compare with the meaning at each place.
+for (const l of readFileSync('data/review/en-base.txt', 'utf8').split('\n')) { if (!l.trim() || l[0] === '#') continue; const [id, base] = l.split(' ; '), it = items.find((x) => x.id === id); if (it?.c?.en) { it.c.m = it.c.en; it.c.en = base; } }
+{ const it = items.find((x) => x.id === 'l:kawovar'), k = '108:1'; if (!/abundance/i.test(trHaleem[k] || '') || !/bol n/i.test(trAtes[k] || '')) { console.error('Al-Kawthar: sources changed'); process.exit(1); } it.c = { en: 'abundance (Al-Kawthar)', tr: "Kevser (bol nimet)" }; } // Abdel Haleem; Ateş
 const PER = 25, buckets = [];
 let noPlace = 0, noClip = 0; const fewTr = [];
 for (const it of items) {
@@ -250,6 +255,9 @@ for (const it of items) {
     if (it.k === 'pr' && (W.items.length < 2 || W.stemPos === 'PRON')) continue; // لَهُوَ is لَ + the word هُوَ, not an ending
     const V = verseMap.get(`${W.s}:${W.v}`), len = V.cw.length; if (seenV.has(V.key)) continue; seenV.add(V.key);
     if (it.id === 'l:Salaw`p' && !/prayer/i.test(trEN[V.key] || '')) continue; // 2:157: blessings, not the prayer
+    // قَلِيلًا مَّا "how little": مَا only adds stress there. And إِنَّهُ "Indeed" does not show the "he": an ending is taught where its meaning is written.
+    if (/^l:maA#/.test(it.id) && /قَلِيل/.test(V.t[W.w - 2] || '')) continue;
+    if (it.k === 'pr' && !PR_EN[it.id.slice(3)]?.test(rawGloss(W)?.en || '')) continue;
     // The source's English for بِعَزِيزٍ here is "great", but the verse says "not difficult": not used as an example.
     if (V.key === '14:20' || V.key === '35:17') continue;
     const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || (!g.tr && !/#(NEG|PRO)$/.test(it.id))) continue; // the source writes the Turkish negation inside the next word
@@ -257,12 +265,13 @@ for (const it of items) {
     const okTr = it.k === 'pr' ? !/^(çünkü|şüphesiz|ve|için|doğrusu|elbette|muhakkak|gerçekten|üzere)$/i.test((g.tr || '').trim()) : it.id === 'l:<ilaY`#P' ? /(^|\s)(sana|bana|ona|o'na|onlara|size|bize|kendi\S*ne|\S+ine|\S+ına|kadar|doğru|-e|-a|-ye|-ya)(\s|$)/i.test(g.tr || '') : it.k !== 'l' ? !PART_TR[it.id] || PART_TR[it.id].test((g.tr || '').trim()) : /#(NEG|PRO)$/.test(it.id) ? true : agreesTr(it.c?.tr, g.tr);
     // A meaning that holds only the joined "and / so" and not the word itself (10:63 وَكَانُوا۟ "ve") would teach the wrong thing: such places come last, for the word itself and for its neighbours.
     const told = !/#(NEG|PRO)$/.test(it.id) && carriesNot(W) ? 1 : 0, later = it.pos === 'V' && W.f.asp === 'PERF' && /\bwill\b/i.test(g.en) ? 1.2 : 0; // a past form explained as future (25:13)
+    const sameAs = (y) => y && ['en', 'tr'].some((L) => rawGloss(y)?.[L] && rawGloss(y)[L] === rawGloss(W)?.[L]), shared = sameAs(V.cw[W.w - 2]) || sameAs(V.cw[W.w]) ? 1 : 0; // one meaning written for two words together (مِن دُونِ): not clear which word it is
     const ladies = it.person === '3FP' || it.id === 'pr:3FP' ? (/kadın|eşler/i.test(trTR[V.key] || '') ? 0 : 2) : 0; // هُنَّ: a verse about women, not "in them" of the heavens
     const poor = (x) => { const y = rawGloss(x), t = (y?.tr || '').trim(); return !t || /^(ve|ya|ki|o halde|fakat|ama|öyleyse|sonra|böylece|artık|bunun üzerine)$/i.test(t) && x.items.some((i) => i.startsWith('l:') && !/#(CONJ|SUB|REM|RES|VOC)/.test(i) && x.items.length > 1) || /\?$/.test(t) ? 1 : 0; };
     const twin = V.cw.some((x, k) => k && rawGloss(x)?.en && rawGloss(x).en === rawGloss(V.cw[k - 1])?.en && V.t[k] !== V.t[k - 1]) ? 1 : 0, weak = ladies + later + told * 2.5 + poor(W) * 3 + Math.min(3, V.cw.filter((x) => x !== W && poor(x)).length) * 0.9 + twin * 0.8;
     const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
     const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;
-    cands.push({ W, V, c, ok, okTr: okTr && !told, told, sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) - weak }); }
+    cands.push({ W, V, c, ok, okTr: okTr && !told, told: told || shared, sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) - weak }); }
   // Places where the word means something else (رَمَىٰ "accuse" in 24:23) are left out when at least two fit.
   if (cands.filter((x) => x.ok).length >= 2) cands.splice(0, cands.length, ...cands.filter((x) => x.ok));
   if (cands.filter((x) => !x.told).length >= 1) cands.splice(0, cands.length, ...cands.filter((x) => !x.told));

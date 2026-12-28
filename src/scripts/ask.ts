@@ -34,7 +34,7 @@ async function wrong(x: Item, n: number, not = new Set<string>()): Promise<Item[
   const known = shuffle(Object.keys(state.w).map((id) => byId.get(id)).filter((y): y is Item => !!y && kindOf(y) === k));
   const mine = known.slice(0, known.length < 15 ? 1 : 40), out: Item[] = [], share = x.k === 'ph' ? new Set(words(mean(x))) : null; // phrases: wrong choices that share a word come first
   // مَا "not" or "what": the other meaning of the same letters is the best wrong choice, because only the verse tells them apart.
-  const same = x.hm ? all.filter((y) => y.id !== x.id && y.al == null && y.ar === x.ar && mean(y) && !clash(x, y)).slice(0, 2) : [];
+  const same = x.hm ? all.filter((y) => y.id !== x.id && y.al == null && y.ar === x.ar && y.pos !== 'PN' && !(x.root && y.root === x.root) && mean(y) && !clash(x, y)).slice(0, 2) : [];
   out.push(...same.filter((y, i) => !same.slice(0, i).some((o) => clash(o, y))));
   const r0 = Math.max(0, (x.k === 'ph' ? 0 : x.r) - 60), near = x.k === 'ph' ? shuffle([...byId.values()].filter((y) => y.k === 'ph' && y.nat)).sort((p, q) => Math.min(3, Math.abs(mean(p).length - mean(x).length) / 8) - Math.min(3, Math.abs(mean(q).length - mean(x).length) / 8) + 1.5 * (Number(words(mean(q)).some((w) => share!.has(w))) - Number(words(mean(p)).some((w) => share!.has(w))))) : shuffle(all.slice(r0, r0 + 220).filter((y) => kindOf(y) === k));
   const any = shuffle(all.slice(0, 200).filter((y) => y.k === (x.k === 'ph' ? 'l' : x.k)));
@@ -59,7 +59,7 @@ export async function makeQ(id: string, o: { mode?: Mode; place?: Place; first?:
   const m = state.w[id], b = m?.b || 0, i = (m?.n || 0) + (o.salt || 0);
   // Verbs: the past form first (it is the one taught); after one right answer every other question uses a present form or a command, as in the Quran.
   const past = ps.filter((y) => !y.f || y.f.startsWith('PERF')), other = ps.filter((y) => y.f && !y.f.startsWith('PERF')), set = past.length && other.length ? (b >= 1 && i % 2 ? other : past) : ps;
-  let mode = o.mode || RUNG[Math.min(b, RUNG.length - 1)], p = o.place || set[(past.length && other.length ? i >> 1 : i) % set.length];
+  let mode = o.mode || RUNG[Math.min(b, RUNG.length - 1)], p = o.place || set[((past.length && other.length ? i >> 1 : i) + 1) % set.length]; // + 1: not first in the verse it was taught with
   // A word with two meanings is heard inside a short verse, in which these letters come only once.
   let whole: 1 | undefined;
   if (mode === 'ear' && x.hm && listening() && !o.place) { const all = await items(); for (const y of [...ps.slice(i % ps.length), ...ps]) { if (y.a != null || y.n > 9) continue; try { if ((await surah(y.s))[y.v - 1].w.filter((w) => w[0].some((ix) => all[ix].ar === x.ar)).length === 1) { p = y; whole = 1; break; } } catch { break; } } }

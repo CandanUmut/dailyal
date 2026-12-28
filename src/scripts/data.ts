@@ -1,7 +1,7 @@
 // Loads the generated data files (public/data/, built by scripts/data/build-data.mjs). Cached per page.
 import { base } from './util';
 
-export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string }; al?: number; hm?: 1; /** a phrase with a natural meaning from a named translation */ nat?: 1; /** set when the form shown is not "he did" */ fl?: string };
+export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string; /** the English form found in the source, for comparing */ m?: string }; al?: number; hm?: 1; /** a phrase with a natural meaning from a named translation */ nat?: 1; /** set when the form shown is not "he did" */ fl?: string };
 export type Surah = { n: number; ar: string; tname: string; en: string; tr: string; trMean: string | null; enMean: string | null; ayas: number; type: string; order: number; rukus: number; start: number };
 /** A word in a verse: [item indexes, Turkish meaning here, English meaning here, root, grammar: 'ASPECT|PERSON|PASSIVE' for verbs, else the part of speech] */
 /** [5], when present: a review flag on the Turkish meaning of this place (shifted | voice | person | wrong). */
