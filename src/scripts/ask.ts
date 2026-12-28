@@ -5,7 +5,7 @@ import { items, itemById, places, surah, canonOf, type Item, type Place } from '
 import { lang } from './i18n';
 import { shuffle } from './util';
 export type Mode = 'read' | 'ear' | 'recall' | 'reverse';
-export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1; back?: 1; mixed?: 1 };
+export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1; back?: 1; mixed?: 1; /** by ear: the whole verse is played, because the word alone could mean two things */ whole?: 1 };
 export const mean = (x: Item) => (x.c ? (lang() === 'tr' ? x.c.tr || x.c.en : x.c.en || x.c.tr) : '');
 /** The Arabic shown on a card: for pronouns the attached form, which is what you hear most. */
 export const face = (x: Item) => x.ar;
@@ -28,10 +28,12 @@ async function wrong(x: Item, n: number, not = new Set<string>()): Promise<Item[
   const all = await items(), byId = await itemById(), k = kindOf(x);
   // Choices come first from words you are learning (you must tell them apart), then from words about as frequent.
   const mine = shuffle(Object.keys(state.w).map((id) => byId.get(id)).filter((y): y is Item => !!y && kindOf(y) === k));
-  const share = x.k === 'ph' ? new Set(words(mean(x))) : null; // phrases: wrong choices that share a word come first
+  const out: Item[] = [], share = x.k === 'ph' ? new Set(words(mean(x))) : null; // phrases: wrong choices that share a word come first
+  // مَا "not" or "what": the other meaning of the same letters is the best wrong choice, because only the verse tells them apart.
+  const same = x.hm ? all.filter((y) => y.id !== x.id && y.al == null && y.ar === x.ar && mean(y) && !clash(x, y)).slice(0, 2) : [];
+  out.push(...same.filter((y, i) => !same.slice(0, i).some((o) => clash(o, y))));
   const r0 = Math.max(0, (x.k === 'ph' ? 0 : x.r) - 60), near = x.k === 'ph' ? shuffle([...byId.values()].filter((y) => y.k === 'ph').slice(0, 200)).sort((p, q) => Number(words(mean(q)).some((w) => share!.has(w))) - Number(words(mean(p)).some((w) => share!.has(w)))) : shuffle(all.slice(r0, r0 + 220).filter((y) => kindOf(y) === k));
   const any = shuffle(all.slice(0, 200).filter((y) => y.k === (x.k === 'ph' ? 'l' : x.k)));
-  const out: Item[] = [];
   // One choice sounds like the right word, so you have to know it, not half-recognise it.
   const twin = x.k === 'l' && state.w[x.id]?.b ? shuffle(all.slice(0, 900).filter((y) => kindOf(y) === k && y.ar !== x.ar && alike(x.ar, y.ar) >= 0.66)).sort((a, b) => Number(!!state.w[b.id]) - Number(!!state.w[a.id])).slice(0, 4) : [];
   for (const y of [...twin.slice(0, 1), ...(share ? [] : mine), ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || not.has(y.id) || y.al != null || !mean(y) || y.ar === x.ar || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
@@ -54,11 +56,14 @@ export async function makeQ(id: string, o: { mode?: Mode; place?: Place; first?:
   // Verbs: the past form first (it is the one taught); after one right answer every other question uses a present form or a command, as in the Quran.
   const past = ps.filter((y) => !y.f || y.f.startsWith('PERF')), other = ps.filter((y) => y.f && !y.f.startsWith('PERF')), set = past.length && other.length ? (b >= 1 && i % 2 ? other : past) : ps;
   let mode = o.mode || RUNG[Math.min(b, RUNG.length - 1)], p = o.place || set[(past.length && other.length ? i >> 1 : i) % set.length];
-  if (mode === 'ear' && (x.hm || !listening() || (x.k !== 'ph' && !p.c && (x.k !== 'l' || !o.place)))) mode = b >= 3 ? 'reverse' : 'recall';
+  // A word with two meanings is heard inside a short verse, in which these letters come only once.
+  let whole: 1 | undefined;
+  if (mode === 'ear' && x.hm && listening() && !o.place) { const all = await items(); for (const y of [...ps.slice(i % ps.length), ...ps]) { if (y.a != null || y.n > 9) continue; try { if ((await surah(y.s))[y.v - 1].w.filter((w) => w[0].some((ix) => all[ix].ar === x.ar)).length === 1) { p = y; whole = 1; break; } } catch { break; } } }
+  if (mode === 'ear' && !whole && (x.hm || !listening() || (x.k !== 'ph' && !p.c && (x.k !== 'l' || !o.place)))) mode = b >= 3 ? 'reverse' : 'recall';
   if (mode === 'reverse' && (x.hm || x.k !== 'l')) mode = 'recall';
   if (mode === 'read' && (x.hm || x.k !== 'l') && x.k !== 'ph') mode = 'recall';
   // A joined part by ear: the other parts of the same word are heard too, so they are not offered.
   const inside = new Set<string>(); if (mode === 'ear' && (x.k === 'p' || x.k === 'pr')) { const all = await items(); try { for (const ix of (await surah(p.s))[p.v - 1].w[p.w][0]) inside.add(all[ix].id); } catch { mode = 'recall'; } }
   const w = await wrong(x, 3, inside), val = (y: Item) => (mode === 'reverse' ? face(y) : mean(y));
-  return { id, mode, p, right: val(x), opts: shuffle([val(x), ...w.map(val)]), ...(o.first ? { first: 1 } : {}), ...(o.again ? { again: 1 } : {}) };
+  return { id, mode, p, right: val(x), opts: shuffle([val(x), ...w.map(val)]), ...(o.first ? { first: 1 } : {}), ...(o.again ? { again: 1 } : {}), ...(whole && mode === 'ear' ? { whole } : {}) };
 }

@@ -3,6 +3,10 @@
 export const PART_MEANING = {
   // لَمْ: the source writes its meaning inside the verb after it ("doğurmadı"), so the word itself has no gloss of its own.
   'l:lam#NEG': ['did not', '-medi, -madı'],
+  // Negation: Turkish puts it in the verb (-mez, -medi, -me), so the source has no gloss of its own for most places. Endings, not a meaning of ours:
+  // build-data.mjs checks them against the Turkish translations of the verses with لَا / مَا / لَن before a verb.
+  'l:laA#NEG': ['not, no', '-mez, değil, yok'], 'l:laA#PRO': ['do not!', '-me! (yapma)'], 'l:maA#NEG': ['not', '-medi, değil, yok'], 'l:lan#NEG': ['never, will not', 'asla, -meyecek'],
+  'l:hal#INTG': ['is …? do …? (asks)', 'mi?'], 'l:<ilaY`#P': ['to, towards', '-e, -e doğru'], 'l:<iy~aA#PRON': ['only, alone (with an ending: إِيَّاكَ only you)', 'yalnız, ancak (ekiyle: إِيَّاكَ yalnız sen)'],
   'l:maA#PREV': ['only (in إِنَّمَا)', 'ancak (إِنَّمَا içinde)'],
   'p:wa': ['and', 've'], 'p:fa': ['so, then', 'böylece, sonra'], 'p:al': ['the', 'o bilinen (belirlilik)'], 'p:bi': ['with, by, in', 'ile, -de, -e'],
   'p:la': ['for, to', 'için, -e'], 'p:ka': ['like, as', 'gibi'], 'p:a': ['asks a question', 'soru: … mı?'], 'p:sa': ['will (soon)', '-ecek'],

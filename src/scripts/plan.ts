@@ -1,9 +1,10 @@
 // What to study today (v4). About 12 minutes: review, the next verses of your surah, a few new words, and one verse you have never seen.
 import { state, isMet, isKnown } from './store';
-import { items, surahs, surah, vreq, places, placeOf, canonOf, TRANSLATORS, type Item, type Verse, type Place } from './data';
+import { items, surahs, surah, vreq, places, placeOf, canonOf, TRANSLATORS, type Item, type Verse, type Place, type Word } from './data';
 import { dayNum, shuffle } from './util';
 import { checkSet, similar } from './trans';
 import { lang } from './i18n';
+import { agreesTr } from './agree.mjs';
 
 /** The course: Al-Fatiha, the short surahs most often recited, the rest of Juz 30 from shortest, then Juz 29 and the other surahs from shortest. */
 const FIRST = [1, 112, 113, 114, 108, 103, 110, 106, 105, 107, 109, 111, 102, 104, 101, 100, 99, 97, 95, 94, 93];
@@ -38,7 +39,7 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   // 1. Al-Fatiha completely first (said in every prayer), however rare a word is. 2. Then words of the verses you study, today's and earlier ones:
   // those that come back most in the short surahs that follow, and in the Quran.
   const vr = await vreq(), ss = await surahs(), near = await nearCount(), here = new Map<string, { x: Item; s: number; v: number; i: number; c: number }>();
-  const look = async (a: number, V: Verse, c: number) => V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); if (x.k !== 'l' || !free(x) || w[5] || (isFn(x) && a !== 1)) continue; const e = here.get(x.id); if (!e && (a === 1 || agrees(x, w[2]))) here.set(x.id, { x, s: a, v: V.n, i, c }); } });
+  const look = async (a: number, V: Verse, c: number) => V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); if (x.k !== 'l' || !free(x) || w[5] || (isFn(x) && a !== 1)) continue; const e = here.get(x.id); if (!e && (a === 1 || fitsHere(x, w))) here.set(x.id, { x, s: a, v: V.n, i, c }); } });
   for (const V of vs) await look(s, V, 6);
   const today = new Set(vs.map((V) => `${s}:${V.n}`)), done = Object.keys(state.lv).filter((k) => !today.has(k)).map((k) => k.split(':').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   for (const [a, v] of done) if (a === 1) await look(1, (await surah(1))[v - 1], 0);
@@ -68,6 +69,9 @@ const stem = (x: string) => x.replace(/(ies|es|s|ed|e|y)$/, '');
 /** The meaning at this place matches the meaning the word is taught with. */
 export function agrees(x: Item, en: string | null) { if (!x.c || !en) return false; const g = ' ' + en.toLowerCase().replace(/[^\p{L}' -]/gu, ' ').replace(/\s+/g, ' ') + ' '; return x.c.en.toLowerCase().split(', ').some((m) => g.includes(' ' + stem(m))); }
 
+/** The same, in the language you study in: in Turkish both the English and the Turkish meaning of this place must fit. */
+export const fitsHere = (x: Item, w: Word) => agrees(x, w[2]) && (lang() !== 'tr' || agreesTr(x.c?.tr, w[1]));
+
 export type NV = { s: number; v: number; unknown: number[]; back?: 1 };
 /** Verses you have never seen in the app, built almost only from words you have already been taught. Verses that hold words waiting for review come first, then the newest words. */
 export async function newVerses(count: number, not: string[] = [], due = new Set<string>()): Promise<NV[]> {
@@ -87,7 +91,7 @@ export async function newVerses(count: number, not: string[] = [], due = new Set
     const unknown: number[] = []; let use = 0;
     V.forEach((w, k) => { if (!w.length || w.some((x) => !met[x])) unknown.push(k); else for (const x of w) if (all[x].k === 'l') use += val[x]; });
     if (unknown.length > 1 || (unknown.length === 1 && V.length < 5)) continue;
-    out.push({ s: S.n, v, unknown, sc: use / Math.sqrt(V.length) - unknown.length * 0.8 + V.length * 0.12 });
+    out.push({ s: S.n, v, unknown, sc: use / Math.sqrt(V.length) - unknown.length * 2 + V.length * 0.12 });
   }
   out.sort((a, b) => b.sc - a.sc);
   const pick: NV[] = [], su = new Set<number>(); for (const x of out) { if (pick.length >= count) break; const text = same(ss[x.s - 1].start + x.v - 1); const g = ss[x.s - 1].start + x.v - 1; if (su.has(x.s) || seen.has(text) || close(g)) continue; old.push(setOf(g)); su.add(x.s); seen.add(text); pick.push({ s: x.s, v: x.v, unknown: x.unknown }); }
@@ -132,7 +136,7 @@ export async function toFind(vs: Verse[], count: number, o: { due?: Set<string>;
   for (const V of vs) V.w.forEach((w) => { const g = tidy(w[L] || ''); for (const k of cut(g)) n.set(k, (n.get(k) || 0) + 1); });
   for (const V of vs) V.w.forEach((w, i) => {
     const g = tidy(w[L] || ''), x0 = w[0].map((y) => all[y]).find((y) => y.k === 'l' && !isFn(y)); if (!x0 || !g || w[5] || o.skip?.includes(i) || ![...cut(g)].length || [...cut(g)].some((k) => n.get(k)! > 1)) return;
-    const x = canonOf(all, x0), fit = agrees(x, w[2]); out.push({ v: V.n, i, g, id: x.id, fit, sc: (o.due?.has(x.id) && fit ? 4 : 0) + (isMet(x.id) ? (isKnown(x.id) ? 1 : 2) : 0.6) + Math.min(1, x.n / 100) + Math.random() * 0.8 - (x.id === 'l:{ll~ah' ? 3 : 0) });
+    const x = canonOf(all, x0), fit = fitsHere(x, w); out.push({ v: V.n, i, g, id: x.id, fit, sc: (o.due?.has(x.id) && fit ? 4 : 0) + (isMet(x.id) ? (isKnown(x.id) ? 1 : 2) : 0.6) + Math.min(1, x.n / 100) + Math.random() * 0.8 - (x.id === 'l:{ll~ah' ? 3 : 0) });
   });
   out.sort((a, b) => b.sc - a.sc); const pick: typeof out = []; for (const y of out) if (pick.length < count && !pick.some((p) => p.id === y.id || (p.v === y.v && Math.abs(p.i - y.i) < (count > 2 ? 1 : 2)))) pick.push(y);
   // id only where the meaning here is the one that was taught: then the tap counts as a review of that word.

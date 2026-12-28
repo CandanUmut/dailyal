@@ -39,7 +39,7 @@ export function coreMeaning(id, glosses, choice, autoTr, isVerb) {
     const all = glosses.map((g) => low(clean(g[L]), L)).filter(Boolean), out = [];
     for (const s of (choice?.[L] || '').split(',').map((x) => x.trim()).filter(Boolean)) {
       const k = low(s, L).replace(/^-/, '');
-      const re = L === 'en' ? new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'u') : new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u');
+      const re = L === 'en' ? new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?($|[^\\p{L}])`, 'u') /* "sin" where the source has "sins" */ : new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u');
       // Turkish adds endings, so the beginning of a sourced word is enough (kitap → kitabı is not: the letters must match).
       if (all.some((g) => re.test(g))) out.push(L === 'tr' && isVerb ? verbTr(s, all) : s); else bad.push(`${id} ${L}: "${s}"`);
     }

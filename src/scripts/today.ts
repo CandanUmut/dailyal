@@ -30,7 +30,7 @@ import { $, base, esc, dayNum } from './util';
     if (nv) rows.push(`<span>${nv > 1 ? t('tNvN2', { n: nv }) : t('tNvN')}${room > 9 ? `<span class="note">${t('tInside')}</span>` : ''}</span>`);
     // In the middle of today's study: what is left of it, not the plan of the next one.
     if (left) rows.splice(0, rows.length, t('tHalf'), t('tLeft', { n: left.left }));
-    const min = left ? Math.max(1, Math.round(left.left * 0.3)) : Math.max(4, Math.round(room * 0.18 + N * 0.7 + (more ? V?.vs.length || 0 : 0) * 1.1 + nv * 1.2 + back.length * 1.2));
+    const min = left ? Math.max(1, Math.round(left.left * 0.38)) : Math.max(4, Math.round(room * 0.26 + N * 0.9 + (more ? V?.vs.length || 0 : 0) * 1.3 + nv * 1.6 + back.length * 1.4));
     h += `<section class="hero">${fresh && !left ? `<h1 class="ht">${t('tWelcomeT')}</h1><p class="hs">${t('tWelcome')}</p><ul class="plan">${['tW1', 'tW2', 'tW3'].map((k) => `<li>${t(k as 'tW1')}</li>`).join('')}</ul>` : `<h1 class="hk">${t('tPlan')}</h1><ul class="plan big">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`}<a class="btn gold big" href="${base()}lesson/">${left ? t('tCont') : t('tStart')}</a><p class="hm">${t('tMin', { n: min })}</p></section>`;
     if (fresh) h += `<p class="center"><a class="lnk" href="${base()}place/">${t('tPlaceQ')} ›</a></p>`;
     const over = due.length - CAP, wk = weeksLeft(due.length, right7(day)); if (over > 5) h += `<p class="help">${t('tCatch', { n: due.length, c: CAP, a: wk[0], b: wk[1] })}</p>`;

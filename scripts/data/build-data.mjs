@@ -9,6 +9,7 @@ import { readTrDict, checkTr } from './tr-dict.mjs';
 import { readCorpus, PREFIX_FORM, PRONOUN_FORM } from './morph.mjs';
 import { readChoices, coreMeaning, clean } from './core.mjs';
 import { PART_MEANING } from './parts.mjs';
+import { agreesTr } from '../../src/scripts/agree.mjs';
 
 const SRC = 'data/sources', AK = 'data/acikkuran', OUT = 'public/data';
 const BASMALA_WORDS = 4;
@@ -89,7 +90,13 @@ const top500 = new Set(ranked.slice(0, 500));
 /** The form a verb is taught in, always a real one: "he did" (past, active) where the Quran has it, as a whole word or before an ending (بَشَّرَ in فَبَشَّرَهُ);
  *  else the nearest form that stands in the Quran, with a label that says who and when (عُذْتُ: past, I). Returns [form, label]. */
 const tidy = (t) => t.replace(/[\u06D6-\u06DC]/g, '').replace(/^([\u0621-\u064A])\u0651/, '$1').replace(/\u0653$/, '');
+// Chosen by hand where the dictionary form misleads; each must stand in the text letter for letter (checked below).
+const SHOW = { 'l:bunaY~': ['بَنِينَ', ''], 'l:tawaASa': ['تَوَاصَوْا۟', 'PERF|3MP|0'], 'l:{l~a*iY#REL': ['ٱلَّذِى ٱلَّذِينَ', ''] };
+// The letters are taken from the text itself, not from this file.
+{ const bare = (x) => x.normalize('NFC').replace(/[\u06D6-\u06ED]/g, ''), own = new Map(); for (const V of verses) for (const t of V.t) if (!own.has(bare(t))) own.set(bare(t), tidy(t));
+  for (const [id, e] of Object.entries(SHOW)) e[0] = e[0].split(' ').map((w) => { const f = own.get(bare(w)) || [...own].find(([k]) => k.endsWith(bare(w)))?.[0]; if (!f) { console.error('form not in the text:', id, w); process.exit(1); } let y = f; while (bare(y) !== bare(w) && y.length) y = y.slice(1); return y || f; }).join(' '); }
 const realForm = (id) => {
+  if (SHOW[id]) return SHOW[id];
   const lem = tidy(lemmaForm.get(id)); if (lemmaPos.get(id) !== 'V') return [lem, ''];
   const text = (W) => tidy(verseMap.get(`${W.s}:${W.v}`).t[W.w - 1]), top = (l, f) => { const m = new Map(); for (const W of l) m.set(f(W), (m.get(f(W)) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1])[0]?.[0]; };
   const he = occ.get(id).filter((W) => W.f.asp === 'PERF' && W.f.per === '3MS' && !W.f.pass), whole = (W) => W.items.length === 1 && !W.f.pfx && !W.f.sfx;
@@ -174,7 +181,10 @@ for (const it of items) if (it.k === 'l' && it.pos !== 'PN' && it.c?.en) it.c.en
 const byBase = new Map();
 items.forEach((it, i) => { if (it.k !== 'l' || !it.c?.en) return; const b = it.id.slice(2).replace(/#.*$/, ''), g = byBase.get(b) || byBase.set(b, []).get(b);
   const twin = g.find((j) => { const A = new Set(items[j].c.en.split(', ').map(stemEn)); return it.c.en.split(', ').some((x) => A.has(stemEn(x))); });
-  if (twin != null) it.al = twin; else g.push(i); });
+  const same = { 'l~aEal~#ACC': 'l:laEal~#ACC', 'maE2#P': 'l:maE#LOC' }[it.id.slice(2)]; // the same word written with another first letter or ending
+  if (same) it.al = items.findIndex((x) => x.id === same); else if (twin != null) it.al = twin; else g.push(i); });
+// Negation endings (parts.mjs) checked: the Turkish translations of the verses with the word must negate.
+{ const NEG = /m[ae](z|d[ıi]|y|s[ıi]n|m[ae]k|k|$|[^\p{L}])|m[ıi]y|değil|yok|asla|hiç|hayır/iu; for (const id of ['l:laA#NEG', 'l:laA#PRO', 'l:maA#NEG', 'l:lan#NEG', 'l:lam#NEG']) { const vs = [...new Set(occ.get(id).map((W) => `${W.s}:${W.v}`))], k = vs.filter((v) => [trTR[v], trElm[v], trAtes[v]].filter((x) => NEG.test(x || '')).length >= 2).length / vs.length; console.log(`negation ${id}: ${(100 * k).toFixed(0)}% of its verses are negated in Turkish`); if (k < 0.85) { console.error('too few'); process.exit(1); } } }
 // hm: written the same as another item with a different meaning (مَا = what / not): it is always asked inside a verse.
 const byForm = new Map(); for (const it of items) if (it.al == null) byForm.set(it.ar, (byForm.get(it.ar) || 0) + 1);
 for (const it of items) if (byForm.get(it.ar) > 1) it.hm = 1;
@@ -216,7 +226,7 @@ const agrees = (it, W) => { if (it.k !== 'l') return PART_RE[it.id] ? PART_RE[it
   return wordsOf(it.c?.en, 'en').some((m) => en.includes(' ' + stem(m))); };
 const verbTag = (W) => (W.pos === 'V' ? [W.f.asp, W.f.per, W.f.pass].join('|') : '');
 const PER = 25, buckets = [];
-let noPlace = 0, noClip = 0;
+let noPlace = 0, noClip = 0; const fewTr = [];
 for (const it of items) {
   const seenV = new Set(), cands = [];
   for (const W of occ.get(it.id)) {
@@ -226,11 +236,14 @@ for (const it of items) {
     // The source's English for بِعَزِيزٍ here is "great", but the verse says "not difficult": not used as an example.
     if (V.key === '14:20' || V.key === '35:17') continue;
     const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || !g?.tr) continue;
+    // In Turkish the meaning here must agree too: for small words the source often has the meaning of a neighbour (75:12 إِلَىٰ "Rabbinin").
+    const okTr = it.k !== 'l' || /^l:(la|lan|lam|laA|maA)#(NEG|PRO)$/.test(it.id) ? !/^[·\s]*$/.test(g.tr) : agreesTr(it.c?.tr, g.tr);
     const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
     const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;
-    cands.push({ W, V, c, ok, sc: (ok ? 4 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) }); }
+    cands.push({ W, V, c, ok, okTr, sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) }); }
   // Places where the word means something else (رَمَىٰ "accuse" in 24:23) are left out when at least two fit.
   if (cands.filter((x) => x.ok).length >= 2) cands.splice(0, cands.length, ...cands.filter((x) => x.ok));
+  if (cands.filter((x) => x.okTr).length >= 3) cands.splice(0, cands.length, ...cands.filter((x) => x.okTr)); else if (it.r <= 500) fewTr.push(`${it.id.slice(2)}(${cands.filter((x) => x.okTr).length}: ${it.c?.tr})`);
   cands.sort((a, b) => b.sc - a.sc);
   // Not the same surah twice where there is a choice (refrains like 55:13 would fill the list).
   const pick = [], su = new Set(); const max = it.r <= 1500 ? 5 : 2;
@@ -245,10 +258,10 @@ for (const it of items) {
   for (const c of cands) if (pick.length < Math.min(max, 3) && !pick.includes(c)) pick.push(c);
   if (!pick.length) noPlace++; if (it.r <= 1500 && !pick.some((p) => p.c)) noClip++;
   const b = Math.floor((it.r - 1) / PER); buckets[b] ||= {};
-  buckets[b][it.r - 1] = pick.map(({ W, V, c }) => {
+  buckets[b][it.r - 1] = pick.map(({ W, V, c, okTr }) => {
     // Long verses: only the words around it are shown (up to 11), cut at the same words as the text.
     const n = V.t.length, i = W.w - 1; let a = 0, z = n; if (n > 16) { a = Math.max(0, i - 5); z = Math.min(n, a + 11); a = Math.max(0, z - 11); }
-    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); return [g?.en ?? null, g?.tr ? g.tr + (isFlagged(x) ? ' ⁎' : '') : null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: verbTag(W) } : {}) }; });
+    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); return [g?.en ?? null, g?.tr ? g.tr + (isFlagged(x) ? ' ⁎' : '') : null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: verbTag(W) } : {}), ...((/#(NEG|PRO)$/.test(it.id) ? /değil|yok|asla|sakın|hiç|hayır|m[ae]y[ıi]n/i.test(rawGloss(W)?.tr || '') : okTr) ? {} : { x: 1 }) }; });
 }
 
 // ---------- Roots ----------
@@ -271,6 +284,7 @@ j('items.json', items);
 buckets.forEach((b, i) => j(`x/${i}.json`, b));
 for (const [r, k] of Object.entries(RECITERS)) { mkdirSync(`${OUT}/t/${r}`, { recursive: true }); for (let s = 1; s <= 114; s++) j(`t/${r}/${s}.json`, verses.filter((V) => V.s === s).map((V) => times[k].get(V.key))); }
 console.log(`practice places: ${buckets.length} files; items without a place ${noPlace}; of the top 1500 without a clip ${noClip}`);
+console.log(`Turkish meaning at the example place agrees in fewer than 3 places (top 500): ${fewTr.length}: ${fewTr.join(' | ')}`);
 j('roots.json', roots);
 j('rootmeans.json', rootMeans);
 j('tags.json', tags);

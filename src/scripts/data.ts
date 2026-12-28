@@ -13,7 +13,7 @@ export type Root = { ar: string; n: number; items: number[]; akCount?: number; m
 
 /** A place to teach or ask a word: verse words t (from word a on, if the verse is long), meanings under them g [en, tr], translations when the whole verse is shown
  *  (en Sahih, r Abdel Haleem, tr Diyanet), c: [start, end] of the word in ms for the four reciters, and f: tense and person of a verb ('IMPF|3MP|0'). */
-export type Place = { s: number; v: number; w: number; n: number; a?: number; t: string[]; g: [string | null, string | null][]; en?: string | null; tr?: string | null; r?: string | null; c?: number[]; f?: string };
+export type Place = { s: number; v: number; w: number; n: number; a?: number; t: string[]; g: [string | null, string | null][]; en?: string | null; tr?: string | null; r?: string | null; c?: number[]; f?: string; /** the source's Turkish meaning here is not the meaning of this word */ x?: 1 };
 
 const cache: Record<string, Promise<unknown>> = {};
 const load = <T>(f: string): Promise<T> => (cache[f] ||= fetch(base() + 'data/' + f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); })) as Promise<T>;

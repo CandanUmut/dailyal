@@ -2,10 +2,10 @@
 import { state, isMet, rollDay } from './store';
 import { items, canonOf, itemById, surah, places, type Verse, phrases, type Item, type Place } from './data';
 import { dueList, budget, counts, duePassages, passKey, CAP } from './memory';
-import { nextVerses, newWords, newVerses, toFind, verseChoices, agrees, type New, type NV } from './plan';
+import { nextVerses, newWords, newVerses, toFind, verseChoices, fitsHere, type New, type NV } from './plan';
 import { WHO } from './grammar';
 import { lang } from './i18n';
-import { makeQ, setQuiet, mean, clash, type Q } from './ask';
+import { makeQ, listening, setQuiet, mean, clash, type Q } from './ask';
 import { dayNum, shuffle } from './util';
 
 /** "Which of these did you hear?": the word i of verse v is in the passage, the other meanings are not. */
@@ -17,7 +17,7 @@ export async function earVerse(s: number, vs: Verse[]): Promise<Ear | undefined>
 }
 export async function earOf(vs: Verse[]): Promise<Ear | undefined> {
   const all = await items(), byId = await itemById(), main = (x: Item) => x.k === 'l' && !x.id.includes('#') && !!x.c && x.id !== 'l:{ll~ah', here = new Map<string, Item>(), cand: { v: number; i: number; x: Item }[] = [];
-  for (const V of vs) V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); here.set(x.id, x); if (main(x) && !w[5] && agrees(x, w[2])) cand.push({ v: V.n, i, x }); } });
+  for (const V of vs) V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); here.set(x.id, x); if (main(x) && !w[5] && fitsHere(x, w)) cand.push({ v: V.n, i, x }); } });
   // Words already taught come first: this checks what you can hear, not what you were never told.
   const pick = shuffle(cand).sort((a, b) => Number(isMet(b.x.id)) - Number(isMet(a.x.id)))[0]; if (!pick) return;
   const met = shuffle(Object.keys(state.w).map((id) => byId.get(id)!).filter((x) => x && main(x))), out: Item[] = [], inside = [...here.values()];
@@ -27,7 +27,7 @@ export async function earOf(vs: Verse[]): Promise<Ear | undefined> {
 /** A word to look for in a verse: verse v, word i, its meaning there. */
 export type Find = { v: number; i: number; g: string; id?: string };
 export type Sec = 'remember' | 'verse' | 'words' | 'practice' | 'new';
-export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' | 'again' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms' } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
+export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' | 'again' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms' } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string; /** only heard, not shown */ ear?: 1 } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
 export type Ses = { d: number; mode: string; cards: Card[]; i: number; rev: number; ok: number; miss: string[]; fresh: string[]; nvOk?: 'ear' | 'read'; back?: [number, number]; early?: 1 };
 
 /** Verses for today: 1 or 2 studied passages that come back by ear, then new ones. When more than 5 passages wait, the day goes to those and no new verses are added. */
@@ -55,7 +55,8 @@ async function whoCards(day: number, byId: Map<string, Item>): Promise<Card[]> {
   for (const x of shuffle(verbs)) {
     if (out.filter((c) => c.k === 'who').length === 2) break;
     const p = shuffle((await places(x)).filter((y) => { const [T, per, pas] = (y.f || '').split('|'); return /PERF|IMPF/.test(T) && WHO.includes(per) && pas !== '1' && !(T === 'PERF' && per === '3MS') && !got.has(per) && fitsPerson(y.g[y.w - (y.a || 0)], per); }))[0]; if (!p) continue;
-    const per = p.f!.split('|')[1]; got.add(per); out.push({ k: 'who', id: x.id, p, right: per, opts: shuffle([per, ...shuffle(WHO.filter((y) => y !== per)).slice(0, 3)]), sec: 'practice' });
+    const per = p.f!.split('|')[1]; got.add(per); const heard = listening() && !!p.c && out.some((c) => c.k === 'who'); // the second one by ear only
+    out.push({ k: 'who', id: x.id, p, right: per, ...(heard ? { ear: 1 as const } : {}), opts: shuffle([per, ...shuffle(WHO.filter((y) => y !== per)).slice(0, 3)]), sec: 'practice' });
   }
   void day; return out;
 }
