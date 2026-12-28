@@ -9,7 +9,7 @@ import { shuffle } from './util';
 export type Mode = 'read' | 'ear' | 'recall' | 'reverse' | 'gap' | 'listen';
 /** The choices are Arabic words ("which word do you hear?": only in its first step, then its meaning is asked). */
 export const arabicQ = (q: Q) => q.mode === 'reverse' || q.mode === 'gap' || (q.mode === 'listen' && q.hear!.chosen == null);
-export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1; back?: 1; mixed?: 1; /** by ear: the whole verse is played, because the word alone could mean two things */ whole?: 1; /** pronunciation of the Arabic choices, [English, Turkish] */ os?: Record<string, [string, string]>; /** first step of "which word do you hear?" */ hear?: { opts: string[]; right: string; chosen?: string } };
+export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1; back?: 1; mixed?: 1; /** by ear: the whole verse is played, because the word alone could mean two things */ whole?: 1; /** pronunciation of the Arabic choices, [English, Turkish] */ os?: Record<string, [string, string]>; /** the word it was mixed up with, a choice again when the question comes back */ conf?: string; /** nearly a verse of today */ near?: 1; /** first step of "which word do you hear?" */ hear?: { opts: string[]; right: string; chosen?: string } };
 export const mean = (x: Item) => (x.c ? (lang() === 'tr' ? x.c.tr || x.c.en : x.c.en || x.c.tr) : '');
 /** The Arabic shown on a card: for pronouns the attached form, which is what you hear most. */
 export const face = (x: Item) => x.ar;
@@ -20,11 +20,14 @@ const words = (g: string) => g.toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').sp
 const small = (x: Item) => x.k !== 'l' || x.id.includes('#');
 /** Small words are compared whole: "not" and "did not", or "in" and "by, in", could both be right. */
 const whole = (x: Item) => mean(x).toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^\p{L}'-]+/u).filter((w) => w && !/^(the|a|of|bir)$/.test(w));
+/** Translators use "deny", "reject" and "disbelieve" for all three, so one is never a wrong answer to another. */
+const SAME = new Set(['l:kafara', 'l:ka*~aba', 'l:jaHadu']);
 export const clash = (x: Item, y: Item) => {
   if (x.k === 'ph' && y.k === 'ph') { // the same phrase in other words: "Göklerde ve yerde ne varsa" / "göklerde ne varsa"
     const a = mean(x).toLocaleLowerCase(), b = mean(y).toLocaleLowerCase(), A = new Set(words(a)), B = new Set(words(b)), both = [...A].filter((w) => B.has(w)).length;
     return a.includes(b) || b.includes(a) || both / Math.max(1, A.size + B.size - both) > 0.7;
   }
+  if (SAME.has(x.id) && SAME.has(y.id)) return true;
   if (small(x) || small(y)) { const W = new Set(whole(x)); if (whole(y).some((w) => W.has(w))) return true; }
   const A = new Set(words(mean(x))), sens = (lang() === 'tr' ? x.senses?.tr : x.senses?.en)?.flatMap(([g]) => words(g)) || []; sens.forEach((w) => A.add(w)); return mean(x) === mean(y) || words(mean(y)).some((w) => A.has(w) || (w.length > 2 && w.length < 5 && [...A].some((z) => z.length < 6 && (z.startsWith(w) || w.startsWith(z))))); };
 
@@ -33,7 +36,7 @@ const bones = (s: string) => s.normalize('NFD').replace(/[^\u0621-\u064A]/g, '')
 const alike = (a: string, b: string) => { const p = bones(a), q = bones(b); if (p.length < 2 || q.length < 2) return 0; let c = 0; const r = [...q]; for (const x of p) { const i = r.indexOf(x); if (i >= 0) { c++; r.splice(i, 1); } } return c / Math.max(p.length, q.length); };
 /** The words of the lesson being made: they are the best wrong choices, because only knowing them tells them apart. */
 /** Two words of one verse that are easy to mix up. Once both were taught, each is a choice when the other is asked. */
-const PAIR: Record<string, string> = { 'l:r~aHoma`n': 'l:r~aHiym', 'l:r~aHiym': 'l:r~aHoma`n' };
+export const PAIR: Record<string, string> = { 'l:r~aHoma`n': 'l:r~aHiym', 'l:r~aHiym': 'l:r~aHoma`n' };
 let peers: string[] = [];
 /** soon: words that are new later in this lesson; before their card they are never a choice. */
 let soon = new Set<string>();

@@ -210,6 +210,8 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 /* On an answer the word is smaller, so that the verse and its translation fit above the button. */
 .tablet.ansd .word { font-size: 46px; line-height: 1.85; margin: -6px 0 10px; } .tablet.ansd .pron.big { font-size: 17px; margin: 0 0 8px; } .tablet.ansd { padding-top: 12px; padding-bottom: 14px; } .tablet.ansd .tm { font-size: 22px; padding-top: 8px; }
 .before { border-left: 3px solid var(--rule-strong); padding-left: 12px; margin: 10px 0 14px; } .before .ar { font-size: 22px; line-height: 1.9; text-align: left; } .before .note { margin: 0; } .before .tl { margin: 2px 0 0; }
+.pair { position: relative; } .pn { position: absolute; top: 6px; inset-inline-start: 8px; font: 700 14px/1 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; }
+.heard { font: 600 21px/1.35 'Literata Variable', serif; background: var(--known-soft); color: var(--known); border-radius: 18px; padding: 14px 16px; margin: 0 0 16px; }
 .gain { margin-top: 18px; } .gain .prow { align-items: center; flex-wrap: nowrap; } .gain .prow .note { margin: 0; } .gain .note { color: var(--ink-soft); } .nb { white-space: nowrap; }
 .bank { justify-content: center; margin-top: 16px; }
 .bank .chip { font-size: 17px; border-radius: 16px; }
@@ -243,7 +245,7 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .vs { border-top: 1px solid var(--rule); padding: 12px 0 16px; scroll-margin: 80px; }
 .vs.now { box-shadow: inset 4px 0 0 var(--accent); padding-left: 14px; }
 .vrow { display: flex; gap: 14px; align-items: flex-start; margin-top: 10px; }
-.back { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink-soft); text-decoration: none; background: none; border: 0; padding: 0; }
+.back { min-width: 48px; display: inline-flex; align-items: center; min-height: 48px; color: var(--ink-soft); text-decoration: none; background: none; border: 0; padding: 0; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
 .root-mean { white-space: pre-line; }
 .wlink { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; text-decoration: none; }
