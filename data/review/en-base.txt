@@ -1,0 +1,644 @@
+# Verbs: the English meaning in its base form (say, give), as in a dictionary. The source has the form of each verse ("He said").
+# id ; base form ; (the form found in the source)
+l:qaAla ; say ; said, say
+l:kaAna ; be ; was, is
+l:jaEala ; make ; made, make
+l:jaA^'a ; come ; came, come
+l:Eamila ; do ; do, did
+l:A^taY ; give ; gave, given
+l:ra'aA ; see ; see, saw
+l:$aA^'a ; wish, will ; wills
+l:xalaqa ; create ; created
+l:>anzala ; reveal, send down ; revealed, sent down
+l:ka*~aba ; deny ; denied, deny
+l:{t~aqaY` ; fear, be righteous ; fear, become righteous
+l:>araAda ; intend, desire ; intends, desires
+l:>arosala ; send ; sent, sends
+l:>axa*a ; take ; took, take
+l:{t~axa*a ; take ; take, taken
+l:Zalama ; do wrong ; wronged
+l:wajada ; find ; find, found
+l:>axoraja ; bring forth ; brings forth, bring forth
+l:faEala ; do ; do, did
+l:>amara ; command ; commanded
+l:>awoHaY`^ ; reveal ; revealed
+l:>aloqaY`^ ; throw ; throw, threw
+l:waEada ; promise ; promised
+l:>aSaAba ; strike, befall ; strikes, befalls
+l:naz~ala ; send down, reveal ; sent down, revealed
+l:razaqa ; provide ; provides
+l:qaDaY`^ ; decree ; decreed
+l:mas~a ; touch ; touched
+l:Daraba ; strike, set forth ; strike, sets forth
+l:qa`tala ; fight ; fight, fought
+l:Dal~a ; go astray, stray ; goes astray, strayed
+l:baEava ; send, resurrect ; sent, resurrect
+l:>aHoyaA ; give life ; gives life
+l:>aholaka ; destroy ; destroyed, destroy
+l:kataba ; prescribe, decree ; prescribed, decreed
+l:Zan~a ; think ; think, thought
+l:$akara ; be grateful, give thanks ; grateful, give thanks
+l:naAdaY` ; call ; called
+l:{sotaTaAEa ; be able ; able
+l:Ea*~aba ; punish ; punishes
+l:Eal~ama ; teach ; taught, teach
+l:Hamala ; carry, bear ; carried, bear
+l:balaga ; reach ; reached
+l:bi}osa ; how bad, wretched ; wretched
+l:taraka ; leave ; left
+l:tawak~alo ; put trust ; put trust, put their trust
+l:{hotadaY` ; be guided ; guided
+l:{sotakobara ; be arrogant ; arrogant
+l:Har~ama ; forbid ; forbidden
+l:m~aAta ; die ; die, died
+l:bu$~ira ; give glad tidings ; give glad tidings, given good news
+l:r~aDiYa ; be pleased ; pleased
+l:Ha$ara ; gather ; gathered
+l:Sad~a ; hinder, turn away ; hinder, turned away
+l:naj~aY` ; save ; saved
+l:rad~a ; return, send back ; returned, sent back
+l:*ahaba ; go ; went, go
+l:nasiYa ; forget ; forgot, forget
+l:{sotawaY`^ ; be equal, be established ; equal, established
+l:qaAma ; stand ; stand, stood
+l:kafaY` ; be sufficient ; sufficient
+l:nahaY` ; forbid ; forbid, forbidden
+l:nafaEa ; benefit ; benefits
+l:labiva ; remain ; remained
+l:saA^'a ; be evil ; evil
+l:wal~aY` ; turn, turn back ; turn, turned back
+l:>aSobaHa ; become ; became
+l:r~aHima ; have mercy ; has mercy, receive mercy
+l:{sotajaAba ; respond ; respond, responded
+l:>afolaHa ; be successful, succeed ; successful, succeed
+l:EaSaA ; disobey ; disobeyed
+l:qad~ama ; send forth ; sent forth
+l:zay~ana ; make fair-seeming, beautify ; made fair-seeming, beautified
+l:qadara ; have power, restrict ; has power, restricts
+l:xalaA ; pass away, be alone ; passed away, alone
+l:kaAda ; almost do ; almost
+l:tawaf~aY` ; take in death ; take them in death
+l:>a*ina ; permit, give permission ; permission, permits
+l:>anjaY` ; save ; saved
+l:bad~ala ; change ; changed
+l:fatanu ; try ; tried, try
+l:laEana ; curse ; cursed
+l:>a*aAqa ; make taste ; taste
+l:jamaEa ; gather ; gathered
+l:makara ; plot ; plot, plotted
+l:rafaEa ; raise ; raised
+l:sax~ara ; subject ; subjected
+l:>aHosana ; do good ; do good, did good
+l:>amaAta ; cause death ; causes death
+l:waDaEa ; set up, lay ; set up, laid
+l:{$otaraY` ; purchase, exchange ; purchased, exchange
+l:>aEad~a ; prepare ; prepared
+l:>aHal~a ; make lawful, permit ; made lawful, permitted
+l:>amina ; be secure, entrust ; secure, entrusts
+l:>an$a>a ; produce ; produced
+l:>aqosamu ; swear ; swear, swore
+l:Haq~a ; prove true, be deserved ; proved true, deserved
+l:balawo ; test, try ; tested, tried
+l:kal~ama ; speak ; spoke, speak
+l:saEaY` ; strive ; strives
+l:sabaqa ; precede ; preceded
+l:nafaxa ; blow ; blown
+l:*uk~ira ; be reminded ; reminded
+l:>uxofiYa ; conceal, hide ; conceal, hidden
+l:m~at~aEo ; bestow, let enjoy ; bestowed, enjoyment
+l:niEoma ; how excellent ; excellent
+l:waf~aY`^ ; repay in full ; repaid in full
+l:>aHaATa ; encompass ; encompassed
+l:>anoEama ; bestow, favor ; bestowed, favored
+l:>ugoriqu ; drown ; drowned
+l:faD~ala ; prefer ; preferred
+l:>an[bata ; grow, produce ; grows, produced
+l:>ufika ; be deluded ; deluded
+l:basaTa ; extend ; extends, extend
+l:fataHa ; open ; opened
+l:haAjara ; emigrate ; emigrated
+l:man~a ; favor ; favored
+l:qad~ara ; determine, decree ; determined, decreed
+l:xasira ; lose ; lost
+l:>agonaY` ; avail ; availed
+l:>atobaEa ; follow ; followed
+l:>ax~ara ; delay ; delayed, delay
+l:>uw*iYa ; harm ; harmed
+l:Sadaqa ; be true, tell the truth ; true, truth
+l:SanaEu ; do, make ; do, made
+l:waEaZo ; admonish ; admonished
+l:{EotadaY` ; transgress ; transgressed
+l:>aEotadato ; prepare ; prepared
+l:Eadala ; be just ; justice, just
+l:Halalo ; be lawful ; lawful
+l:Sarafa ; turn away ; turned away
+l:ka$afa ; remove ; removed
+l:laqu ; meet ; meet, met
+l:>abaY ; refuse ; refused
+l:>asomaEa ; make hear ; hear
+l:ga$iya ; cover ; covers
+l:mak~a ; establish ; established
+l:saw~aY` ; proportion, fashion ; proportioned, fashioned
+l:>aworava ; cause to inherit ; caused to inherit
+l:HabiTa ; be worthless ; worthless
+l:TagaY` ; transgress ; transgressed
+l:bada>a ; originate, begin ; originates, began
+l:m~anaEa ; prevent ; prevented
+l:qaEada ; sit ; sit, sat
+l:saqaY` ; give to drink ; give drink, given to drink
+l:waqaEa ; fall ; fell
+l:xar~a ; fall ; fell, fall
+l:yunZaru ; be given respite ; respite
+l:yuwqinu ; be certain ; certain
+l:{SoTafaY` ; choose ; chosen
+l:{sota_#o*ana ; ask permission ; ask permission, permission
+l:>aEojaba ; please, impress ; pleases, impress
+l:Ea`hada ; make a covenant ; covenant
+l:EaraDa ; present, expose ; presented, exposed
+l:badaA ; appear, be apparent ; appeared, apparent
+l:banaY` ; construct, build ; construct, built
+l:haAdu ; be Jews ; Jews
+l:ka*aba ; lie ; lied, lie
+l:waS~aY` ; enjoin ; enjoined
+l:yas~ara ; make easy ; made easy, easy
+l:>aHoSaY` ; enumerate, count ; enumerated, count
+l:HaAqa ; surround ; surrounded, surround
+l:Sad~aqa ; confirm, believe ; confirmed, believed
+l:Zahara ; be apparent, gain dominance ; apparent, gain dominance
+l:baxila ; be stingy, withhold ; stingy, withhold
+l:faTara ; create ; created
+l:fasaqa ; disobey, be disobedient ; disobey, disobedient
+l:mar~a ; pass ; pass, passed
+l:naba*a ; throw, throw away ; threw, threw away
+l:taqab~ala ; accept ; accepted
+l:vab~ato ; make firm ; firm
+l:yaSilu ; reach, join ; reach, joined
+l:yuwliju ; cause to enter ; causes to enter, enter
+l:{jotabaY` ; choose ; chosen, chose, chooses
+l:>aqobala ; approach, return ; approached, returned
+l:>ay~ada ; support, strengthen ; supported, strengthened
+l:Zal~a ; turn ; turns
+l:faraDa ; specify ; specified
+l:ramaY` ; throw ; threw
+l:tabiEa ; follow ; follows
+l:walada ; give birth, be born ; born
+l:yaqobalu ; accept ; accepted
+l:yuDa`Eifu ; double ; doubled
+l:>aEoTaY` ; give ; given
+l:>agowayo ; lead astray ; led astray
+l:>asoqayo ; give to drink ; given to drink
+l:>ujiybat ; respond, answer ; respond, answered
+l:TaAfa ; circulate ; circulated
+l:ba`raka ; bless ; blessed
+l:dam~ara ; destroy ; destroyed
+l:ham~a ; resolve, determine ; resolved, determined
+l:hawaY` ; desire, go down ; desire, goes down
+l:ra`wadu ; seek to seduce ; sought to seduce
+l:sam~aY` ; name them ; named them
+l:tafar~aqa ; become divided ; became divided
+l:tazak~aY` ; purify himself ; purifies himself
+l:xaf~afa ; lighten ; lightened
+l:ya}isa ; despair ; despaired
+l:{botalaY`^ ; try ; tried
+l:{rotad~a ; turn away ; turns away
+l:{sotaDoEafu ; oppress ; oppressed
+l:{zodaAdu ; increase ; increased
+l:$aA^q~u ; oppose ; opposes
+l:>ansaY` ; make them forget ; made them forget
+l:>umoTirato ; shower ; showered
+l:DaAqa ; straiten ; straitened
+l:EamiYa ; blind ; blinded
+l:HaDara ; approach ; approaches
+l:tana`zaEu ; dispute ; disputed
+l:{DoTur~a ; force ; forced
+l:{fotadaY` ; ransom ; ransoms
+l:{lotaqaY ; meet ; met
+l:*ara>a ; produce ; produced
+l:Eahida ; make a covenant ; made a covenant
+l:baA^'a ; incur ; incurred
+l:baAyaEo ; contract ; contracted
+l:fuj~irato ; make to gush forth ; made to gush forth
+l:laq~aY` ; grant ; granted
+l:nazala ; descend ; descends
+l:vuqifu ; find ; found
+l:wasiEa ; encompass ; encompasses
+l:yaxofaY` ; hide ; hidden
+l:yujiyru ; protect ; protects
+l:zaAga ; deviate ; deviated
+l:{ntaqamo ; take retribution ; took retribution
+l:{sotamotaEa ; enjoy ; enjoyed
+l:$araHa ; expand ; expanded
+l:>aHoSanato ; guard ; guarded
+l:>abolagu ; convey to you ; conveyed to you
+l:>ajoramu ; commit crimes ; committed crimes
+l:>asokan ; settle ; settled
+l:>awoSa` ; make ; made
+l:>awoqadu ; kindle ; kindled
+l:Eata ; rebel ; rebelled
+l:Hum~ila ; make to carry ; made to carry
+l:TaEimu ; eat ; ate
+l:Tumisato ; obliterate ; obliterated
+l:baraza ; go forth ; went forth
+l:bav~a ; disperse ; dispersed
+l:faraqo ; part ; parted
+l:far~aT ; neglect ; neglected
+l:gal~a ; defraud ; defrauds
+l:halaka ; die ; died
+l:qabaDo ; withhold ; withholds
+l:salafa ; pass ; passed
+l:taTah~aro ; purify ; purified
+l:taqar~a ; cool ; cooled
+l:ya$ofaEu ; intercede ; intercedes
+l:yufotiy ; give you the ruling ; gives you the ruling
+l:zuw~ijato ; pair ; paired
+l:{EotaSamu ; hold firmly ; holds firmly
+l:{kotasaba ; earn ; earned
+l:{sotaxolafa ; give succession ; gave succession
+l:$ara ; sell ; sold
+l:>aHobaTa ; make worthless ; made worthless
+l:>adobara ; turn his back ; turned his back
+l:>aloHaqo ; join ; joined
+l:>alohaY` ; divert ; diverted
+l:>anqa*a ; save ; saved
+l:>ugo$iyato ; cover ; covers
+l:>uhil~a ; dedicate ; dedicated
+l:>uzolifato ; bring near ; brought near
+l:Hay~a ; greet ; greeted
+l:Hul~u ; adorn ; adorned
+l:Sab~a ; pour ; poured
+l:Saw~ara ; form ; formed
+l:fa$ilo ; lose courage ; lost courage
+l:jaAwaza ; pass beyond ; passed beyond
+l:lamasu ; touch ; touched
+l:maDaY` ; precede ; preceded
+l:na*aro ; vow ; vowed
+l:nafida ; exhaust ; exhausted
+l:n~azaga ; cause discord ; caused discord
+l:qaf~ayo ; send ; sent
+l:qut~ilu ; kill ; killed
+l:saraqa ; steal ; steals
+l:saw~ala ; entice ; enticed
+l:tam~a ; fulfill ; fulfilled
+l:wa`Eado ; appoint ; appointed
+l:wasowasa ; whisper ; whispers
+l:xaAba ; fail ; failed
+l:yasotaEotibu ; ask to make amends ; asked to make amends
+l:yuSal~abu ; crucify ; crucified
+l:yuxaw~ifu ; frighten ; frightens
+l:{qotatala ; fight each other ; fought each other
+l:{sotaHab~u ; prefer ; preferred
+l:{sotagonaY` ; consider himself free from need ; considers himself free from need
+l:{xotaAra ; choose ; chose
+l:>a*~ana ; call out ; called out
+l:>aDaA^'a ; illuminate ; illuminated
+l:>aHas~a ; perceive ; perceived
+l:>aHoDarato ; bring ; brought
+l:>afaA^'a ; restore ; restored
+l:>akonan ; conceal ; conceals
+l:>alofa ; find ; found
+l:>as~asa ; found ; founded
+l:>ava`ba ; reward ; rewarded
+l:>awojasa ; feel apprehension ; felt apprehension
+l:Eani ; distress ; distresses
+l:HaAla ; come ; comes
+l:Hasada ; envy ; jealous
+l:TaAba ; seem suitable ; seems suitable
+l:Tafiqa ; begin ; began
+l:baSurato ; perceive ; perceived
+l:baqiYa ; remain ; remained
+l:faA^'u ; return ; returns
+l:faAra ; boil up ; boils up
+l:faAta ; escape ; escaped
+l:faAza ; attain ; attained
+l:fasadati ; corrupt ; corrupted
+l:faziEa ; terrify ; terrified
+l:ga$~aY` ; cover ; covered
+l:gada ; leave early morning ; left early morning
+l:gawaY` ; err ; erred
+l:kubita ; disgrace ; disgraced
+l:kuw~irato ; wrap ; wraps
+l:lumo ; blame ; blamed
+l:maHawo ; eliminate ; eliminated
+l:nusifato ; blow away ; blown away
+l:qasato ; harden ; hardened
+l:raAga ; turn ; turned
+l:r~abaTo ; strengthen ; strengthened
+l:saHaru ; bewitch ; bewitched
+l:suqiTa ; fall ; falls
+l:ta>ax~ara ; delay ; delays
+l:taman~aY`^ ; recite ; recited
+l:wuqifu ; make to stand ; made to stand
+l:xaTifa ; snatch away ; snatches away
+l:xaw~ala ; bestow ; bestowed
+l:yaHotasibu ; take into account ; taken into account
+l:yagiyZu ; anger ; angers
+l:yakofulu ; take charge ; takes charge
+l:yalija ; penetrate ; penetrates
+l:yataEad~a ; transgress ; transgresses
+l:yuDaA^r~a ; make to suffer ; made to suffer
+l:yubodi}u ; originate ; originates
+l:yumonaY` ; emit ; emitted
+l:yusojana ; imprison ; imprisoned
+l:{Eotarafu ; acknowledge ; acknowledged
+l:{Hotamala ; burden ; burdened
+l:{nfaD~u ; rush ; rushed
+l:{rotaDaY` ; approve ; approved
+l:{sotamosaka ; grasp ; grasped
+l:{xotalaTa ; join ; joined
+l:$araEa ; ordain ; ordained
+l:'aA*an ; announce to you ; announced to you
+l:*ul~ilato ; tame ; tamed
+l:>a$ofaqo ; fear ; feared
+l:>agorayo ; arouse ; aroused
+l:>aha`na ; humiliate ; humiliates
+l:>aj~ala ; appoint ; appointed
+l:>akomalo ; perfect ; perfected
+l:>anTaqa ; make speak ; makes speak
+l:>arokasa ; plunge ; plunged
+l:>avomara ; bear fruit ; bears fruit
+l:>avoxan ; battle strenuously ; battled strenuously
+l:>axolada ; adhere ; adhered
+l:>uHoSiru ; hold back ; held back
+l:>uHokimato ; perfect ; perfected
+l:>ubosilu ; give up to destruction ; given up to destruction
+l:DaEufa ; weaken ; weakened
+l:Eabasa ; frown ; frowned
+l:Ear~afa ; make known ; made known
+l:Eayiy ; tire ; tired
+l:HaA^d~a ; oppose ; opposes
+l:Sagato ; incline ; inclined
+l:Salabu ; crucify ; crucified
+l:Sam~u ; become deaf ; became deaf
+l:Zal~alo ; shade ; shaded
+l:baTana ; conceal ; concealed
+l:buEovira ; overturn ; overturned
+l:buhita ; become dumbfounded ; became dumbfounded
+l:bur~izati ; make manifest ; made manifest
+l:duk~ati ; level ; leveled
+l:farago ; finish ; finished
+l:hazamu ; defeat ; defeated
+l:jah~aza ; furnish ; furnished
+l:kar~amo ; honor ; honored
+l:maraja ; release ; released
+l:muz~iqo ; disintegrate ; disintegrated
+l:najaA ; save ; saved
+l:nakaSa ; turn away ; turned away
+l:nuSibato ; fix ; fixed
+l:rab~aya ; bring me up ; brought me up
+l:rat~alo ; recite ; recited
+l:sal~aTa ; give power ; gives power
+l:saxiTa ; become angry ; became angry
+l:ta>a*~ana ; declare ; declared
+l:tabota}iso ; distress ; distressed
+l:tab~aro ; destroy ; destroyed
+l:tajal~aY` ; reveal Glory ; revealed Glory
+l:taqad~ama ; precede ; preceded
+l:taqaw~ala ; fabricate ; fabricated
+l:taraA^'ati ; come in sight ; came in sight
+l:tawaArato ; hide himself ; hides himself
+l:waj~aho ; turn ; turned
+l:warada ; come ; came
+l:wuk~ila ; entrust ; entrusted
+l:ya$ofi ; cure ; cures
+l:yaEozubu ; escape ; escapes
+l:yaTomivo ; touch ; touched
+l:yaT~aw~afa ; walk ; walks
+l:yalohavo ; loll out his tongue ; lolls out his tongue
+l:yamiyza ; separate ; separates
+l:yamoHaqu ; destroy ; destroys
+l:yaxotaS~u ; choose ; chooses
+l:yuEaZ~imo ; honor ; honors
+l:yuHa*~iru ; warn ; warns
+l:yuHobaru ; delight ; delighted
+l:yuTaAEu ; obey ; obeyed
+l:yuboliYa ; test ; tested
+l:yunzafu ; intoxicate ; intoxicated
+l:yusoHabu ; drag ; dragged
+l:yuzojiY ; drive ; drives
+l:{$otamalato ; contain ; contains
+l:{jotamaEu ; gather ; gathered
+l:{motaHana ; test ; tested
+l:{nsalaxa ; pass ; passed
+l:{sotakaAnu ; give in ; gave in
+l:{sotasoqaY` ; ask water ; asked water
+l:{sotayo_#asa ; despair ; despaired
+l:{sotayosara ; obtain with ease ; obtained with ease
+l:$agafa ; impassion ; impassioned
+l:$agalato ; keep us busy ; kept us busy
+l:$ajara ; arise ; arises
+l:$ub~iha ; make to appear ; made to appear
+l:'aAsafu ; anger Us ; angered Us
+l:*ak~ayo ; slaughter ; slaughtered
+l:>a$aArato ; point ; pointed
+l:>aDoHaka ; make laugh ; makes laugh
+l:>aEojala ; make you hasten ; made you hasten
+l:>aEoqaba ; penalize ; penalized
+l:>aEovaro ; make known ; made known
+l:>aSam~a ; make them deaf ; made them deaf
+l:>aTogayo ; make him transgress ; made him transgress
+l:>aZofara ; give you victory ; gave you victory
+l:>aZolama ; darken ; darkens
+l:>abokaY` ; make weep ; makes weep
+l:>aboramu ; determine ; determined
+l:>afaAqa ; recover ; recovered
+l:>agoTa$a ; darken ; darkened
+l:>agofalo ; make heedless ; made heedless
+l:>aham~ato ; worry ; worried
+l:>ala ; make pliable ; made pliable
+l:>alohama ; inspire ; inspired
+l:>amokana ; give power ; gave power
+l:>anqaDa ; weigh upon ; weighed upon
+l:>aqal~ato ; carry ; carried
+l:>aqobara ; provide a grave for him ; provides a grave for him
+l:>arosaY` ; make them firm ; made them firm
+l:>asalo ; cause to flow ; caused to flow
+l:>asofara ; brighten ; brightens
+l:>asoxaTa ; anger ; angered
+l:>atoqana ; perfect ; perfected
+l:>avoqalat ; grow heavy ; grows heavy
+l:>awojafo ; make expedition ; made expedition
+l:>azal~a ; make them slip ; made them slip
+l:>azifati ; approach ; approached
+l:>u$oribu ; make to drink ; made to drink
+l:>uq~itato ; gather to their appointed time ; gathered to their appointed time
+l:A^zara ; strengthen ; strengthens
+l:Eab~ad ; enslave ; enslaved
+l:Ead~ada ; count ; counts
+l:Eanati ; humble ; humbled
+l:Eaqadato ; pledge ; pledged
+l:Eaq~ad ; contract ; contracted
+l:EasoEasa ; depart ; departs
+l:Eaz~a ; overpower ; overpowered
+l:Eaz~azo ; strengthen ; strengthened
+l:EuT~ilato ; leave untended ; left untended
+l:Eum~iyato ; obscure ; obscured
+l:Euvira ; discover ; discovered
+l:Hab~aba ; endear ; endeared
+l:Hafafo ; border ; bordered
+l:Haj~a ; perform Hajj ; performs Hajj
+l:HuS~ila ; make apparent ; made apparent
+l:Sab~aHa ; seize them in the morning ; seized them in the morning
+l:Sud~u ; hinder ; hindered
+l:Taw~aEato ; prompt ; prompted
+l:baTala ; become futile ; became futile
+l:baTirato ; exult ; exulted
+l:bariqa ; dazzle ; dazzled
+l:basara ; scowl ; scowled
+l:bus~ati ; crumble ; crumbled
+l:damodama ; destroy ; destroyed
+l:das~aY` ; bury ; buries
+l:fadayo ; ransom ; ransomed
+l:fah~amo ; give understanding of it ; gave understanding of it
+l:fak~ara ; think ; thought
+l:fataqo ; part ; parted
+l:gal~aqati ; close ; closed
+l:hud~imato ; demolish ; demolished
+l:jaAbu ; carve out ; carved out
+l:jaAsu ; enter ; entered
+l:jan~a ; cover ; covered
+l:jaraHo ; commit ; committed
+l:kar~aha ; make hateful ; made hateful
+l:kav~ara ; increase ; increased
+l:ku$iTato ; strip away ; stripped away
+l:kubokibu ; overturn ; overturned
+l:masaxo ; transform ; transformed
+l:naDijato ; roast ; roasted
+l:naE~ama ; favor ; favors
+l:nafa$ato ; pasture ; pastured
+l:nakira ; feel unfamiliar of them ; felt unfamiliar of them
+l:naq~abu ; explore ; explored
+l:nataqo ; raise ; raised
+l:naxozaY` ; disgrace ; disgraced
+l:nukisu ; turn ; turned
+l:nuqira ; blow ; blown
+l:n~a*il~a ; humiliate ; humiliated
+l:qaAsama ; swear both of them ; swore both of them
+l:qaSamo ; shatter ; shattered
+l:qalaY` ; displease ; displeased
+l:rabiHat ; profit ; profited
+l:rak~aba ; assemble ; assembled
+l:saAlato ; flow ; flows
+l:saAwaY` ; level ; leveled
+l:safiha ; fool ; fooled
+l:sajaY` ; cover with darkness ; covers with darkness
+l:sakata ; calm ; calmed
+l:suj~irato ; make to overflow ; made to overflow
+l:suk~irato ; dazzle ; dazzled
+l:ta$otakiY^ ; direct her complaint ; directs her complaint
+l:ta*oruw ; scatter ; scattered
+l:ta>osiru ; take captive ; took captive
+l:taDar~aEu ; humble themselves ; humbled themselves
+l:taDoHaY` ; expose to the sun's heat ; exposed to the sun's heat
+l:taEaATaY` ; take ; took
+l:taEaj~ala ; hurry ; hurries
+l:taEam~adato ; intend ; intended
+l:taEoraY` ; unclothe ; unclothed
+l:taHar~a ; seek ; sought
+l:taTaAwala ; prolong ; prolonged
+l:tabas~ama ; smile ; smiled
+l:tadal~aY` ; come down ; came down
+l:tafaq~ada ; inspect ; inspected
+l:taga$~aY` ; cover ; covers
+l:tagotasilu ; bathe ; bathed
+l:tala*~u ; delight ; delights
+l:talah~aY` ; distract ; distracted
+l:tamav~ala ; assume for her the likeness ; assumed for her the likeness
+l:tamay~azu ; burst ; bursts
+l:tan[butu ; produce ; produces
+l:tanaAda ; call one another ; called one another
+l:tanaf~asa ; breathe ; breathes
+l:tarad~aY`^ ; fall ; falls
+l:tasaw~aru ; climb over the wall ; climbed over the wall
+l:tasota>onisu ; ask permission ; asked permission
+l:tasotabiyna ; become manifest ; becomes manifest
+l:tawaAEad ; make an appointment ; made an appointment
+l:tawaj~aha ; turn his face ; turned his face
+l:taxal~ato ; become empty ; becomes empty
+l:tuboqiY ; let remain ; lets remain
+l:tufat~aHu ; open ; opened
+l:tukowaY` ; brand ; branded
+l:tuqolabu ; return ; returned
+l:tusaw~aY` ; level ; leveled
+l:vab~aTa ; make them lag behind ; made them lag behind
+l:vuw~iba ; reward ; rewarded
+l:waS~alo ; convey ; conveyed
+l:waqaba ; spread ; spreads
+l:wasaqa ; envelop ; envelops
+l:xabato ; subside ; subsides
+l:xalaSu ; seclude themselves ; secluded themselves
+l:xalaTu ; mix ; mixed
+l:xul~ifu ; leave behind ; left behind
+l:ya$owiY ; scald ; scalds
+l:yaEo$u ; turn away ; turns away
+l:yaEokufu ; devote ; devoted
+l:yaHiDo ; menstruate ; menstruated
+l:yaSoEadu ; ascend ; ascends
+l:yaS~ad~aEu ; divide ; divided
+l:yaTiyru ; fly ; flies
+l:yaTohuro ; cleanse ; cleansed
+l:ya_#uwdu ; tire ; tires
+l:yadomagu ; break its head ; breaks its head
+l:yalofiZu ; utter ; utters
+l:yanoEiqu ; shout ; shouts
+l:yaro$udu ; lead aright ; led aright
+l:yasolubo ; snatch away from them ; snatched away from them
+l:yasori ; pass ; passes
+l:yasotaSorixu ; cry out to him for help ; cried out to him for help
+l:yatagaAmazu ; wink at one another ; winked at one another
+l:yatagay~aro ; change ; changes
+l:yataxab~aTu ; confound ; confounds
+l:yaxo*ulo ; forsake ; forsakes
+l:yu&ovaru ; imitate ; imitated
+l:yuHomaY` ; heat ; heated
+l:yuHomadu ; praise ; praised
+l:yuSoharu ; melt ; melted
+l:yubaS~aru ; make to see each other ; made to see each other
+l:yubaT~i}a ; lag behind ; lags behind
+l:yuda`fiEu ; defend ; defends
+l:yugaAvu ; relieve ; relieved
+l:yugaAvu2 ; give abundant rain ; given abundant rain
+l:yujan~abu ; remove from it ; removed from it
+l:yujobaY`^ ; bring ; brought
+l:yuna$~a&uA@ ; bring up ; brought up
+l:yunfa ; exile ; exiled
+l:yuqal~ilu ; make you as few ; made you as few
+l:yusojaru ; burn ; burned
+l:yusominu ; nourish ; nourishes
+l:yuwSiy ; make ; made
+l:yuxay~alu ; seem ; seemed
+l:yuxoribu ; destroy ; destroyed
+l:{$otaEala ; flare ; flared
+l:{$otad~ato ; blow furiously ; blows furiously
+l:{&otumina ; entrust ; entrusted
+l:{Eotamara ; perform Umrah ; performs Umrah
+l:{EotaraY` ; seize ; seized
+l:{SoTanaEo ; choose ; chosen
+l:{botadaEu ; innovate ; innovated
+l:{d~a`ra`#o ; dispute ; disputed
+l:{d~akara ; remember ; remembered
+l:{gotarafa ; take ; takes
+l:{jotuv~ato ; uproot ; uprooted
+l:{kotataba ; write ; written
+l:{lotaqama ; swallow ; swallowed
+l:{motala>o ; fill ; filled
+l:{n[baEava ; send forth ; sent forth
+l:{n[bajasato ; gush forth ; gushed forth
+l:{nfajarato ; gush forth ; gushed forth
+l:{nfalaqa ; part ; parted
+l:{nohaAra ; collapse ; collapsed
+l:{qotaHama ; attempt ; attempted
+l:{sotaEoSama ; save himself ; saved himself
+l:{sotaEolaY` ; overcome ; overcomes
+l:{sotaEomara ; settle ; settled
+l:{sotaToEama ; ask for food ; asked for food
+l:{sotagolaZa ; become thick ; becomes thick
+l:{sotaqar~a ; remain ; remains
+l:{sotaraqa ; steal ; steals
+l:{sotarohabu ; terrify ; terrified
+l:{sotawoqada ; kindle ; kindled
+l:{sotazal~a ; make them slip ; made them slip
+l:{sotuHofiZu ; entrust ; entrusted
+l:{t~asaqa ; become full ; becomes full
+l:{zodujira ; repel ; repelled
+l:{z~ay~anato ; beautify ; beautified
+l:>ay~uhaA ; O you ; o you

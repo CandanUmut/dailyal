@@ -1,0 +1,537 @@
+# Turkish meanings in dictionary form, by word: id ; form[, form]. Each form must stand in the sourced word meanings of that word (Açık Kuran),
+# or in a Turkish translation (Diyanet, Elmalılı, Ateş) of its verses: same word, other ending. scripts/data/tr-dict.mjs checks this and stops the build.
+# Lines written by hand; nothing here is a meaning of our own.
+Hub~ ; sevgi
+qad#CERT ; muhakkak, andolsun
+Habol ; ip
+qabor ; kabir
+<i*on ; izin
+tawaASa ; tavsiye etmek
+raADiyap ; hoşnut, memnun
+zakaw`p ; zekat
+bagotap ; ansızın
+<ila`h ; ilah, tanrı
+yamiyn ; sağ, yemin
+naSiyr ; yardımcı
+bayon#LOC ; arasında
+suw^' ; kötülük, kötü
+>uwliY ; sahipleri
+mu$orik ; müşrik, ortak koşan
+m~urosal ; elçi, gönderilen
+'aAlaA^' ; nimetler
+xa`siriyn ; ziyana uğrayanlar
+'aAl ; aile
+>ajomaEiyn ; hepsi
+{mora>at ; kadın, karı
+liqaA^' ; kavuşma, karşılaşma
+bar~ ; kara, iyi
+ma>owaY` ; varacağı yer, barınak
+m~u&omina`t ; mümin kadınlar, inanan kadınlar
+muba$~ir ; müjdeleyici
+mavowFY ; yer
+mufoliHuwn ; kurtuluşa erenler
+gaAlib ; üstün, galip
+Ha`fiZ ; koruyan, koruyucu
+Eaqib ; ökçe
+EaAbid ; kulluk eden, ibadet eden
+diyn ; din, ceza
+jazaY` ; karşılığını vermek
+Sal~aY` ; namaz kılmak
+>aSoHa`b ; halk, arkadaşlar
+zawoj ; eş, çift
+haAdu ; Yahudi
+najowaY`^ ; gizli konuşma, fısıltı
+Tuwr ; dağ, Tur
+musotaqar~ ; karar yeri
+Dala`lap ; sapıklık
+EibaAdat ; ibadet
+Eiwaj ; eğrilik
+Eunuq ; boyun
+Haj~ ; hac
+faSol ; hüküm, ayırma
+gil~ ; kin
+juluwd ; deriler
+guruwr ; aldatma, aldanma
+lawon ; renk
+muHiyT ; kuşatan
+nabaAt ; bitki
+rijoz ; azap
+saHaAb ; bulut
+sabab ; yol, sebep
+xabiyv ; pis, kötü
+$~imaAl ; sol
+>a$ud~ ; güçlü çağ
+SaAEiqap ; yıldırım
+Sadaqa`t ; sadakalar
+Sawot ; ses
+SuHuf ; sahifeler
+T~a`guwt ; tağut
+Za`hir ; açık
+buroha`n ; delil
+faroj ; ırz
+janb ; yan
+mu$ofiquwn ; korkanlar
+muHoSana`t ; namuslu kadınlar
+muqar~abuwn ; yaklaştırılanlar
+mut~aki_#iyn ; yaslananlar
+m~awad~ap ; sevgi
+qaAnit ; itaat eden
+qadam ; ayak
+qariyn ; arkadaş
+waSiy~ap ; vasiyet
+xa$oyap ; korku
+xaTiy^_#ap ; hata, günah
+xazaA^}in ; hazineler
+xila`l ; ara
+yaqiyn ; kesin
+$ajar ; ağaç
+<iSola`H ; düzeltmek
+<ixowapN ; kardeşler
+>abawaAn ; ana baba
+>ahodaY` ; daha doğru
+>ukul ; ürün, yemiş
+Eumur ; ömür
+HaZ~ ; pay
+Hab~ ; tane
+Hamol ; yük
+Huj~ap ; delil
+baSiyrap ; basiret
+bayoE ; alışveriş
+buEod ; uzak olmak
+bunoya`n ; bina
+faHo$aA^' ; çirkin iş
+furoqaAn ; Furkan
+ga`biriyn ; geride kalanlar
+janaAH ; kanat
+ka>ay~in ; nice
+laTiyf ; çok lütufkar
+layolap ; gece
+mutakab~ir ; kibirli
+naAqap ; dişi deve
+qaAEid ; oturan
+qador ; kadir, ölçü
+qibolap ; kıble
+r~ibaw`A ; riba, faiz
+r~u'oyaA ; rüya
+saA^}il ; soran, isteyen
+saAbiq ; öne geçen
+safar ; sefer, yolculuk
+safiyh ; beyinsiz
+tawobap ; tevbe
+waAd ; vadi
+waAriv ; varis
+waliyd ; çocuk
+zubur ; kitaplar
+yaEomahu ; bocalamak
+yasotabo$iru ; sevinmek
+yaziru ; yüklenmek
+yukal~ifu ; yüklemek
+yunqaSu ; eksiltmek
+{DoTur~a ; mecbur kalmak
+{Eotazala ; ayrılmak
+{fotadaY` ; fidye vermek
+{lotaqaY ; karşılaşmak
+{ntaSara ; öc almak
+siyqa ; sürülmek
+tana`zaEu ; çekişmek
+tanaz~alato ; inmek
+$adado ; kuvvetlendirmek
+*ara>a ; yaratmak
+<ixoraAj ; çıkarmak
+>abokam ; dilsiz
+>aqoraDu ; borç vermek
+>asoraY` ; yürütmek
+>asorafa ; israf etmek
+>aw~aAb ; yönelen
+>axo* ; yakalamak
+>umoniy~at ; kuruntu
+>um~iY~ ; ümmi
+>unvayayon ; iki dişi
+EaAqaba ; ceza vermek
+Eadad ; sayı
+Eahida ; söz vermek, emretmek
+EaraD ; geçici menfaat
+EuqobaY ; son
+Hulum ; rüya
+Ta`giyn ; azgınlar
+Tarof ; bakış
+baA^'a ; uğramak
+baAyaEo ; biat etmek
+baEol ; koca
+bal~ago ; duyurmak, tebliğ etmek
+baw~a>a ; yerleştirmek
+daEowap ; davet, dua
+faATir ; yaratan
+fariH ; sevinen
+far~ato ; kaçmak
+fuj~irato ; fışkırtmak
+gaDiba ; gazap etmek
+gam~ ; keder, tasa
+jaAEil ; kılan, yaratan
+ka>os ; kadeh
+kanz ; hazine
+laq~aY` ; vermek
+maqot ; gazap
+marad~ ; dönüş
+muEotadiyn ; sınırı aşanlar
+muli}ato ; doldurulmak
+munZaruwn ; mühlet verilenler
+muntaZiruwn ; bekleyenler
+musotakobir ; büyüklük taslayan
+naqaDato ; bozmak
+niSof ; yarı
+n~akava ; yemini bozmak
+qaSaS ; kıssa
+qal~abu ; çevirmek
+qamiyS ; gömlek
+rajiym ; kovulmuş
+risa`la`t ; mesajlar
+r~a`Himiyn ; merhametliler
+r~a`ziqiyn ; rızık verenler
+sakiynap ; huzur, sekine
+siyma` ; yüz, sima
+taHiy~ap ; selam
+taSad~aqa ; sadaka vermek, bağışlamak
+vuqifu ; bulunmak
+waEiyd ; tehdit
+waHoY ; vahiy
+wasiEa ; kuşatmak
+xala`q ; nasip
+xiyfap ; korku
+yaSofaHu ; hoş görmek
+yan[bagiY ; yaraşmak
+yasota>oxiru ; geri kalmak
+yasotafotu ; fetva istemek
+yataman~a ; arzu etmek
+yaxofaY` ; gizli kalmak
+yujiyru ; kurtarmak
+zaAga ; kaymak
+{ntaqamo ; öc almak
+{sotamotaEa ; yararlanmak
+$aTor#LOC ; taraf
+$irok ; ortaklık
+$uH~ ; cimrilik
+$~a`ribiyn ; içenler
+*ubiHa ; boğazlamak
+jamoE ; topluluk
+Zul~ap ; gölge
+$ihaAb ; alev
+m~uEoriDuwn ; yüz çeviren
+Ea`mil ; çalışan
+ba>osaA^' ; sıkıntı
+*uk~ira ; öğüt verilmek
+>umoTirato ; yağdırılmak
+>aHoSanato ; korumak
+>abolagu ; duyurmak
+>ajoramu ; suç işlemek
+>aroDaEato ; emzirmek
+>asokan ; yerleştirmek
+>avaAru ; kaldırmak
+>awoqadu ; yakmak
+>ukoriha ; zorlamak
+Eajila ; acele etmek
+Eata ; baş kaldırmak
+Hum~ila ; yükletilmek
+TaEimu ; yemek
+Tumisato ; silmek
+baTa$o ; yakalamak
+bakato ; ağlamak
+dafaEo ; savuşturmak
+darasu ; ders almak
+faraqo ; ayırmak
+far~aT ; kusur etmek
+naSaHu ; öğüt vermek
+qabaDo ; kısmak
+rajamo ; taşlamak
+suy~irato ; yürütmek
+taEova ; karışıklık çıkarmak
+taTah~aro ; temizlenmek
+xaAnu ; hainlik etmek
+ya$ofaEu ; şefaat etmek
+yaEota*iru ; özür dilemek
+yaboxaso ; eksik etmek
+yajohalu ; cahillik etmek
+yamotaru ; kuşkulanmak
+yarohaqu ; bürümek
+yarokaEu ; rüku etmek
+yu&ad~i ; ödemek
+yuEam~aru ; yaşatılmak
+yufotiy ; hüküm açıklamak
+zuw~ijato ; eşlemek
+{EotaSamu ; sarılmak
+{hojuro ; saçmalamak
+{sotabaqa ; yarışmak
+# Rarer words of Juz 30 (the last surahs first).
+nawom ; uyku
+maEaA$ ; geçim
+fawoj ; bölük
+l~a`biviyn ; kalacaklar
+kawaAEib ; eşler
+EaTaA^' ; bağış
+yatakal~amu ; söylemek
+SawaAb ; doğru
+HaAfirap ; eski hal
+zajorap ; korkunç ses
+>adobara ; arkasını dönmek
+samok ; kalınlık
+>agoTa$a ; karartmak
+DuHFY ; kuşluk
+daHaY` ; yaymak
+maroEaY` ; otlak
+>arosaY` ; oturtmak
+murosaY` ; gelip çatma
+Ea$iy~ap ; akşam
+Eabasa ; surat asmak
+>an$ara ; diriltmek
+Sab~a ; dökmek
+fuj~aAr ; kötüler
+Hasada ; haset etmek
+HaAsid ; hasetçi
+Euqodap ; düğüm
+n~af~a`va`t ; üfleyenler
+gaAsiq ; gece
+waqaba ; çökmek
+falaq ; sabah
+kufuw ; denk
+S~amad ; samed
+jiyd ; boyun
+HaTab ; odun
+Ham~aAlap ; hamal
+tab~a ; kurumak
+$aAni} ; kin duyan
+>abotar ; sonu kesik
+{noHaro ; kurban kesmek
+kawovar ; Kevser
+maAEuwn ; yardım
+yuraA^'u ; gösteriş yapmak
+yaHuD~u ; teşvik etmek
+yaduE~u ; itip kakmak
+riHolap ; yolculuk
+<ila`f ; alıştırmak
+m~a>okuwl ; yenmiş
+EaSof ; ekin
+taDoliyl ; boşa çıkarmak
+Eamad ; direkler
+T~alaEa ; çıkmak, bakmak
+muwqadap ; tutuşturulmuş
+HuTamap ; Hutame
+>axolada ; ebedi yaşatmak
+Ead~ada ; saymak
+l~umazap ; alay eden
+humazap ; çekiştiren
+EaSor ; zaman, asır
+maqaAbir ; kabirler
+zuro ; ziyaret etmek
+t~akaAvur ; çokluk yarışı
+>alohaY` ; oyalamak
+haAwiyap ; Haviye
+xaf~ato ; hafif gelmek
+vaqulato ; ağır gelmek
+Eihon ; yün
+faraA$ ; pervane
+qaAriEap ; çarpan
+HuS~ila ; devşirmek
+kanuwd ; nankör
+wasaTo ; dalmak
+Ea`diya`t ; koşanlar
+mivoqaAl ; ağırlık
+yaSoduru ; çıkmak
+>axobaAr ; haberler
+zilozaAl ; sarsıntı
+zulozilu ; sarsılmak
+bariy~ap ; yaratıklar
+maTolaE ; ağarma
+{qotaraba ; yaklaşmak
+z~abaAniyap ; zebaniler
+naAdiy ; meclis
+naASiyap ; perçem
+r~ujoEaY`^ ; dönüş
+>akoram ; en cömert
+taqowiym ; biçim
+saAfil ; aşağı
+Ha`kimiyn ; hükmedenler
+>aHokam ; en iyi hükmeden
+t~iyn ; incir
+farago ; boşalmak
+Eusor ; güçlük
+>anqaDa ; çatırdatmak
+tuHad~ivu ; söylemek, anlatmak
+tanoharo ; azarlamak
+taqoharo ; ezmek
+qalaY` ; darılmak
+wad~aEa ; bırakmak
+yujan~abu ; uzak tutmak
+tarad~aY`^ ; düşmek
+EusoraY` ; en güç
+yusoraY` ; en kolay
+$at~aY` ; çeşitli
+tajal~aY` ; görünmek
+{n[baEava ; ayaklanmak
+suqoya` ; su içme
+Eaqara ; boğazlamak
+TagowaY` ; azgınlık
+das~aY` ; alçaltmak
+xaAba ; perişan olmak
+fujuwr ; bozukluk
+>alohama ; ilham etmek
+TaHaY` ; döşemek
+jal~aY` ; ortaya çıkarmak
+mayomanap ; sağ
+ma$o_#amap ; sol
+Eaqabap ; sarp yokuş
+fak~ ; çözmek
+<iToEa`m ; yedirmek
+{qotaHama ; atılmak
+maqorabap ; akraba
+wavaAq ; bağ
+yuwviqu ; bağ vurmak
+duk~ati ; dümdüz edilmek
+t~uraAv ; miras
+taHa`^D~u ; teşvik etmek
+>aha`na ; alçaltmak
+naE~ama ; nimet vermek
+>akorama ; ikram etmek
+sawoT ; kırbaç
+S~axor ; kaya
+qasam ; yemin
+yasori ; geçip gitmek
+wator ; tek
+$~afoE ; çift
+Daraba ; vurmak, misal vermek
+baEava ; göndermek, diriltmek
+r~aHima ; merhamet etmek, acımak
+>aqaAma ; kılmak, ayakta tutmak
+waliY~ ; dost, koruyucu
+A^xir ; ahiret, son
+yaSolaY ; ateşe girmek
+faDol ; lütuf
+malik ; kral, hükümdar
+v~aqalaAn ; yük, ağırlık
+Salaw`p ; namaz, salat
+n~abiY~ ; peygamber, nebi
+rad~a ; döndürmek, geri çevirmek
+qad~ama ; önceden göndermek, öne sürmek
+Sad~a ; alıkoymak, yüz çevirmek
+duEaA^' ; dua
+wasowaAs ; vesveseci
+wasowasa ; fısıldamak, vesvese vermek
+DaA^l~ ; sapmış, sapıtan
+jin~ap ; cinler, delilik
+qurayo$ ; Kureyş
+vubuwr ; helak, ölüm
+>asofal ; en aşağı, aşağı
+raqabap ; köle, boyun
+guvaA^' ; sel süprüntüsü, çöp
+nuqori}u ; okutmak
+yatajan~abu ; kaçınmak
+A^vara ; tercih etmek, yeğlemek
+>aboqaY`^ ; daha kalıcı, daha sürekli
+rajoE ; dönüş
+s~araA^}ir ; sırlar
+mah~ili ; mühlet vermek
+>amohilo ; mühlet vermek
+{nfaTarato ; yarılmak
+kawokab ; yıldız
+{ntavarato ; saçılmak
+Suwrap ; şekil, suret
+gaA^}ibiyn ; uzak, kaybolan
+ma$ohuwd ; şahidlik edilen
+>uxoduwd ; hendek
+waquwd ; yakıt
+quEuwd ; oturan
+naqamu ; hoşlanmamak, öç almak
+Hamiyd ; övgüye layık
+baTo$ ; yakalama
+yubodi}u ; başlatmak, ilkin var etmek
+waduwd ; çok seven
+faE~aAl ; yapan
+lawoH ; levha
+{n$aq~a ; yarılmak
+taxal~ato ; boşalmak
+kaAdiH ; çabalayan
+kadoH ; gayret, çaba
+mula`qiy ; varan, kavuşan
+HaAsabo ; hesaba çekmek
+masoruwr ; sevinçli
+saEiyr ; alevli ateş
+yaHuwra ; dönmek
+$~afaq ; akşamın alaca karanlığı
+wasaqa ; toplamak
+{t~asaqa ; dolunay olmak
+>awoEaY`^ ; biriktirmek, gizlemek
+ga`$iyap ; kaplayan, saran
+EaAmilap ; çalışan
+n~aASibap ; yorulan
+yusominu ; beslemek
+n~aAEimap ; mutlu
+>akowaAb ; kadehler, testiler
+<ibil ; deve
+mu*ak~ir ; öğüt veren
+muSayoTir ; zorlayıcı, hakim olan
+<iyaAb ; dönüş
+{nkadarato ; kararmak, dökülmek
+EuT~ilato ; başı boş bırakmak
+suj~irato ; kaynatmak
+mawo'udap ; diri diri gömülen kız
+nu$irato ; yaymak, açmak
+ku$iTato ; sıyrılmak
+suE~irato ; alevlendirmek
+>uzolifato ; yaklaştırmak
+>aHoDarato ; getirmek
+xun~as ; gizlenenler
+kun~as ; saklananlar
+tanaf~asa ; soluk almak
+m~uTaAE ; itaat edilen
+>ufuq ; ufuk
+taSad~aY` ; yönelmek
+safarap ; yazıcılar
+>aqobara ; kabre koymak
+Sab~ ; döküş
+$aqaqo ; yarmak
+maro' ; kişi
+{mori} ; kişi
+$a>on ; iş, dert
+DaAHikap ; gülen
+m~usotabo$irap ; sevinçli
+muTaf~ifiyn ; ölçü ve tartıda hile yapanlar
+{kotaAlu ; ölçüp almak
+yasotawofu ; tam ölçmek
+kaAlu ; ölçmek
+w~azanu ; tartmak
+yuxosiru ; eksik yapmak
+>asa`Tiyr ; masallar
+raAna ; paslanmak
+maHojuwbuwn ; perdelenmiş
+SaAluwA ; girmek
+xita`m ; son
+misok ; misk
+mizaAj ; karışım
+yatanaAfasi ; yarışmak
+yatagaAmazu ; kaş göz etmek
+muwriya`t ; ateş çıkaranlar
+mugiyra`t ; akın edenler
+nasofaEF[ ; yakalamak
+xaATi}ap ; günahkar, hatalı
+damodama ; başlarına geçirmek
+sajaY` ; sakinleşmek
+qay~imap ; doğru, değerli
+saAEap ; kıyamet, saat
+buEovira ; dışarı atmak
+HaA^q~ap ; gerçekleşecek
+saAhuwn ; yanılan, gafil
+muSal~iyn ; namaz kılanlar
+{sotuhozi}a ; alay etmek
+>ugoriqu ; boğmak
+Hizob ; grup, topluluk
+banaAt ; kızlar
+m~uhotaduwn ; doğru yolu bulanlar
+vamara`t ; meyveler, ürünler
+vawaAb ; sevap, mükafat
+muEojiz ; aciz bırakan
+huzuw ; alay konusu, eğlence
+$afiyE ; şefaatçi
+>aEoraAb ; bedeviler
+S~uwr ; sur
+m~uHoDar ; getirilen, hazır
+qatol ; öldürmek
+waqaEa ; gerçekleşmek, düşmek

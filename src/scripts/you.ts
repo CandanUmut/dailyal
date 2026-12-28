@@ -1,20 +1,24 @@
-// You: your progress (surahs followed by ear, listening checks, coverage), and the settings.
+// You: progress in numbers that mean something, each explained. No streaks, no badges.
 import { state } from './store';
-import { surahs } from './data';
-import { checks7, selfAvg7 } from './srs';
-import { overview, strip } from './coverage';
-import { t, lang, num } from './i18n';
-import { lessonsDays, learnedCount } from './lesson';
-import { $, base, esc } from './util';
+import { ready } from './progress';
+import { counts, right7 } from './memory';
+import { overview } from './coverage';
+import { t, num, lang } from './i18n';
+import { $, base, dayNum } from './util';
 (async () => {
-  const [ss, ov] = await Promise.all([surahs(), overview()]);
-  const followed = Object.entries(state.units).filter(([, u]) => u.follow).map(([n]) => ss[+n - 1]);
-  const c = checks7(), sa = selfAvg7(), SELF = [t('none'), t('some'), t('most'), t('all')];
-  // Lesson progress first (v3): days, words and verses learned; the older coverage numbers stay below.
-  let h = `<h1 class="h1">${t('you')}</h1><div class="sec kv"><div><span class="v">${num(lessonsDays())}</span><span class="l">${t('youDays')}</span></div><div><span class="v">${num(learnedCount())}</span><span class="l">${t('youWords')}</span></div><div><span class="v">${num(Object.keys(state.lv).length)}</span><span class="l">${t('youVerses')}</span></div></div><div>`;
-  void followed; void lang;
-  h += `</div><div class="sec"><div class="sh">${t('checks')}</div>${c.tot ? `<p class="big" style="font-size:30px">${t('checksN', { ok: c.ok, tot: c.tot })}</p>${sa != null ? `<p class="note">${t('selfAvg', { s: SELF[Math.round(sa)] })}</p>` : ''}` : `<p class="note">${t('checksNone')}</p>`}</div>`;
-  h += `<div class="sec"><div class="sh">${t('follow')}</div><div class="row" style="align-items:baseline"><span class="big">${num(ov.full)}</span><span class="sub">${t('versesAll', { t: num(ov.total) })}</span></div><p class="cap">${t('shareWords', { p: num(ov.share * 100, 1) })}</p>${strip(ov.perSurah)}<p class="cap">${t('stripCap')}</p></div>`;
-  h += `<ul class="list sec">${[['settings/', t('settings')], ['place/', t('tPlace')], ['library/how/', t('howLink')], ['about/', t('about')]].map(([href, l]) => `<li><a href="${base()}${href}"><span style="flex:1"><b>${l}</b></span><span class="go">›</span></a></li>`).join('')}</ul>`;
+  await ready(); const ov = await overview(), c = counts(), day = dayNum(), r = right7(day), nv = Object.values(state.nv), ear = nv.filter((x) => x[2]), rd = nv.filter((x) => !x[2]), ok = (a: number[][]) => a.filter((x) => x[1]).length, chose = (a: number[][]) => a.filter((x) => x[6] ?? x[1]).length;
+  const pc = (x: number) => (x > 0 && x < 0.01 ? num(x * 100, 1) : num(Math.round(x * 100))), pct = (x: number) => (lang() === 'tr' ? `%${pc(x)}` : `${pc(x)}%`), row = (v: string, l: string, w: number) => `<div class="cov"><p><b>${v}</b> ${l}</p><div class="kbar" aria-hidden="true"><i style="width:${Math.min(100, w * 100)}%"></i></div></div>`;
+  let h = `<h1 class="h1">${t('yT')}</h1><section class="hero"><p class="hk">${t('yNvT')}</p>${nv.length ? `<p class="hbig">${ok(nv)} <small>/ ${nv.length}</small></p><p class="hs">${t('yNvS', { e: chose(ear), en: ear.length, r: chose(rd), rn: rd.length })}</p>` : `<p class="hs">${t('tNvNone')}</p>`}</section>`;
+  h += `<section class="sec"><h2 class="sh">${t('wT')}</h2><div class="trio"><div><b>${num(c.rem)}</b><span>${t('tRem')}</span></div><div><b>${num(c.solid)}</b><span>${t('ySolid')}</span></div><div><b>${num(c.learning)}</b><span>${t('tLearning')}</span></div></div><p class="note">${t('yRemS')}</p>${grow(day)}</section>`;
+  if (r.a >= 10) h += `<section class="sec"><h2 class="sh">${t('yRight')}</h2><p class="stat"><b>${pct(r.r)}</b> <span class="note">${t('yRightN', { n: r.a })}</span></p><p class="note">${t('yRightS')}</p></section>`;
+  h += `<section class="sec"><h2 class="sh">${t('yCovT')}</h2>${row(pct(ov.all), t('yCovAll'), ov.all)}${row(pct(ov.main), t('yCovMain'), ov.main)}${row(num(ov.clear), `${t('yCovV')} (/ ${num(ov.verses)})`, ov.clear / ov.verses)}<p class="note">${t('yCount')} ${t('yCovS')}</p></section>`;
+  h += `<section class="sec"><div class="trio two"><div><b>${num(Object.keys(state.lessonDays).length)}</b><span>${t('yDays')}</span></div><div><b>${num(Object.keys(state.lv).length)}</b><span>${t('yVerses')}</span></div></div></section>`;
+  h += `<ul class="list sec">${[['settings/', t('settings')], ['place/', t('tPlace')], ['library/how/', t('howLink')], ['about/', t('about')]].map(([u, l]) => `<li><a href="${base()}${u}"><span class="gr"><b>${l}</b></span><span class="go">›</span></a></li>`).join('')}</ul>`;
   $('#you')!.innerHTML = h;
 })();
+/** Remembered words per study day, as a plain line. Shown from the fifth day on. */
+function grow(day: number) {
+  const g = Object.entries(state.grow).map(([d, x]) => [+d, x[0]]).filter(([d]) => d > day - 120).sort((a, b) => a[0] - b[0]); if (g.length < 5) return '';
+  const x0 = g[0][0], x1 = g[g.length - 1][0], mx = Math.max(10, ...g.map((p) => p[1])), X = (d: number) => 4 + (310 * (d - x0)) / Math.max(1, x1 - x0), Y = (v: number) => 92 - (80 * v) / mx, last = g[g.length - 1];
+  return `<figure class="grow"><figcaption class="lh">${t('yGrow')}</figcaption><svg viewBox="0 0 350 100" role="img" aria-label="${t('yGrow')}: ${g[0][1]} → ${last[1]}"><line x1="0" y1="93" x2="350" y2="93" stroke="var(--rule-strong)"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${g.map(([d, v]) => `${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="var(--accent)"/><text x="${X(last[0]) + 8}" y="${Math.max(12, Y(last[1]) + 5)}" fill="var(--ink)" font-size="14" font-weight="700">${last[1]}</text></svg></figure>`;
+}

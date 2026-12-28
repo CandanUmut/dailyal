@@ -1,0 +1,112 @@
+# Natural meanings of the repeated phrases, chosen by hand from what the named translations share (English: Sahih International;
+# Turkish: Diyanet, Elmalılı or Süleyman Ateş). Line: phrase number ; English ; Turkish. Each must stand word for word in that translation
+# of at least 3 of the phrase's verses, or a quarter of them; scripts/data/phrase-tr.mjs checks this and stops the build.
+# Phrases that are not here have no natural meaning of their own ("Indeed · Allah · is not") and are not taught.
+1 ; O you who have believed ; Ey iman edenler
+2 ; other than Allah ; Allah'tan başka
+3 ; whatever is in the heavens and whatever is on the earth ; göklerde ve yerde ne varsa
+5 ; believed and done righteous deeds ; inanıp iyi işler
+6 ; Indeed in that ; Şüphesiz bunda
+8 ; beneath which rivers flow ; altlarından ırmaklar akan
+9 ; over all things competent ; her şeye hakkıyla gücü yetendir
+10 ; in the cause of Allah ; Allah yolunda
+12 ; So which of the favors of your Lord would you deny ; Rabbinizin hangi nimetlerini yalanlıyorsunuz
+13 ; there is no deity except Him ; O'ndan başka tanrı yoktur
+21 ; the heavens and earth ; Göklerde ve yerde
+23 ; if you should be truthful ; Eğer doğru söyleyenler iseniz
+25 ; Indeed in that is a sign ; bunda bir ibret vardır
+27 ; those before them ; kendilerinden öncekiler
+28 ; from the way of Allah ; Allah yolundan
+32 ; but most of the people ; insanların çoğu
+33 ; the heavens and the earth and whatever is between them ; göklerin, yerin ve ikisi arasındakilerin
+34 ; Indeed, Allah is over all things competent ; Allah'ın gücü her şeye
+35 ; Allah is Forgiving and Merciful ; Allah çok bağışlayandır, çok merhamet edendir
+38 ; how was the end ; sonunun nasıl olduğunu
+39 ; worship Allah; you have no deity other than Him ; Allah'a kulluk edin, sizin O'ndan başka tanrınız yoktur
+41 ; there will be no fear concerning them, nor will they grieve ; korku yoktur ve onlar üzülmeyeceklerdir
+42 ; in Allah and the Last Day ; Allah'a ve ahiret gününe
+43 ; in the worldly life ; dünya hayatında
+44 ; the dominion of the heavens and the earth ; Göklerin ve yerin hükümranlığı
+49 ; but most of the people do not know ; insanların çoğu bilmezler
+50 ; those who disbelieve ; inkar edenler
+52 ; Indeed, Allah is Forgiving and Merciful ; Allah bağışlayandır, esirgeyendir
+53 ; from Allah ; Allah katından
+55 ; the companions of the Fire; they will abide therein eternally ; Onlar orada ebedi kalacaklardır
+57 ; Knowing of all things ; her şeyi bilendir
+58 ; they will abide therein eternally ; Onlar orada ebedi kalacaklardır
+59 ; those who have believed ; iman edenler
+60 ; if you should be believers ; Eğer mü'minler iseniz
+61 ; those who were given the Scripture ; kendilerine kitap verilenler
+65 ; what you used to do ; yaptıklarınızı
+66 ; who created the heavens and the earth ; gökleri ve yeri yaratan
+67 ; more unjust than one who invents about Allah a lie ; Allah'a karşı yalan uyduran
+69 ; Allah is over all things competent ; Allah her şeye hakkıyla gücü yetendir
+71 ; most of them do not know ; çokları bilmezler
+72 ; those who believe and do righteous deeds ; iman edip salih ameller işleyenler
+73 ; whatever is in the heavens and earth ; Göklerde ve yerde ne varsa
+81 ; about Allah a lie ; Allah'a karşı yalan
+82 ; those who do not believe ; inanmayanlar
+90 ; Allah does not guide the wrongdoing people ; Allah zalimler topluluğunu doğru yola iletmez
+94 ; Indeed, the promise of Allah is truth ; Allah'ın va'di gerçektir
+95 ; Do you not see that Allah ; Görmedin mi Allah
+96 ; indeed, your Lord - He is the Exalted in Might, the Merciful ; Şüphesiz Rabbin, işte üstün O'dur, merhamet eden O'dur
+97 ; when it is said to them ; denildiği zaman
+100 ; this world and the Hereafter ; dünya ve ahirette
+101 ; and Allah is Forgiving and Merciful ; Allah çok bağışlayandır, çok merhamet edendir
+102 ; And Allah is Knowing and Wise ; Allah hakkıyla bilendir, hüküm ve hikmet sahibidir
+104 ; in clear error ; açık bir sapıklık içinde
+105 ; and they will have a painful punishment ; Onlar için acı bir azab vardır
+106 ; if Allah had willed ; Allah dileseydi
+107 ; establish prayer and give zakah ; Namazı kılın, zekatı verin
+108 ; after that ; bunun ardından
+109 ; People of the Scripture ; Kitap ehlinden
+110 ; Seeing of what you do ; yaptıklarınızı hakkıyla görendir
+111 ; to a straight path ; doğru yola
+114 ; Allah does not like ; sevmez
+115 ; and know that Allah ; bilin ki Allah
+116 ; the Day of Resurrection ; kıyamet gününe kadar
+119 ; Knowing of that within the breasts ; göğüslerin özünü
+123 ; but most of them do not know ; çokları bilmezler
+129 ; extends provision for whom He wills ; dilediğine rızkı
+131 ; and He is the Exalted in Might, the Wise ; O, mutlak güç sahibidir, hüküm ve hikmet sahibidir
+134 ; And what can make you know what ; olduğunu sen nereden bileceksin
+137 ; better for you, if you only knew ; sizin için daha hayırlıdır
+138 ; O you who have believed, fear Allah ; Ey iman edenler, Allah'tan korkun
+144 ; And I do not ask you for it any payment ; Buna karşılık sizden hiçbir ücret istemiyorum
+148 ; My payment is only from the Lord of the worlds ; Benim ücretim ancak alemlerin Rabbi olan Allah'a aittir
+153 ; and they will not be wronged ; haksızlık edilmez
+157 ; do not believe in the Hereafter ; ahirete inanmayanların
+159 ; Lord of the heavens and the earth ; göklerin ve yerin Rabbi
+160 ; Woe, that Day, to the deniers ; Yalanlayanların vay haline o gün
+163 ; whom He wills of His servants ; kullarından dilediğine
+166 ; Thus does Allah make clear to you ; Allah size ayetlerini böyle açıklıyor
+171 ; about which there is no doubt ; şüphe yoktur
+177 ; Those are the companions of the Fire ; İşte onlar cehennemliklerdir
+185 ; if you should know ; Eğer bilirseniz
+190 ; So fear Allah and obey me ; Allah'tan korkun ve bana ita'at edin
+193 ; Indeed, Allah is Knowing ; Allah bilendir
+210 ; wronging themselves ; kendi kendilerine zulmediyorlardı
+212 ; protector or helper ; dost ne de bir yardımcı
+214 ; from darknesses into the light ; karanlıklardan aydınlığa
+216 ; And upon Allah let the believers rely ; Allah'a dayansınlar
+220 ; upon the earth without right ; yeryüzünde haksız yere
+223 ; Moses the Scripture ; Musa'ya Kitab'ı
+224 ; Jesus, the son of Mary ; Meryem oğlu İsa
+225 ; what Allah has revealed ; Allah'ın indirdiği
+237 ; And Allah is not unaware of what you do ; Allah, yaptıklarınızdan habersiz değildir
+241 ; Indeed, he is to you a clear enemy ; o, sizin için apaçık bir düşmandır
+249 ; This is not but obvious magic ; Bu apaçık bir büyüden başka bir şey değildir
+253 ; Allah extends provision for whom He wills ; Allah dilediğine rızkı
+256 ; Allah, Lord of the worlds ; Alemlerin Rabbi olan Allah'a
+257 ; And establish prayer and give zakah ; namazı kılın, zekatı verin
+261 ; except by permission of Allah ; Allah'ın izni
+265 ; the earth after its lifelessness ; yeri ölümünden sonra
+266 ; Allah is severe in penalty ; Allah'ın azabı çetindir
+270 ; And Allah is Hearing and Knowing ; Allah hakkıyla işitendir, hakkıyla bilendir
+272 ; And Allah, of what you do, is Seeing ; Allah yaptıklarınızı görmektedir
+274 ; And Allah is Knowing of all things ; Allah, her şeyi hakkıyla bilendir
+276 ; And to Allah belongs the dominion of the heavens and the earth ; Göklerin ve yerin hükümranlığı Allah'ındır
+279 ; to you from your Lord ; Rabbinden sana
+287 ; Indeed, He is Knowing of that within the breasts ; O, göğüslerin özünü bilir
+292 ; Indeed, I am to you a trustworthy messenger ; Ben sizin için güvenilir bir elçiyim
+297 ; unaware of what you do ; yaptıklarınızdan habersiz değildir

@@ -57,6 +57,10 @@
 - everyayah.com: per-verse MP3s load (e.g. `Alafasy_128kbps/001001.mp3`). No terms page was found. **Open.**
 - Rule for us: stream only, never bundle. Offer offline download only on the user's own request, with credit to the reciter and the source.
 
+### Word times in the recitation (quran-align)
+- https://github.com/cpfair/quran-align, © 2016 Collin Fair, data under **CC BY 4.0**. Start and end of every word for the everyayah recordings of the four reciters in the app. Credited in About.
+- Packed by `scripts/data/pack-timings.mjs` into `data/timings/`. Made by a computer: small shifts are possible. A word whose times are missing or shared with its neighbour is not played alone.
+
 ### Fonts
 - **Amiri Quran** (SIL Open Font License). It can be self-hosted. It is my mockup choice for Quran text.
 - KFGQPC Uthmanic Hafs is the classic Mushaf font, but its redistribution terms are **open**.

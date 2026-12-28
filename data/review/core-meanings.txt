@@ -1,0 +1,807 @@
+# Core meanings for the most frequent dictionary forms: which of the sourced word-by-word meanings (Açık Kuran) to teach.
+# Nothing here is written by us: every meaning must occur, word for word, inside a sourced meaning of that same dictionary form;
+# scripts/data/core.mjs checks this and the build fails if one does not. Line: id ; English ; Turkish. Empty = chosen automatically.
+l:min#P ; from, of ; -den
+l:{ll~ah ; Allah ; Allah
+l:fiY#P ; in ; içinde
+l:<in~#ACC ; indeed ; şüphesiz
+l:qaAla ; said, say ; dedi
+l:maA#REL ; what, whatever ; ne, ne varsa
+l:EalaY`#P ; on, over ; üzerine
+l:{l~a*iY#REL ; who, the One Who, those who ; o ki, onlar ki
+l:laA#NEG ; not, no ; değildir, yoktur
+l:kaAna ; was, is ; idi
+l:rab~ ; Lord ; Rab
+l:<ilaY`#P ; to ; kadar, -a
+l:maA#NEG ; not ; değildir
+l:man#REL ; who, whoever ; kim, kimse
+l:<in#COND ; if ; eğer
+l:>an#SUB ; that, to ; diye
+l:<il~aA#RES ; except, but ; ancak, başka
+l:'aAmana ; believe, believed ; inandı
+l:*a`lik#DEM ; that ; işte o, işte bu
+l:Ean#P ; from, about ; -den, hakkında
+l:>aroD ; earth, land ; yer, yeryüzü
+l:qad#CERT ; certainly, indeed ; andolsun
+l:<i*aA#T ; when ; zaman
+l:qawom ; people ; kavim, topluluk
+l:'aAyap ; sign, verse ; ayet
+l:Ealima ; know, knows ; bilir
+l:>an~#ACC ; that ; ki
+l:kul~ ; every, all ; her, bütün
+l:lam#NEG ; not, did not ; hiç
+l:jaEala ; made, make ; yaptı, kıldı
+l:vum~#CONJ ; then ; sonra
+l:laA#PRO ; do not ; asla, sakın
+l:rasuwl ; messenger ; elçi
+l:yawom ; day ; gün
+l:Ea*aAb ; punishment ; azab
+l:ha`*aA#DEM ; this ; bu
+l:samaA^' ; heaven, sky ; gök
+l:nafos ; soul, self ; nefis, can
+l:kafara ; disbelieve, disbelieved ; inkar etti
+l:$aYo' ; thing, anything ; şey
+l:>aw#CONJ ; or ; veya
+l:jaA^'a ; came, come ; geldi
+l:Eamila ; do, did ; yap
+l:A^taY ; gave, given ; verdi
+l:ra'aA ; see, saw ; gördü
+l:>ataY ; come, comes ; geldi
+l:kita`b ; book ; kitap
+l:Haq~ ; truth, true ; gerçek, hak
+l:bayon#LOC ; between ; arasında
+l:n~aAs ; people, mankind ; insanlar
+l:<i*#T ; when ; hani
+l:$aA^'a ; wills, willed ; diledi
+l:>uwla`^}ik#DEM ; those ; işte onlar
+l:mu&omin ; believer ; mü'min
+l:qabol ; before ; önce
+l:law#COND ; if ; eğer
+l:man#COND ; whoever ; kim
+l:xalaqa ; created ; yarattı
+l:>anzala ; revealed, sent down ; indirdi
+l:xayor ; better, good ; daha iyi, hayır
+l:ka*~aba ; denied, deny ; yalanladı
+l:sabiyl ; way, path ; yol
+l:daEaA ; call, invoke ; çağırdı
+l:>amor ; command, matter ; emir, iş
+l:{t~aqaY` ; fear, become righteous ; korunur, korkun
+l:Ealiym ; All-Knower, All-Knowing ; bilen
+l:maA#PREV ; only ; ancak, sadece
+l:Eind#LOC ; with, near ; yanında, katında
+l:maE#LOC ; with ; beraber
+l:baEoD ; some ; bazı, bir kısmı
+l:lam~aA#T ; when ; ne zaman ki
+l:A^xir ; Hereafter, last ; ahiret
+l:>ay~uhaA ; O you ; ey
+l:<ila`h ; god ; tanrı
+l:gayor ; other than, without ; başka, olmaksızın
+l:jan~ap ; garden, Paradise ; cennet
+l:naAr ; fire ; ateş
+l:hadaY ; guide, guides ; doğru yola iletti
+l:>araAda ; intends, desires ; istedi
+l:>am#CONJ ; or ; yoksa
+l:muwsaY` ; Musa ; Musa
+l:{t~abaEa ; follow, follows ; uyan, uydu
+l:duwn ; besides, other than ; başka
+l:baEod ; after ; sonra
+l:qalob ; heart, hearts ; kalb
+l:Eabod ; slave ; kul
+l:>arosala ; sent, sends ; gönderdi
+l:ZaAlim ; wrongdoer, wrongdoers ; zalim
+l:ka`firuwn ; disbelievers ; kafirler
+l:>ahol ; people, family ; ehli, halkı
+l:>axa*a ; took, take ; aldı
+l:{t~axa*a ; take, taken ; edindi
+l:laEal~#ACC ; perhaps, so that ; belki, umulur ki
+l:Eabada ; worship ; ibadet eder, kulluk edin
+l:bal#RET ; nay, but ; hayır, bilakis
+l:EaZiym ; great ; büyük
+l:yad ; hand ; el, eli
+l:m~ubiyn ; clear ; apaçık
+l:r~aHiym ; Most Merciful ; çok merhametli, çok esirgeyen
+l:d~unoyaA ; world ; dünya
+l:<in#NEG ; not ; değil
+l:raHomap ; mercy ; rahmet
+l:Zalama ; wronged, wrong ; zulmeden
+l:lan#NEG ; never ; asla
+l:sa>ala ; ask, asked ; sordu
+l:wajada ; find, found ; buldu
+l:>ajor ; reward, payment ; mükafat, ücret
+l:Eilom ; knowledge ; bilgi
+l:<il~aA#EXP ; except ; hariç, dışında
+l:Eaziyz ; All-Mighty, mighty ; aziz, üstün
+l:>axoraja ; brings forth, bring forth ; çıkardı
+l:Hakiym ; All-Wise, wise ; hikmet sahibi
+l:Hat~aY`#P ; until ; kadar
+l:maA#INTG ; what ; nedir, ne
+l:>akala ; eat ; yer
+l:hal#INTG ; is, do ; mi
+l:diyn ; religion, judgment ; din
+l:qawol ; word, speech ; söz
+l:*uw ; owner, possessor ; sahibi
+l:gafuwr ; Oft-Forgiving ; çok bağışlayan
+l:l~ayosa ; is not, not ; değildir
+l:$ayoTa`n ; Shaitaan, devil ; şeytan
+l:faEala ; do, did ; yaptı
+l:malak ; angel ; melek
+l:maval ; example ; misal, örneği
+l:n~aZara ; look, see ; baktı
+l:maAl ; wealth ; mal
+l:waliY~ ; protector, ally ; dost
+l:hudFY ; guidance ; hidayet, yol gösterici
+l:*akara ; remember, mention ; anar, hatırlayın
+l:faDol ; bounty, grace ; lutuf
+l:Salaw`p ; salat ; salat
+l:maA#SUB ; what, that ; ne
+l:qatala ; kill, killed ; öldürdü
+l:xaAfa ; fear, fears ; korkar
+l:layol ; night ; gece
+l:>akovar ; most, more ; çoğu
+l:>aw~al ; first ; ilk
+l:bunaY~ ; children, sons ; oğulları
+l:kayof#INTG ; how ; nasıl
+l:yawom#T ; day ; gün
+l:rajaEa ; return, returned ; döner
+l:>aSoHa`b ; companions ; halkı, arkadaşlar
+l:samiEa ; hear, heard ; işitti
+l:tawal~aY` ; turn away, turns away ; yüz çevirdi
+l:>amara ; commanded, commands ; emretti
+l:jahan~am ; Hell ; cehennem
+l:*ikor ; remembrance, reminder ; zikir, öğüt
+l:Hayaw`p ; life ; hayat
+l:daxala ; enter, entered ; girer
+l:zawoj ; spouse, pair ; eş, çift
+l:>ax ; brother ; kardeş
+l:mivol ; like ; gibi
+l:n~abiY~ ; prophet ; nebi
+l:>aHad ; one, anyone ; hiç kimse, biri
+l:firoEawon ; Firaun ; Fir'avn
+l:xa`lid ; abide forever ; ebedi kalacakları
+l:Ea`lamiyn ; worlds ; alemler
+l:jazaY` ; recompense, reward ; karşılığını ver
+l:>aTaAEa ; obey ; ita'at eder
+l:>aliym ; painful ; acı, acıklı
+l:>awoHaY`^ ; revealed ; vahyetti
+l:<insa`n ; man, mankind ; insan
+l:>a$oraka ; associate partners, associate ; ortak koştu
+l:>aloqaY`^ ; throw, threw ; attı
+l:Eamal ; deed, work ; iş
+l:bay~inap ; clear proof ; açık delil, delil
+l:wajoh ; face ; yüz
+l:A^xar ; other, another ; başka
+l:qaliyl ; little, few ; az
+l:qiya`map ; resurrection ; kıyamet
+l:quro'aAn ; Quran ; Kur'an
+l:waEada ; promised ; va'detti
+l:yawoma}i*#T ; that Day ; o gün
+l:<iboraAhiym ; Ibrahim ; İbrahim
+l:>anfaqa ; spend ; infak eder, harcar
+l:baEod#T ; after ; sonra
+l:Sa`liH ; righteous ; iyi
+l:bayot ; house ; ev
+l:gafara ; forgive, forgives ; bağışlar
+l:la`kin#AMD ; but ; fakat
+l:yamiyn ; right, oath ; sağ, yeminlerinizi
+l:>aDal~a ; lead astray, mislead ; saptırır
+l:>aHobabo ; love, loves ; sever
+l:>aSaAba ; strikes, befalls ; isabet etti
+l:>um~ap ; nation, community ; ümmet, topluluk
+l:A^baA' ; fathers, forefathers ; babaları, atalarımızı
+l:kaviyr ; many, much ; çok
+l:maA^' ; water ; su
+l:taAba ; repent, repented ; tevbe etti
+l:{bon ; son ; oğlu
+l:S~a`liHa`t ; righteous deeds ; iyi işler
+l:kasaba ; earn, earned ; kazandı
+l:naz~ala ; sent down, revealed ; indirdi
+l:razaqa ; provides, provided ; rızık verir
+l:talaY` ; recite, recited ; oku, okuyan
+l:SaAdiq ; truthful ; doğru, doğru sözlü
+l:naSara ; help, helped ; yardım etti
+l:nisaA^' ; women ; kadınlar
+l:qaDaY`^ ; decreed, decrees ; hükmetti
+l:Sabara ; be patient ; sabreder
+l:na*iyr ; warner ; uyarıcı
+l:Eayon ; eye, spring ; göz
+l:jarayo ; flow, flows ; akar
+l:la`kin~#ACC ; but ; fakat
+l:qaroyap ; town, city ; kent, ülke
+l:r~aHoma`n ; Most Gracious ; Rahman
+l:$adiyd ; severe, strong ; çetin, şiddetli
+l:$ahiyd ; witness ; şahid
+l:mas~a ; touched, touches ; dokundu
+l:nahaAr ; day ; gündüz
+l:walad ; child, son ; çocuk
+l:Daraba ; strike, sets forth ; vurdu
+l:rizoq ; provision ; rızık
+l:>aqaAma ; establish ; ayakta tutar
+l:nahar ; river, rivers ; ırmak
+l:qa`tala ; fight, fought ; savaşır
+l:Dal~a ; goes astray, strayed ; saptı
+l:jamiyE ; all, together ; hepsi, bütün
+l:xaraja ; come out, leave ; çıkar
+l:>ajal ; term ; süre
+l:baEava ; sent, resurrect ; gönderdi
+l:mujorim ; criminal ; suçlu
+l:xaloq ; creation ; yaratılış
+l:>aHoyaA ; gives life, give life ; diriltir
+l:>aholaka ; destroyed, destroy ; helak etti
+l:baSiyr ; All-Seer, All-Seeing ; gören, görür
+l:ta*ak~ara ; remember, take heed ; öğüt alır
+l:Eaduw~ ; enemy ; düşman
+l:mawot ; death ; ölüm
+l:niEomap ; favor ; ni'met
+l:suw^' ; evil ; kötü, kötülük
+l:{fotaraY` ; invent, invented ; uydurdu
+l:>aEolam ; most knowing, knows best ; daha iyi bilir
+l:Eaqalu ; understand, use reason ; aklını kullanan
+l:gayob ; unseen ; gayb
+l:kataba ; prescribed, decreed ; yazdı, yazılmış
+l:mut~aqiyn ; righteous, those who fear ; muttakiler
+l:waEod ; promise ; söz, va'di
+l:zaAda ; increase, increases ; artırır
+l:baSar ; sight, eye ; göz
+l:daAr ; home ; yurdu
+l:mulok ; dominion, kingdom ; mülk, hükümdarlık
+l:taHot ; under, beneath ; altında
+l:>an#INT ; that ; diye
+l:Hat~aY`#INC ; until ; nihayet
+l:Zan~a ; think, thought ; sandı
+l:saAEap ; hour ; sa'at
+l:samiyE ; All-Hearing, All-Hearer ; işiten
+l:$akara ; grateful, give thanks ; şükreder
+l:>abN ; father ; baba
+l:nab~a>a ; inform, informed ; haber verdi
+l:<iyma`n ; faith, belief ; iman
+l:>uwliY ; those of, possessors ; sahipleri
+l:Hakama ; judge, judged ; hüküm verdi
+l:Sira`T ; path, way ; yol
+l:qabol#T ; before ; önce
+l:qadiyr ; All-Powerful ; gücü yeter
+l:xabiyr ; All-Aware ; haber alır, haberdar
+l:ya*ara ; leave ; bırakır
+l:$ahida ; bear witness, testify ; şahidlik eder
+l:>am~aA#EXL ; as for ; gelince
+l:>an*ara ; warn, warned ; uyardı
+l:Hasiba ; think ; sandı
+l:Sador ; breast, breasts ; göğüs
+l:malakato ; possess ; malik
+l:mu$orik ; polytheist ; ortak koşanlar
+l:naAdaY` ; called, calling ; seslendi
+l:<isoraA}iyl ; Israel ; İsrail
+l:Hamod ; praise ; hamd
+l:nuwH ; Nuh ; Nuh
+l:nuwr ; light ; nur
+l:>udoxila ; admit ; sokar
+l:jazaA^' ; reward, recompense ; karşılık, ceza
+l:sab~aHa ; glorify, glorifies ; tesbih et
+l:sala`m ; peace ; selam
+l:sawof#FUT ; soon ; yakında
+l:{sotaTaAEa ; able ; gücü yet
+l:Ea*~aba ; punishes, punish ; azabeder
+l:Eal~ama ; taught, teach ; öğretti
+l:Hamala ; carried, bear ; taşır
+l:baHor ; sea ; deniz
+l:suboHa`n ; glory be ; şanı yücedir
+l:$ariyk ; partner, partners ; ortak
+l:>arayo ; show ; gösterir
+l:balaga ; reached, reach ; ulaştı
+l:bi}osa ; wretched ; ne kötü
+l:kabiyr ; great, large ; büyük
+l:lawolaA^#EXH ; why not ; değil miydi, keşke
+l:taraka ; left ; bıraktı
+l:tawak~alo ; put trust, put their trust ; dayan, güven
+l:wayol ; woe ; vay haline
+l:xa$iYa ; fear, feared ; korkar
+l:{hotadaY` ; guided ; doğru yolu bulur
+l:{sotagofara ; ask forgiveness ; bağışlanma dileyin
+l:{sotakobara ; arrogant ; büyüklük taslar
+l:<i*on ; permission ; izni
+l:>alaA^#INC ; unquestionably, beware ; iyi bilin ki
+l:Har~ama ; forbidden ; haram kıldı
+l:HisaAb ; account ; hesap
+l:jabal ; mountain ; dağ
+l:musolim ; Muslim, submissive ; müslüman
+l:m~aAta ; die, died ; öldü
+l:{som ; name ; ad, isim
+l:Dala`l ; error, astray ; sapıklık
+l:bu$~ira ; give glad tidings, given good news ; müjdele
+l:muHosin ; good-doer ; iyilik eden, güzel davranan
+l:m~aEoruwf ; kindness, right ; iyiliği, güzel
+l:m~ay~it ; dead ; ölü
+l:r~aDiYa ; pleased ; razı oldu
+l:*anb ; sin ; günah
+l:Eind ; from ; katından
+l:Ha$ara ; gathered, gather ; topladı
+l:Sad~a ; hinder, turned away ; yüz çevirdi
+l:ba$ar ; human being, man ; insan
+l:faAsiq ; defiantly disobedient ; yoldan çıkmış
+l:kufor ; disbelief ; inkar, küfür
+l:man#INTG ; who ; kim
+l:m~usotaqiym ; straight ; doğru, dosdoğru
+l:naj~aY` ; saved, save ; kurtardı
+l:suloTa`n ; authority ; yetki, delil
+l:yaHozun ; grieve ; üzülme
+l:*aAqu ; taste, tasted ; taddı, tadın
+l:>aHosan ; best, better ; en güzel
+l:rad~a ; returned, sent back ; geri çevirdi
+l:say~i_#aAt ; evil deeds, evils ; kötülükler
+l:*ahaba ; went, go ; gitti
+l:<ivom ; sin ; günah
+l:>aY~#INTG ; which, what ; hangi
+l:>um~ ; mother ; ana
+l:bay~anu ; make clear, makes clear ; açıklar
+l:lawolaA^#COND ; if not ; eğer olmasaydı
+l:mata`E ; enjoyment, provision ; geçim
+l:m~urosal ; messenger, messengers ; elçiler
+l:naSiyr ; helper ; yardımcı
+l:nasiYa ; forgot, forget ; unuttu
+l:sajada ; prostrate ; secde eder
+l:{sotawaY`^ ; equal, established ; eşit, istiva etti
+l:{xotalafa ; differ, differed ; ayrılığa düştü
+l:'aAlaA^' ; favors ; ni'metlerini
+l:fitonap ; trial ; fitne, sınav
+l:maroyam ; Maryam ; Meryem
+l:{botagaY` ; seek, seeking ; ara
+l:$amos ; sun ; güneş
+l:HaraAm ; sacred ; haram
+l:fariyq ; group, party ; grup
+l:ka*ib ; lie ; yalan
+l:kal~aA#AVR ; nay, by no means ; hayır
+l:n~aEam ; cattle ; hayvanlar
+l:qaAma ; stand, stood ; kalktı
+l:>aEoraDa ; turn away, turns away ; yüz çevirir
+l:Ea`qibap ; end, outcome ; son, sonuç
+l:ka`*ib ; liar ; yalancı
+l:kafaY` ; sufficient ; yeter
+l:nahaY` ; forbid, forbidden ; meneder
+l:xa`siriyn ; losers ; ziyana uğrayanlar
+l:zakaw`p ; zakah ; zekat
+l:>a$ad~ ; stronger, more severe ; daha güçlü
+l:Hiyn ; time, period ; zaman, süre
+l:nafaEa ; benefits, benefit ; fayda
+l:wa`Hidap ; one, single ; tek, bir
+l:$ar~ ; evil, worse ; şer, kötü
+l:EasaY ; perhaps ; belki, umulur ki
+l:Hukom ; judgment, wisdom ; hüküm
+l:kariym ; noble, honorable ; değerli, güzel
+l:labiva ; remained ; kaldı
+l:mala> ; chiefs ; ileri gelenler
+l:quw~ap ; strength, power ; kuvvet, güç
+l:saA^'a ; evil ; ne kötü
+l:wa`Hid ; one ; bir, tek
+l:wal~aY` ; turn, turned back ; dön, çevir
+l:>aboSara ; see ; görür
+l:Eahod ; covenant, promise ; söz, ahit
+l:Earo$ ; throne ; Arş, taht
+l:jund ; army, host ; ordu, asker
+l:ka>an~#ACC ; as if ; sanki
+l:naba> ; news, story ; haber
+l:rajul ; man ; adam
+l:riyH ; wind ; rüzgar
+l:*ur~iy~ap ; offspring, children ; nesil, soy
+l:>aSobaHa ; became ; oldu
+l:>aSolaHa ; reform, reconcile ; düzeltir
+l:>abadFA#T ; ever, forever ; asla, ebedi
+l:>agonato ; avail ; yarar sağla
+l:Hadiyv ; statement, story ; söz, haber
+l:Hasanap ; good ; iyilik, güzel
+l:kalimap ; word ; söz
+l:maSiyr ; destination, return ; dönüş
+l:masojid ; masjid ; mescid
+l:m~agofirap ; forgiveness ; bağışlanma, mağfiret
+l:rijaAl ; men ; erkekler
+l:r~aHima ; has mercy, receive mercy ; merhamet olunur
+l:siHor ; magic ; büyü, sihir
+l:{sotajaAba ; respond, responded ; cevap ver
+l:>afolaHa ; successful, succeed ; kurtuluşa erer
+l:>an~aY`#INTG ; how ; nasıl, nereden
+l:EaSaA ; disobeyed, disobeys ; isyan etti, karşı geldi
+l:EafaA ; pardon, pardoned ; affetti
+l:baAb ; gate, door ; kapı
+l:ga`fil ; unaware, heedless ; gafil, habersiz
+l:ja`hada ; strive ; cihad ed
+l:kaAfir ; disbeliever ; kafir
+l:luwT ; Lut ; Lut
+l:muna`fiquwn ; hypocrites ; münafıklar
+l:qad~ama ; sent forth ; öne sürdü
+l:qamar ; moon ; ay
+l:sawaA^' ; same, equal ; eşit
+l:yuwsuf ; Yusuf ; Yusuf
+l:'aAl ; family, people ; ailesi
+l:>ajomaEiyn ; all, together ; hepsini
+l:ba`Til ; falsehood, vain ; batıl
+l:jaHiym ; Hellfire ; cehennem
+l:kayod ; plot, plan ; tuzak
+l:maA*aA#INTG ; what ; ne
+l:qariyb ; near ; yakın
+l:vamuwd ; Thamud ; Semud
+l:xawof ; fear ; korku
+l:zay~ana ; made fair-seeming, beautified ; süsledi
+l:{mora>at ; wife, woman ; karısı, kadın
+l:A^dam ; Adam ; Adem
+l:EiysaY ; Isa ; Îsa
+l:ba>os ; might, punishment ; güç, savaş
+l:baEiyd ; far ; uzak
+l:bagaY` ; seek, rebel ; ara, taşkınlık
+l:fawoq ; above, over ; üstünde
+l:ja`dalu ; dispute, argue ; tartışır
+l:junaAH ; blame, sin ; günah
+l:lisaAn ; tongue ; dil
+l:m~akaAn ; place ; yer
+l:m~iyva`q ; covenant ; söz, andlaşma
+l:qadara ; has power, restricts ; kıs, gücü yet
+l:xalaA ; passed away, alone ; gelip geçti, yalnız kaldıkları
+l:ya$oEuru ; perceive ; farkında
+l:<iy~aA#PRON ; only, alone ; ancak, yalnız
+l:>aY~ ; which, whatever ; hangi
+l:>akobar ; greater, greatest ; daha büyük
+l:>unvaY` ; female ; dişi, kadın
+l:EaAd2 ; Aad ; Ad
+l:Hay~ ; living, alive ; diri
+l:TaA^}ifap ; group, party ; bir grup, takım
+l:TaEaAm ; food ; yemek, yiyecek
+l:ganiY~ ; rich, self-sufficient ; zengin
+l:kaAda ; almost ; neredeyse
+l:liqaA^' ; meeting ; kavuşmayı, karşılaşmayı
+l:tawaf~aY` ; take them in death ; canlarını alırken
+l:wakiyl ; guardian, trustee ; vekil
+l:$aha`dap ; testimony ; şahidlik
+l:*ikoraY` ; reminder ; öğüt
+l:>a*ina ; permission, permits ; izin verdi
+l:>anjaY` ; saved, save ; kurtardı
+l:Zuluma`t ; darkness ; karanlıklar
+l:bad~ala ; changed, changes ; değiştirir
+l:bayon ; between, before ; arasında
+l:fatanu ; tried, try ; sınadık
+l:fulok ; ship, ships ; gemi
+l:laEana ; cursed ; la'net etti
+l:maA#COND ; whatever ; ne
+l:misokiyn ; needy, poor ; yoksul, fakir
+l:qaron ; generation ; nesil
+l:saAjid ; prostrating ; secde eden
+l:yatiym ; orphan ; yetim
+l:<im~aA#EXL ; either, whether ; ya
+l:>a*aAqa ; taste ; tattırdı
+l:>asolama ; submit, submits ; teslim oldu
+l:balaY`#ANS ; yes ; evet
+l:bar~ ; land, righteous ; kara, iyiler
+l:duEaA^' ; call, supplication ; du'a
+l:jamaEa ; gathered, gather ; topladı
+l:jin~ ; jinn ; cin
+l:ma>owaY` ; abode, refuge ; varacakları yer, barınağı
+l:makara ; plot, plotted ; tuzak kurdu
+l:m~u&omina`t ; believing women ; inanan kadınları
+l:naSor ; help, victory ; yardım
+l:rafaEa ; raised, raise ; yükseltti
+l:sa`Hir ; magician ; büyücü
+l:saboE ; seven ; yedi
+l:samoE ; hearing ; kulak, işitme
+l:sax~ara ; subjected ; boyun eğdirdi
+l:say~i}ap ; evil ; kötülük
+l:wahaba ; grant, granted ; bahşeder, ver
+l:yarojuwA@ ; hope, expect ; umar
+l:{l~a*iY#COND ; those who ; kimseler
+l:$aAhid ; witness ; şahid
+l:$ahor ; month ; ay
+l:>aEomaY` ; blind ; kör
+l:>aHosana ; do good, did good ; iyilik eden, güzel yaptı
+l:>amaAta ; causes death ; öldürür
+l:Hasan ; good, goodly ; güzel
+l:Tay~iba`t ; good things ; temiz ve hoş
+l:Zan~ ; assumption ; zan
+l:katama ; conceal, concealed ; gizler
+l:maA#SUP ; what, that ; ne
+l:mufosid ; corrupter ; bozguncu
+l:m~a$a ; walk, walks ; yürür
+l:m~uka*~ibiyn ; deniers ; yalanlayıcılar
+l:m~usam~FY ; appointed, specified ; belirli, belli
+l:naSiyb ; share, portion ; pay, hisse
+l:ruwH ; spirit ; ruh
+l:waDaEa ; set up, laid ; koydu, bırakır
+l:{$otaraY` ; purchased, exchange ; satın aldılar
+l:{sotuhozi}a ; mock, mocked ; alay edildi
+l:>aEad~a ; prepared ; hazırla
+l:>aHal~a ; made lawful, permitted ; helal kıldı
+l:>amina ; secure, entrusts ; emin
+l:>an$a>a ; produced, produce ; yarattı
+l:>aqosamu ; swear, swore ; yemin ed
+l:Earafa ; recognize, recognized ; tanır, tanıdı
+l:EiqaAb ; penalty, punishment ; ceza, azab
+l:Hamiym ; boiling water, friend ; kaynar su, dost
+l:Haq~a ; proved true, deserved ; hak oldu
+l:Hikomap ; wisdom ; hikmet
+l:Hizob ; party, confederates ; gurup
+l:SaAbir ; patient ; sabreden
+l:Zulom ; injustice, wrongdoing ; zulüm, haksızlık
+l:balawo ; tested, tried ; denemek
+l:ha`ruwn ; Harun ; Harun
+l:kal~ama ; spoke, speak ; konuştu
+l:kam#INTG ; how many ; nice, ne kadar
+l:laday#LOC ; with ; yanında
+l:qaS~a ; relate, relates ; anlatır
+l:saEaY` ; strives, strive ; çalışır
+l:sabaqa ; preceded ; geçmişti
+l:$ajarap ; tree ; ağaç
+l:>aqorab ; nearer ; daha yakın
+l:Dur~ ; adversity, harm ; darlık, zarar
+l:fawoz ; success ; başarı
+l:makor ; plot, plan ; tuzak
+l:m~uEoriDuwn ; turning away ; yüz çevir
+l:nafaxa ; blown ; üfle
+l:yaDur~a ; harm ; zarar ver
+l:yafoqahu ; understand ; anla
+l:ziynap ; adornment ; süs
+l:*aA ; possessor ; sahibi
+l:<i*FA#SUR ; then ; o zaman, öyle olsaydı
+l:>amosaka ; withhold, retain ; tut
+l:>asar~a ; conceal ; gizle
+l:>awofaY` ; fulfill, give full ; yerine getir
+l:>u*unN ; ear ; kulak
+l:>uEiydu ; repeat, repeats ; tekrarlayan
+l:>uxofiYa ; conceal, hidden ; gizle, sakla
+l:EaAda ; return, returned ; dön
+l:darajap ; degree ; derece
+l:dubur ; back ; arka
+l:mawolaY` ; Protector ; mevla, sahibi
+l:m~at~aEo ; bestowed, enjoyment ; 
+l:ra>os ; head ; baş
+l:tabay~ana ; become clear ; belli ol
+l:<isoHaAq ; Isaac ; İshak
+l:>aHaATa ; encompassed ; kuşat
+l:>ahowaA^' ; desires ; keyif, heves
+l:>anoEama ; bestowed, favored ; ni'met, lutfetti
+l:Hamiyd ; Praiseworthy ; övülme
+l:baTon ; belly, womb ; karın
+l:banaAt ; daughters ; kız
+l:faD~ala ; preferred ; üstün kıl
+l:faS~ala ; explain ; açıkla
+l:l~adun ; from ; katından
+l:m~uhotaduwn ; guided ; doğru yol
+l:ta>owiyl ; interpretation ; yorum, te'vil
+l:wad~a ; wish ; ister
+l:xalof ; behind ; arka
+l:yatafak~aru ; reflect ; düşün
+l:{nqalaba ; return ; dön
+l:>aloba`b ; understanding ; sağduyu, akıl
+l:>an[bata ; grows, produced ; bitir
+l:>atam~a ; complete, completed ; tamamla
+l:Hayov ; where, wherever ; yer, nere
+l:Tay~ib ; good, pure ; temiz, güzel
+l:basaTa ; extends, extend ; bollaştır, uzat
+l:fariHa ; rejoice, rejoiced ; sevin
+l:fataHa ; opened ; aç
+l:fu&aAd ; heart, hearts ; kalb, gönül
+l:man~a ; favored, favor ; lutfetti
+l:marojiE ; return ; dönüş
+l:miyzaAn ; balance, scales ; tartı, terazi
+l:qara>a ; read, recite ; oku
+l:qurobaY` ; near of kin, relatives ; akraba
+l:saAra ; travel ; gez, yürü
+l:saEiyr ; Blazing Fire, blazing ; alevli
+l:sun~ap ; way ; yasa, sünnet
+l:vamara`t ; fruits ; meyva, ürün
+l:xasira ; lost ; ziyan
+l:yaEoquwb ; Yaqub ; Ya'kub
+l:{ntahaY` ; desist ; vazgeç
+l:{sotamaEa ; listen ; dinle
+l:>afosadu ; spread corruption ; bozgunculuk
+l:>agonaY` ; availed, avail ; yarar, zengin
+l:>atobaEa ; followed ; izle, tut
+l:>ax~ara ; delayed, delay ; ertele
+l:>uw*iYa ; harmed ; incit, eziyet ed
+l:Haliym ; Most Forbearing ; halim, yumuşak huylu
+l:Haraj ; blame, discomfort ; güçlük
+l:Sadaqa ; true, truth ; doğru söyle
+l:SanaEu ; do, made ; yap
+l:Zahor ; back, backs ; sırt
+l:bala`g ; conveyance ; duyurma
+l:bu$oraY` ; glad tidings ; müjde
+l:gar~a ; deceive, deceived ; aldat
+l:kul~amaA#T ; every time, whenever ; ne zaman, her
+l:mil~ap ; religion ; din, millet
+l:mun*ir ; warner, warners ; uyarıcı
+l:qisoT ; justice ; adalet
+l:rijol ; feet ; ayak
+l:sakana ; dwell, rest ; otur, barın
+l:tanziyl ; revelation ; indirilmiş, indiriliş
+l:waEaZo ; admonished ; öğüt
+l:yubodiYa ; reveal ; açığa vur
+l:{EotadaY` ; transgressed ; haddi aş, saldır
+l:$aAkir ; grateful ; şükreden
+l:>aEotadato ; prepared ; hazırla
+l:>avar ; footstep ; iz, eser
+l:>axolafu ; break, fail ; sözümden caydım
+l:>uxot ; sister ; kızkardeş
+l:DaA^l~ ; astray ; sapık, sapmış
+l:Eadala ; justice, just ; adalet
+l:Halalo ; lawful ; helal
+l:Huduwd ; limits ; sınır
+l:Sarafa ; turned away, turn away ; çevir
+l:Zil~ ; shade, shades ; gölge
+l:balad ; land, city ; şehir, ülke
+l:gaDab ; wrath ; gazab
+l:ka$afa ; removed, remove ; kaldır, gider
+l:kaf~ara ; remove ; ört
+l:laEonap ; curse ; la'net
+l:laqu ; meet, met ; rastla, karşıla
+l:madiynap ; city ; şehir
+l:m~uhiyn ; humiliating ; alçaltıcı
+l:nakaHa ; marry ; evlenmek
+l:qaAdir ; able ; kadir
+l:waAlid ; father, parent ; ana baba, baba
+l:xaA$iE ; humbled, humble ; saygılı
+l:{botigaA^' ; seeking ; arama
+l:$afa`Eap ; intercession ; şefa'at
+l:<i*FA#ANS ; then ; o zaman, öyle olsaydı
+l:>aToEama ; feed ; yedir, besle
+l:>abaY ; refused ; kaçın, diret
+l:>asomaEa ; hear ; işittir
+l:Ha`fiZ ; guardian ; koru
+l:Hawol ; around ; çevre
+l:SayoHap ; shout ; ses
+l:ga$iya ; covers, cover ; kapla, bürü
+l:gaAlib ; overcome, dominant ; üstün, galib
+l:gula`m ; boy ; çocuk, oğul
+l:jamoE ; gathering ; topla
+l:mak~a ; established ; imkan
+l:mufoliHuwn ; successful ones, successful ; umduklarına erenler, kurtuluş
+l:n~ajom ; star, stars ; yıldız
+l:riDowa`n ; pleasure ; rıza
+l:saw~aY` ; proportioned, fashioned ; düzenle
+l:tarab~aSo ; wait ; gözetle, bekle
+l:vawaAb ; reward ; sevap, mükafat, sevab
+l:wariva ; inherit, inherited ; varis
+l:yaSifu ; attribute ; nitele
+l:yaSolaY ; burn ; gir, yaslan
+l:<iHosa`n ; good, kindness ; iyilik, güzel
+l:<imaAm ; leader ; önder
+l:<injiyl ; Injeel ; İncil
+l:<isomaAEiyl ; Ishmael ; İsma'il
+l:>aEolan ; declare ; açığa vur
+l:>aSam~ ; deaf ; sağır
+l:>afowa`h ; mouths ; ağız
+l:>aroHaAm ; wombs ; rahim
+l:>aworava ; caused to inherit ; miras
+l:>axozayo ; disgrace ; rezil, perişan
+l:Ea`mil ; working ; çalış, yap
+l:HaA^j~a ; argue, argued ; tartış
+l:HabiTa ; worthless ; boşa git
+l:Halafo ; swear ; yemin
+l:Sal~aY` ; make salat ; salat
+l:TagaY` ; transgressed ; azdı
+l:bada>a ; originates, began ; başla
+l:bariY^' ; innocent, free ; uzak
+l:faqiyr ; poor ; yoksul, fakir
+l:jaHadu ; reject ; inkar
+l:kafuwr ; ungrateful ; nankör
+l:masokan ; dwelling ; yer, konut, mesken
+l:muEojiz ; escape ; aciz bırak
+l:m~anaEa ; prevented, prevents ; engel, alıkoy
+l:m~awoEid ; appointment, promised ; buluşma, zaman
+l:qaEada ; sit, sat ; otur
+l:qaT~aEa ; cut off, cut ; kes
+l:quTiEa ; cut off, cut ; kes
+l:salaka ; insert ; sok
+l:saqaY` ; give drink, given to drink ; içir, sula
+l:tadoriY ; know ; bil
+l:taw~aAb ; Oft-Returning ; tevbeleri kabul eden
+l:waqaEa ; fell ; 
+l:waraA^' ; behind ; arka
+l:waraA^'#LOC ; behind, beyond ; arka
+l:wizor ; burden ; yük, günah
+l:xa`liq ; creator ; yaratıcı, yaratan
+l:xar~a ; fell, fall ; kapan
+l:yaHo*aru ; beware, fear ; sakın, çekin
+l:yunZaru ; respite ; fırsat
+l:yuwqinu ; certain ; kesin
+l:zak~aY` ; purify, purifies ; temizle, arındır, yücelt
+l:{sota_#o*ana ; ask permission, permission ; izin iste
+l:$araAb ; drink ; içecek, içki
+l:$iyEap ; sect, sects ; taraf, millet
+l:$uEayob ; Shuaib ; Şu'ayb
+l:>a*ohaba ; remove, take away ; gider, götür
+l:>aEojaba ; pleases, impress ; hoşuna git
+l:>adonaY` ; nearer, less ; yakın, az
+l:>am~aA#COND ; as for ; gelince
+l:>awolaY` ; closer, nearer, worthy ; yakın
+l:EaAbid ; worshipper ; kulluk eden
+l:Ea`hada ; covenant ; andlaşma, söz
+l:EaraDa ; presented, exposed ; sun
+l:Eid~ap ; number, prescribed period ; sayı
+l:Hasob ; sufficient ; yeter
+l:TabaEa ; seal, set a seal ; mühürle
+l:badaA ; appeared, apparent ; görün
+l:bagoy ; rebellion, oppression ; azgınlık, taşkınlık
+l:banaY` ; construct, built ; bina, yap
+l:fa`kihap ; fruit, fruits ; meyva
+l:fasaAd ; corruption ; bozgunculuk
+l:hawaA^' ; desire, desires ; keyf, heva
+l:ka*aba ; lied, lie ; yalan
+l:labaso ; mix ; karıştır
+l:majonuwn ; madman, mad ; deli
+l:muxoliS ; sincere ; halis
+l:naASir ; helper, helpers ; yardımcı
+l:nafoE ; benefit ; yarar, fayda
+l:najowaY`^ ; private conversation, secret ; gizli, fısılda
+l:qadar ; measure ; miktar, ölçü
+l:qawiY~ ; All-Strong, strong ; güçlü, kuvvetli
+l:ra'uwf ; full of kindness, kind ; şefkatli
+l:saxira ; ridicule, mock ; alay
+l:sir~ ; secretly, secret ; gizli
+l:tamat~aEa ; enjoy ; yaşa, faydalan
+l:vaman ; price ; bedel, para
+l:waS~aY` ; enjoined ; tavsiye
+l:yaqorabu ; go near, approach ; yaklaş
+l:yas~ara ; made easy, easy ; kolaylaştır
+l:$afiyE ; intercessor ; şefaat
+l:$akuwr ; grateful, thankful ; şükreden
+l:>aDaAEu ; waste ; zayi
+l:>aEoraAb ; bedouins ; Araplar
+l:>aHaq~ ; more right ; daha layık, hak sahibi
+l:>aHoSaY` ; enumerated, count ; say
+l:>amad~a ; extend, reinforce ; yardım, ver
+l:Dar~ ; harm ; zarar
+l:EaSaA2 ; staff ; asa
+l:Eijol ; calf ; buzağı
+l:Eu*o ; seek refuge ; sığın
+l:HaAqa ; surrounded, surround ; kuşat
+l:SaAHib ; companion ; arkadaş
+l:Sar~afo ; explain, explained ; anlat, açıkla
+l:Tal~aqa ; divorce ; boşa
+l:Zahara ; apparent, gain dominance ; görünenler, galib gelselerdi
+l:baxila ; stingy, withhold ; cimrilik
+l:faTara ; created ; yarat
+l:fasaqa ; disobey, disobedient ; yoldan çık
+l:jaAhil ; ignorant ; cahil
+l:kayol ; measure ; ölçü
+l:lahow ; amusement ; eğlence
+l:magorib ; west ; batı
+l:mar~a ; pass, passed ; uğra, geç
+l:m~uHoDar ; brought ; getir
+l:naba*a ; threw, threw away ; at
+l:nazaEa ; remove, take away ; çıkardı
+l:qatol ; killing ; öldür
+l:saEoy ; effort, striving ; çalışma, çaba
+l:suwrap ; Surah ; sure
+l:taqab~ala ; accepted, accept ; kabul
+l:vab~ato ; firm ; sağlam, pekiştir
+l:wa`liday ; parents ; ana baba
+l:xayora`t ; good ; hayır, iyilik
+l:yaSilu ; reach, joined ; ulaş, eriş
+l:yuwliju ; causes to enter, enter ; sok
+l:{jotabaY` ; chosen, chose, chooses ; seç
+l:{sotaqa`mu ; stand firm, firm, straight ; doğru
+l:'aAwaY`^ ; shelter ; barındır
+l:<ifok ; lie, falsehood ; iftira, yalan
+l:>aDal~ ; more astray ; daha sapık
+l:>amolaY` ; respite ; mühlet, süre
+l:>aqobala ; approached, returned ; dön
+l:>asa`Tiyr ; tales, stories ; masal
+l:>ay~ada ; supported, strengthened ; destekle
+l:qad~ara ; determined, decreed ; takdir ettik, ölçtü biçti
+l:Sad~aqa ; confirmed, believed ; doğruladın
+l:kaf~a ; restrain, withheld ; savmıştım, çekti
+l:kiydu ; plot, plan ; tuzak kurun
+l:nafara ; go forth, advance ; sefere çıkacak
+l:ham~a ; resolved, determined ; yeltendi, arzu etmişti
+l:HafiZa ; guard, protect ; korurlar
+l:daAmu ; as long as, remain ; olduğu sürece, sürekli
+l:dal~a ; show, direct ; göstereyim
+l:dam~ara ; destroyed ; yok ettik, yıktık
+l:hawaY` ; desire, goes down ; meylettir, aşağı kaydığı
+l:{$otahato ; desire ; arzu ettikleri, canların çektiği
+l:>ujiybat ; respond, answered ; cevap verdiniz, karşılık veririm
+l:kabura ; great, difficult, grow up ; büyüyen, ağır geldi
+l:yahobiTu ; go down ; inin
+l:ma`lik ; Master ; sahibi
+l:magoDuwb ; earned wrath ; gazabedilmiş
+l:{sotaEiynu ; seek help ; yardım isteriz
+l:la`kin#ACC ; but ; fakat
+l:lahab ; flame ; alev
+l:qabor ; grave ; kabirlerde
+l:muSal~iyn ; those who make salat ; salat edenler
+l:jin~ap ; jinn, madness ; delilik
+l:saAhuwn ; neglectful ; yanılıp durmaktadırlar
+l:raqabap ; slave, neck ; kölelere
