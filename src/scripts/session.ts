@@ -2,10 +2,12 @@
 //   Remember (up to 25 reviews) → Your surah (next verses) → New words → Practise → A new verse
 // The same page also runs extra practice: ?m=review | ear | verses | phrases.
 import { state, save, rollDay, bump } from './store';
-import { itemById, surah, surahs, TRANSLATORS, type Item, type Place, type Verse, type Surah } from './data';
-import { buildDay, buildExtra, askAgain, type Sec, type Card, type Ses } from './build';
+import { itemById, surah, surahs, places, TRANSLATORS, type Item, type Place, type Verse, type Surah } from './data';
+import { buildDay, buildExtra, askAgain, type Sec, type Card, type Ses, type Find } from './build';
 import { ready } from './progress';
-import { review, learn, counts, CAP } from './memory';
+import { review, learn, counts, studiedPassage, heardPassage, CAP } from './memory';
+import { lookalikes, toFind } from './plan';
+import { grammarLabel } from './grammar';
 import { mean, face, listening, setQuiet } from './ask';
 import { playVerse, playRange, playWord, clipOf, stop as stopAudio, playing, SPEEDS } from './audio';
 import { line, light } from './line';
@@ -52,30 +54,33 @@ function cardQ(c: Card & { k: 'q' }) {
   let h = `<h1 class="ask">${title}</h1>${top}`;
   if (!ans && q.mode === 'recall' && !q.ready && !q.first) return h + `<p class="think">${t('think')}</p>` + dock('ready', t('showChoices'));
   if (!ans) {
-    h += `<div class="opts ${q.mode === 'reverse' ? 'two' : ''}">${q.opts.map((o, i) => `<button class="opt ${q.mode === 'reverse' ? 'arab' : ''}" ${q.mode === 'reverse' ? 'lang="ar"' : ''} data-a="ans" data-k="${i}">${esc(o)}</button>`).join('')}</div>`;
+    h += `<div class="opts ${q.mode === 'reverse' ? 'two' : ''}">${q.opts.map((o, i) => `<button class="opt ${q.mode === 'reverse' ? 'arab' : ''}" ${q.mode === 'reverse' ? 'lang="ar"' : ''} data-a="ans" data-k="${i}">${esc(o)}</button>`).join('')}<button class="opt quiet ${q.mode === 'reverse' ? 'wide' : ''}" data-a="ans" data-k="-1">${t('idk')}</button></div>`;
     if (q.mode === 'ear') h += `<p class="center"><button class="linkbtn" data-a="quiet">${t('cantListen')}</button></p>`;
     return h;
   }
   const m = state.w[q.id], gap = m ? m.due - dayNum() : 1;
-  h += `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(q.mode === 'reverse' ? 'wrongIsAr' : 'wrongIs')}${ok ? '' : ` <span class="${q.mode === 'reverse' ? 'ar' : ''}">${esc(q.right)}</span>`}</b><span class="note">${ok ? (q.first || q.again || S.early ? '' : gap <= 1 ? t('nextIn1') : t('nextIn', { n: gap })) : `${t('youChose', { x: '§' }).replace('§', q.mode === 'reverse' ? arTr(q.chosen!) : esc(q.chosen!))} · ${q.first || q.again || S.early ? t('comesBackSoon') : t('comesBack')}`}</span></div>`;
+  h += `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(q.chosen ? (q.mode === 'reverse' ? 'wrongIsAr' : 'wrongIs') : q.mode === 'reverse' ? 'idkSaidAr' : 'idkSaid')}${ok ? '' : ` <span class="${q.mode === 'reverse' ? 'ar' : ''}">${esc(q.right)}</span>`}</b><span class="note">${ok ? (q.first || q.again || S.early ? '' : gap <= 1 ? t('nextIn1') : t('nextIn', { n: gap })) : `${q.chosen ? `${t('youChose', { x: '§' }).replace('§', q.mode === 'reverse' ? arTr(q.chosen) : esc(q.chosen))} · ` : ''}${q.first || q.again || S.early ? t('comesBackSoon') : t('comesBack')}`}</span></div>`;
   h += proof(q.p, x);
   return h + dock('next', t('next'));
 }
 /** The word in its verse, with the meaning there and the translation. */
 function proof(p: Place, x: Item) {
   const g = p.g.slice(p.w - (p.a || 0), p.w - (p.a || 0) + lenOf(x)).map((y) => y[lang() === 'tr' ? 1 : 0]).filter(Boolean).join(' '), tr = fullTr(p);
-  return `<div class="proof">${placeLine(p, x)}<p><b>${esc(p.t.slice(p.w - (p.a || 0), p.w - (p.a || 0) + lenOf(x)).join(' ')) && t('hereMeans', { x: esc(g) })}</b></p>${tr ? `<p class="tl">${esc(tr)}</p>` : lang() === 'tr' ? `<p class="tl" data-trk="${p.s}:${p.v}"></p>` : ''}<div class="prow">${pBtn('verse', t('hearVerse'))}<span class="note">${esc(ss[p.s - 1][lang() === 'tr' ? 'tr' : 'tname'])} ${p.s}:${p.v}</span></div></div>`;
+  return `<div class="proof">${placeLine(p, x)}<p><b>${esc(p.t.slice(p.w - (p.a || 0), p.w - (p.a || 0) + lenOf(x)).join(' ')) && t('hereMeans', { x: esc(g) })}</b>${p.f ? ` <span class="note">${esc(grammarLabel(p.f))}</span>` : ''}</p>${tr ? `<p class="tl">${esc(tr)}</p>` : lang() === 'tr' ? `<p class="tl" data-trk="${p.s}:${p.v}"></p>` : ''}<div class="prow">${pBtn('verse', t('hearVerse'))}<span class="note">${esc(ss[p.s - 1][lang() === 'tr' ? 'tr' : 'tname'])} ${p.s}:${p.v}</span></div></div>`;
 }
 function cardVerse(c: Card & { k: 'verse' }, V: Verse, tr: string) {
   const s = ss[c.s - 1];
   return `<h1 class="ask">${esc(lang() === 'tr' ? s.tr : s.tname)} <span class="note">${c.s}:${c.v}</span></h1>${S.cards.findIndex((x) => x.k === 'verse') === S.i ? `<p class="note">${t('verseS')}</p>` : ''}<div class="tablet tall">${V.b && V.bt ? `<p class="bas" lang="ar">${esc(V.bt)}</p>` : ''}${line(V.t, { key: `${c.s}:${c.v}`, g: V.w.map((w) => [w[2], w[1]]), show: () => true, end: V.n, cls: 'c' })}</div><p class="tl lead">${esc(tr)}</p><p class="src">${esc(trName())} · ${t('srcAk')}</p><div class="prow">${pBtn('verse', t('listenV'), true)}${speeds()}</div>` + dock('next', t('next'));
 }
-function cardWord(c: Card & { k: 'word' }) {
+/** Other forms of a verb you will meet, from its real places: يَقُولُ (he says), قُلْ (say). */
+const verbForms = (x: Item, ps: Place[]) => { if (x.pos !== 'V') return ''; const got = new Set(['PERF']), li: string[] = []; for (const p of ps) { const T = p.f?.split('|')[0]; if (!T || got.has(T)) continue; got.add(T); const k = p.w - (p.a || 0), g = p.g[k][lang() === 'tr' ? 1 : 0]; if (g) li.push(`<li><span class="ar big-ar">${esc(p.t[k])}</span><span>${esc(g)} <span class="note">${esc(grammarLabel(p.f))}</span></span></li>`); } return li.length ? `<div class="forms"><span class="lh">${t('alsoF')}</span><ul>${li.join('')}</ul></div>` : ''; };
+function cardWord(c: Card & { k: 'word' }, ps: Place[]) {
   const x = byId.get(c.id)!, p = c.p, ph = x.k === 'ph', part = x.k === 'p' || x.k === 'pr', mate = rootMate(x), tr = fullTr(p);
   const forms = x.k === 'pr' ? x.ar.split(' · ') : null;
   let h = `<h1 class="ask">${t(ph ? 'newPhrase' : part ? 'newPart' : 'newT')}</h1><div class="tablet"><p class="word ${ph ? 'ph' : ''}">${forms ? `${esc(forms[1])}<small>${t('joinedL')}</small>` : esc(x.ar)}</p><p class="tm">${esc(mean(x))}</p><p class="tnote">${t('nTimes', { n: num(x.n) })}</p></div>`;
   if (forms) h += `<p class="note center">${t('alone')}: <span class="ar big-ar">${esc(forms[0])}</span></p>`; else if (part) h += `<p class="note center">${t('attached')}</p>`;
   if (mate) h += `<p class="note center">${t('sameRoot', { w: '§', m: esc(mean(mate).split(',')[0]) }).replace('§', `<span class="ar big-ar">${esc(mate.ar)}</span>`)}</p>`;
+  h += verbForms(x, ps);
   h += `<div class="proof"><span class="lh">${c.from === 'surah' ? t('fromToday') : c.from === 'freq' ? t('fromFreq') : t('inVerse')}</span>${placeLine(p, x, { gloss: true })}${tr ? `<p class="tl">${esc(tr)}</p>` : lang() === 'tr' ? `<p class="tl" data-trk="${p.s}:${p.v}"></p>` : ''}<div class="prow">${part ? '' : `<button class="btn sm" data-a="word">${ICON_PLAY}${t('hearWord')}</button>`}<button class="btn sm" data-a="verse">${ICON_PLAY}${t('hearVerse')}</button></div><p class="src">${p.s}:${p.v} · ${t('srcAk')}</p></div>`;
   return h + dock('next', t('next'));
 }
@@ -93,13 +98,29 @@ function cardNv(c: Card & { k: 'nv' }, V: Verse) {
     if (c.nv.unknown.length) h += `<p class="help">${t('nvHelp')} ${c.nv.unknown.map((i) => `<span class="ar big-ar">${esc(V.t[i])}</span> = <b>${esc(pick(V.w[i][1], V.w[i][2]))}</b>`).join(' · ')}</p>`;
     h += `<div class="tablet">${read ? line(V.t, { key, end: V.n, cls: 'c' }) : `<div class="earbox">${pBtn('nvplay', t('listenV'), true)}</div>`}</div>`;
     if (!read) h += `<div class="center">${speeds()}</div>`;
-    if (read || c.heard) h += `<div class="opts">${c.opts!.map((o, i) => `<button class="opt sm" data-a="nvans" data-k="${i}">${esc(o)}</button>`).join('')}</div><p class="src">${esc(c.by!)}</p>`;
+    if (read || c.heard) h += `<div class="opts">${c.opts!.map((o, i) => `<button class="opt sm" data-a="nvans" data-k="${i}">${esc(o)}</button>`).join('')}<button class="opt sm quiet" data-a="nvans" data-k="-1">${t('idk')}</button></div><p class="src">${esc(c.by!)}</p>`;
     else h += `<p class="note center">${t('nvListenFirst')}</p>`;
     if (!read) h += `<p class="center"><button class="linkbtn" data-a="nvread">${t('cantListen')}</button></p>`;
     return h;
   }
-  h += `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('nvRight') : t('nvWrong')}</b></div><div class="tablet tall">${line(V.t, { key, end: V.n, g: V.w.map((w) => [w[2], w[1]]), show: () => true, cls: 'c' })}</div><p class="tl lead">${esc(c.right!)}</p><p class="src">${esc(c.by!)} · ${t('srcAk')} · ${key}</p><div class="prow">${pBtn('verse', t('listenV'), true)}${speeds()}</div>`;
+  if (ok && c.find && !c.tap) return h + `<div class="fb good" role="status"><b>✓ ${t('nvPick')}</b></div><h2 class="ask two">${t('tapT', { x: esc(c.find.g) })}</h2><div class="tablet tall tapq">${line(V.t, { key, end: V.n, cls: 'c' })}</div>`;
+  const hit = !c.find || (!!c.tap && c.tap[1] === c.find.i);
+  h += `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${!ok ? t('nvWrong') : !c.find ? '✓ ' + t('nvPick') : hit ? '✓ ' + t('nvRight') : `${t('nvHalf')} ${arTr(V.t[c.find.i])}`}</b>${!ok && c.chosen ? `<span class="note">${t('youChose', { x: esc(c.chosen) })}</span>` : ''}</div><div class="tablet tall">${line(V.t, { key, end: V.n, g: V.w.map((w) => [w[2], w[1]]), show: () => true, cls: 'c', ...(ok && c.find ? { mark: [c.find.i, 1] as [number, number] } : {}) })}</div><p class="tl lead">${esc(c.right!)}</p><p class="src">${esc(c.by!)} · ${t('srcAk')} · ${key}</p><div class="prow">${pBtn('verse', t('listenV'), true)}${speeds()}</div>`;
   return h + dock('next', t('next'));
+}
+/** Verses studied some days ago: first by ear, then find two words in the text, then the meanings. */
+function cardFind(c: Card & { k: 'find' }, vs: Verse[]) {
+  const s = ss[c.s - 1], name = `${lang() === 'tr' ? s.tr : s.tname} ${c.a === c.b ? c.a : `${c.a}–${c.b}`}`;
+  const h = `<h1 class="ask">${esc(t('backT', { x: name }))}</h1>`;
+  if (!c.shown) return h + `<p class="note">${t('backS')}</p><div class="tablet"><div class="earbox">${pBtn('range', t('listenV'), true)}</div></div><div class="center">${speeds()}</div>` + dock('text', t('backGo'));
+  const verses = (all: boolean, mark?: Find) => vs.map((V) => line(V.t, { key: `${c.s}:${V.n}`, end: V.n, cls: 'c', ...(all ? { g: V.w.map((w) => [w[2], w[1]] as [string | null, string | null]), show: () => true } : {}), ...(mark?.v === V.n ? { mark: [mark.i, 1] as [number, number] } : {}) })).join('');
+  if (c.at < c.qs.length) {
+    const q = c.qs[c.at]; if (!c.tap) return h + `<h2 class="ask two">${t('tapT', { x: esc(q.g) })}</h2><div class="tablet tall tapq">${verses(false)}</div><p class="center"><button class="linkbtn" data-a="tapno">${t('idk')}</button></p>`;
+    const ok = c.tap[0] === q.v && c.tap[1] === q.i;
+    return h + `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t('tapNo')}</b><span><span class="ar">${esc(vs[q.v - c.a].t[q.i])}</span> ${esc(q.g)}</span></div><div class="tablet tall">${verses(false, q)}</div>` + dock('next', t('next'));
+  }
+  const once = rangeOnce(vs), p = state.pas[c.key];
+  return h + `<div class="tablet tall">${verses(true)}</div>${vs.map((V) => (once.get(V.n) ? `<p class="tl">${esc(once.get(V.n)!)}</p>` : '')).join('')}<p class="src">${esc(trName())} · ${t('srcAk')}</p><div class="prow">${pBtn('range', t('listenV'), true)}${speeds()}</div>${p ? `<p class="note">${t('backN', { n: p[1] - dayNum() })}</p>` : ''}` + dock('next', t('next'));
 }
 async function cardEnd() {
   const n = Object.values(state.w).filter((m) => m.due <= S.d + 1).length, li = (id: string) => { const x = byId.get(id)!; return `<li><a href="${base()}words/?id=${encodeURIComponent(id)}"><span class="ar la">${esc(partFace(x))}</span><span>${esc(mean(x))}</span></a></li>`; };
@@ -114,10 +135,12 @@ async function cardEnd() {
 
 async function prepNv(c: Card & { k: 'nv' }) {
   if (c.opts) return; const vs = await surah(c.nv.s), V = vs[c.nv.v - 1], n = V.t.length;
-  // Wrong choices: other verses of the same surah of about the same length (or a neighbouring surah if there are too few).
-  let pool = vs.filter((x) => x.n !== V.n); if (pool.length < 12) for (const s of [c.nv.s - 1, c.nv.s + 1]) if (s >= 1 && s <= 114) pool = pool.concat(await surah(s));
-  const cand = pool.filter((x) => x.t.length >= 2).sort((a, b) => Math.abs(a.t.length - n) - Math.abs(b.t.length - n)).slice(0, 14), out: Verse[] = [], R = checkSet([V]).texts[0];
-  for (const x of shuffle(cand)) { if (out.length === 3) break; const y = checkSet([x]).texts[0]; if (y && similar(y, R) < 0.4 && !out.some((o) => similar(checkSet([o]).texts[0], y) > 0.5)) out.push(x); }
+  const R = checkSet([V]).texts[0], out: Verse[] = [];
+  const take = (x: Verse) => { const y = checkSet([x]).texts[0]; if (out.length < 3 && y && similar(y, R) < 0.6 && !out.some((o) => similar(checkSet([o]).texts[0], y) > 0.6)) out.push(x); };
+  // Wrong choices share words with this verse; if they cannot be loaded, other verses of the same surah.
+  const near = await lookalikes(c.nv.s, c.nv.v), top = near.slice(0, 7); for (const [s, v] of [...shuffle(top), ...near.slice(7)]) { if (out.length === 3) break; try { take((await surah(s))[v - 1]); } catch { /* offline */ } }
+  for (const x of shuffle(vs.filter((y) => y.n !== V.n && y.t.length >= 2)).sort((a, b) => Math.abs(a.t.length - n) - Math.abs(b.t.length - n))) take(x);
+  c.find = (await toFind([V], 1))[0];
   const set = checkSet([V, ...out]); c.right = set.texts[0]; c.opts = shuffle(set.texts); c.by = TRANSLATORS[set.id].name;
 }
 
@@ -126,9 +149,10 @@ async function render() {
   if (!c) body = await cardEnd();
   else if (c.k === 'q') body = cardQ(c);
   else if (c.k === 'verse') { const V = (await surah(c.s))[c.v - 1]; body = cardVerse(c, V, trText(V)); }
-  else if (c.k === 'word') body = cardWord(c);
+  else if (c.k === 'word') body = cardWord(c, await places(byId.get(c.id)!));
+  else if (c.k === 'find') body = cardFind(c, (await surah(c.s)).slice(c.a - 1, c.b));
   else if (c.k === 'again') body = cardAgain(c, (await surah(c.s)).slice(c.a - 1, c.b));
-  else { await prepNv(c); body = cardNv(c, (await surah(c.nv.s))[c.nv.v - 1]); }
+  else if (c.k === 'nv') { await prepNv(c); body = cardNv(c, (await surah(c.nv.s))[c.nv.v - 1]); }
   el.innerHTML = head() + `<div class="cardin ${shown === S.i ? '' : 'new'}">${body}</div>`;
   shown = S.i; el.dataset.card = c ? c.k : 'end';
   for (const e of el.querySelectorAll<HTMLElement>('[data-trk]')) { const [s, v] = e.dataset.trk!.split(':').map(Number); surah(s).then((vs) => { e.textContent = trText(vs[v - 1]); }); }
@@ -142,10 +166,10 @@ async function sound(b: HTMLElement | null, run: () => Promise<boolean>) {
 }
 const lit = (s: number, v: number) => (i: number) => light(`${s}:${v}`, i);
 /** Sound that belongs to a card when it opens: the word of a listening question. */
-function autoplay() { const c = S.cards[S.i]; if (c?.k === 'q' && c.q.mode === 'ear' && !c.q.chosen) void playEar(c); }
+function autoplay() { const c = S.cards[S.i]; if (c?.k === 'q' && c.q.mode === 'ear' && c.q.chosen == null) void playEar(c); }
 async function playEar(c: Card & { k: 'q' }) {
   const r = await sound($('[data-a="word"]'), () => playWord(c.q.p, lenOf(byId.get(c.q.id)!)));
-  if (r === null && S.cards[S.i] === c && !c.q.chosen) { c.q.mode = 'recall'; await render(); } // no connection: ask it by reading instead
+  if (r === null && S.cards[S.i] === c && c.q.chosen == null) { for (const x of S.cards.slice(S.i)) if (x.k === 'q' && x.q.mode === 'ear') x.q.mode = 'recall'; await render(); } // no connection: ask by reading instead
 }
 
 // ---------- answering ----------
@@ -154,6 +178,11 @@ function answered(c: Card & { k: 'q' }, ok: boolean) {
   if (!q.again && !q.first) { review(q.id, ok, day, !!S.early && (state.w[q.id]?.due ?? 0) > day); S.rev++; if (ok) S.ok++; else if (!S.miss.includes(q.id)) S.miss.push(q.id); }
   if (!ok) askAgain(S, c, byId);
 }
+/** A new verse counts as understood when its meaning was chosen and the word in it was found. */
+function nvDone(c: Card & { k: 'nv' }) {
+  const ok = c.chosen === c.right && (!c.find || c.tap?.[1] === c.find.i), ear = !!c.heard && !c.read;
+  state.nv[`${c.nv.s}:${c.nv.v}`] = [dayNum(), ok ? 1 : 0, ear ? 1 : 0]; rollDay(); bump(3); if (ok) { bump(2); S.nvOk = ear ? 'ear' : 'read'; } save();
+}
 async function finish() {
   rollDay(); const c = counts(); state.grow[dayNum()] = [c.rem, c.learning];
   if (mode === 'day') { state.day.done4 = 1; state.lessonDays[dayNum()] = (state.lessonDays[dayNum()] || 0) + 1; try { localStorage.removeItem(SKEY); } catch { /* private mode */ } }
@@ -161,6 +190,8 @@ async function finish() {
 }
 async function next() {
   const c = S.cards[S.i], day = dayNum(); stopAudio();
+  if (c.k === 'find' && c.at < c.qs.length) { c.at++; c.tap = undefined; if (c.at === c.qs.length) { heardPassage(c.key, c.ok === c.qs.length, day); S.back = [(S.back?.[0] || 0) + c.ok, (S.back?.[1] || 0) + c.qs.length]; save(); } store(); await render(); window.scrollTo(0, 0); return; }
+  if (c.k === 'again') { studiedPassage(c.s, c.a, c.b, day); save(); }
   if (c.k === 'word') { learn(c.id, day); if (!S.fresh.includes(c.id)) S.fresh.push(c.id); save(); }
   if (c.k === 'verse') { state.lv[`${c.s}:${c.v}`] = day; save(); }
   S.i++; textShown = false;
@@ -173,17 +204,23 @@ document.addEventListener('click', async (e) => {
   const a = b.dataset.a!, c = S.cards[S.i]; if (!c) return;
   if (a === 'next') { if (busy) return; busy = true; try { await next(); } finally { busy = false; } return; }
   if (a === 'speed') { state.set.speed = +b.dataset.v!; save(); b.parentElement!.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); return; }
+  // Finding a word in a verse: a tap on a word is the answer.
+  if ((a === 'w' && b.closest('.tapq')) || a === 'tapno') {
+    const [, v] = (b.closest<HTMLElement>('[data-vk]')?.dataset.vk || '0:0').split(':').map(Number), i = a === 'w' ? +b.dataset.i! : -1; stopAudio();
+    if (c.k === 'find') { c.tap = [v, i]; const q = c.qs[c.at]; if (v === q.v && i === q.i) c.ok++; }
+    if (c.k === 'nv') { c.tap = [v, i]; nvDone(c); }
+    store(); await render(); window.scrollTo(0, 0); return;
+  }
   if (a === 'w') { const k = b.closest<HTMLElement>('[data-vk]')?.dataset.vk; if (!k || (c.k === 'q' && c.q.chosen == null) || (c.k === 'nv' && c.chosen == null)) return; const [s, v] = k.split(':').map(Number); stopAudio(); openWordSheet(s, v, +b.dataset.i!); return; }
   if (a === 'verse') { const [s, v] = c.k === 'q' ? [c.q.p.s, c.q.p.v] : c.k === 'word' ? [c.p.s, c.p.v] : c.k === 'verse' ? [c.s, c.v] : c.k === 'nv' ? [c.nv.s, c.nv.v] : [0, 0]; await sound(b, () => playVerse(s, v, lit(s, v))); return; }
-  if (a === 'range' && c.k === 'again') { await sound(b, () => playRange(c.s, c.a, c.b, () => {}, (v, i) => light(`${c.s}:${v}`, i))); return; }
-  if (a === 'text') { textShown = true; await render(); return; }
+  if (a === 'range' && (c.k === 'again' || c.k === 'find')) { await sound(b, () => playRange(c.s, c.a, c.b, () => {}, (v, i) => light(`${c.s}:${v}`, i))); return; }
+  if (a === 'text') { textShown = true; if (c.k === 'find') { c.shown = 1; stopAudio(); store(); } await render(); return; }
   if (c.k === 'word' && a === 'word') { await sound(b, () => playWord(c.p, lenOf(byId.get(c.id)!))); return; }
   if (c.k === 'nv') {
     if (a === 'nvplay') { const r = await sound(b, () => playVerse(c.nv.s, c.nv.v)); if (r === null) c.read = 1; else if (r) c.heard = 1; if (r !== false && S.cards[S.i] === c && !c.chosen) await render(); return; }
     if (a === 'nvread') { stopAudio(); c.read = 1; await render(); return; }
     if (a === 'nvans' && !c.chosen) {
-      stopAudio(); c.chosen = c.opts![+b.dataset.k!]; const ok = c.chosen === c.right, ear = !!c.heard && !c.read;
-      state.nv[`${c.nv.s}:${c.nv.v}`] = [dayNum(), ok ? 1 : 0, ear ? 1 : 0]; rollDay(); bump(3); if (ok) { bump(2); S.nvOk = ear ? 'ear' : 'read'; } save(); store(); await render(); window.scrollTo(0, 0);
+      stopAudio(); c.chosen = c.opts![+b.dataset.k!] ?? ''; if (c.chosen !== c.right || !c.find) nvDone(c); store(); await render(); window.scrollTo(0, 0);
     }
     return;
   }
@@ -192,7 +229,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'ready') { c.q.ready = 1; await render(); return; }
   if (a === 'quiet') { stopAudio(); setQuiet(true); save(); toast(t('quietOn')); for (const x of S.cards.slice(S.i)) if (x.k === 'q' && x.q.mode === 'ear') x.q.mode = 'recall'; store(); await render(); return; }
   if (a === 'ans' && c.q.chosen == null) {
-    c.q.chosen = c.q.opts[+b.dataset.k!]; const ok = c.q.chosen === c.q.right; answered(c, ok); store(); stopAudio(); await render(); window.scrollTo(0, 0);
+    c.q.chosen = c.q.opts[+b.dataset.k!] ?? ''; const ok = c.q.chosen === c.q.right; answered(c, ok); store(); stopAudio(); await render(); window.scrollTo(0, 0);
     if (listening() && c.q.mode !== 'ear' && byId.get(c.q.id)!.k === 'l' && (await clipOf(c.q.p).catch(() => null)) && S.cards[S.i] === c) playWord(c.q.p).catch(() => {});
   }
 });

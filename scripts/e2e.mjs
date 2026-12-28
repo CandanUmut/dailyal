@@ -60,7 +60,9 @@ async function study(p, name, stop = 999) {
     if (await p.$('.earbox [data-a=word]')) { const gone = (ms) => p.waitForSelector('.earbox [data-a=word]', { state: 'detached', timeout: ms }); await gone(1200).catch(() => p.tap('.earbox [data-a=word]').then(() => gone(8000))); }
     if (await p.$('[data-a=ready]')) { await p.tap('[data-a=ready]'); await p.waitForSelector('.opt'); }
     if (await p.$('[data-a=nvread]')) { await p.tap('[data-a=nvread]'); await p.waitForSelector('.opt'); }
-    if (await p.$('.opt')) { await p.tap(`.opt >> nth=${q++ % 4}`); await p.waitForSelector('.fb'); }
+    if (await p.$('[data-a=text]') && (await p.getAttribute('#lesson', 'data-card')) === 'find') { await p.tap('[data-a=text]'); await p.waitForSelector('.tapq'); }
+    if (await p.$('.opt')) { await p.tap(`.opt >> nth=${q++ % 5}`); await p.waitForSelector('.fb'); }
+    if (await p.$('.tapq')) { await p.tap(`.tapq .w >> nth=${q++ % 2}`); await p.waitForFunction(() => !document.querySelector('.tapq')); }
     const was = await p.innerHTML('.cardin'); await p.tap('[data-a=next]'); await p.waitForFunction((x) => document.querySelector('.cardin').innerHTML !== x, was);
   }
   return n;

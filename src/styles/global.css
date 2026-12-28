@@ -176,6 +176,11 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .slab b { color: var(--accent); font-weight: 650; }
 .ask { font: 600 22px/1.3 'Literata Variable', serif; margin: 6px 0 2px; }
 .ask .ar { font-size: 28px; line-height: 1.3; }
+.ask.two { margin-top: 16px; }
+.opt.wide { grid-column: 1 / -1; text-align: center; }
+.tapq .q .w { min-width: 48px; }
+.tapq .q .w:active .wa { border-bottom-color: var(--gold); }
+.forms { margin-top: 18px; } .forms ul { list-style: none; padding: 0; margin: 0; } .forms li { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 14px; padding: 4px 0; }
 .think { text-align: center; margin-top: 18px; color: var(--ink-soft); }
 .opts { display: grid; gap: 10px; margin-top: 14px; }
 .opts.two { grid-template-columns: 1fr 1fr; }

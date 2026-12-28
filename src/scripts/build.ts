@@ -1,22 +1,38 @@
 // Builds a study session as a list of cards (no drawing here, so the 90-day simulation in test/ runs exactly this code).
 import { state, rollDay } from './store';
-import { itemById, places, phrases, type Item, type Place } from './data';
-import { dueList, budget, CAP } from './memory';
-import { nextVerses, newWords, newVerses, type New, type NV } from './plan';
+import { itemById, surah, places, phrases, type Item, type Place } from './data';
+import { dueList, budget, duePassages, CAP } from './memory';
+import { nextVerses, newWords, newVerses, toFind, type New, type NV } from './plan';
 import { makeQ, setQuiet, type Q } from './ask';
 import { dayNum, shuffle } from './util';
 
+/** A word to look for in a verse: verse v, word i, its meaning there. */
+export type Find = { v: number; i: number; g: string };
 export type Sec = 'remember' | 'verse' | 'words' | 'practice' | 'new';
-export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' } | { k: 'again'; s: number; a: number; b: number } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1 }) & { sec: Sec };
-export type Ses = { d: number; mode: string; cards: Card[]; i: number; rev: number; ok: number; miss: string[]; fresh: string[]; nvOk?: 'ear' | 'read'; early?: 1 };
+export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' } | { k: 'again'; s: number; a: number; b: number } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; find?: Find; tap?: [number, number] }) & { sec: Sec };
+export type Ses = { d: number; mode: string; cards: Card[]; i: number; rev: number; ok: number; miss: string[]; fresh: string[]; nvOk?: 'ear' | 'read'; back?: [number, number]; early?: 1 };
 
+/** Verses for today: 1 or 2 studied passages that come back by ear, then new ones. When more than 5 passages wait, the day goes to those and no new verses are added. */
+export async function versesToday(day: number, due: number): Promise<{ back: (Card & { k: 'find' })[]; fresh: boolean }> {
+  const wait = duePassages(day), many = wait.length > 5, most = many ? 3 : due > CAP ? 1 : 2, back: (Card & { k: 'find' })[] = [];
+  for (const key of wait) {
+    if (back.length === most) break;
+    const [s, r] = key.split(':'), [a, b] = r.split('-').map(Number), vs = (await surah(+s)).slice(a - 1, b), qs = await toFind(vs, vs.reduce((n, V) => n + V.t.length, 0) > 5 ? 2 : 1);
+    if (qs.length) back.push({ k: 'find', key, s: +s, a, b, qs, at: 0, ok: 0, sec: 'verse' });
+  }
+  return { back, fresh: !(many && back.length === most) };
+}
 export async function buildDay(): Promise<Ses> {
   const byId = await itemById();
   const day = dayNum(); rollDay();
   const due = dueList(byId, day), room = Math.max(0, CAP - (state.day.rv || 0)), cards: Card[] = [];
   for (const id of due.slice(0, room)) { const q = await makeQ(id); if (q) cards.push({ k: 'q', q, sec: 'remember' }); }
+  const { back, fresh } = await versesToday(day, due.length); cards.push(...back);
   const V = await nextVerses(), N = budget(due.length);
-  if (V) {
+  if (V && !fresh) {
+    const nw = await newWords(N, V.s, []); nw.forEach((w) => cards.push({ k: 'word', id: w.id, p: w.p, from: w.from, sec: 'words' }));
+    cards.push(...(await practice(nw.map((w) => w.id), new Map(nw.map((w) => [w.id, w.p])))));
+  } else if (V) {
     V.vs.forEach((x, i) => cards.push({ k: 'verse', s: V.s, v: x.n, sec: 'verse', ...(i === V.vs.length - 1 ? { last: 1 as const } : {}) }));
     const nw = await newWords(N, V.s, V.vs);
     nw.forEach((w) => cards.push({ k: 'word', id: w.id, p: w.p, from: w.from, sec: 'words' }));

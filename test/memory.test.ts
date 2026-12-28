@@ -6,10 +6,10 @@ setup(); let S, M, A, D, P;
 beforeAll(async () => { S = await import('../src/scripts/store'); M = await import('../src/scripts/memory'); A = await import('../src/scripts/ask'); D = await import('../src/scripts/data'); P = await import('../src/scripts/plan'); });
 beforeEach(() => { goto(100); S.replace(S.blank()); });
 const w = (id) => S.state.w[id];
-test('remembered needs two right answers on later days', () => {
+test('remembered needs three right answers on different days, over a week or more', () => {
   M.learn('a', 100); expect(w('a').due).toBe(101); expect(S.isKnown('a')).toBe(false);
   M.answer('a', true, 101); expect(S.isKnown('a')).toBe(false); expect(w('a').due).toBe(103);
-  M.answer('a', true, 103); expect(S.isKnown('a')).toBe(true);
+  M.answer('a', true, 103); expect(S.isKnown('a')).toBe(false); expect(w('a').due).toBe(108); M.answer('a', true, 108); expect(S.isKnown('a')).toBe(true);
 });
 test('one right answer after a long gap makes the gap longer, but does not count as remembered', () => {
   M.learn('a', 100); M.answer('a', true, 130); expect(w('a').due - 130).toBeGreaterThan(5); expect(S.isKnown('a')).toBe(false);
@@ -34,6 +34,18 @@ test('questions: four different choices, no second right answer, for the 400 mos
       expect(new Set(q.opts).size, x.id).toBe(4); expect(q.opts.filter((o) => o === q.right).length).toBe(1); expect(q.p.t[q.p.w - (q.p.a || 0)], x.id).toBeTruthy(); }
     for (const x of all) delete S.state.w[x.id]; }
   document.documentElement.lang = 'en';
+});
+test('verbs: the past form is taught first, present forms and commands are asked once it is known', async () => {
+  const id = 'l:qaAla', forms = async (b, k) => { const o = []; for (let n = 0; n < k; n++) { S.state.w[id] = { b, due: 100, f: 90, l: 95, n, m: 0 }; o.push((await A.makeQ(id, { mode: 'recall' })).p.f.split('|')[0]); } return new Set(o); };
+  expect([...(await forms(1, 6))]).toEqual(['PERF']); expect((await forms(3, 8)).size).toBeGreaterThan(1);
+});
+test('studied verses come back: a right passage later, a missed one in 2 days', () => {
+  S.state.lv = { '112:1': 90, '112:2': 90, '113:1': 95 }; M.passagesFromVerses(100); expect(M.duePassages(101).sort()).toEqual(['112:1-2', '113:1-1']);
+  M.heardPassage('112:1-2', true, 100); expect(S.state.pas['112:1-2']).toEqual([1, 110]); M.heardPassage('112:1-2', false, 110); expect(S.state.pas['112:1-2']).toEqual([0, 112]);
+});
+test('wrong choices for a new verse share its words', async () => {
+  goto(100); const all = await D.items(); for (const x of all.filter((y) => y.al == null && y.c).slice(0, 120)) S.state.w[x.id] = { b: 2, due: 120, f: 50, l: 95, n: 3, m: 0 };
+  for (const x of await P.newVerses(20)) { const near = await P.lookalikes(x.s, x.v); expect(near.length, `${x.s}:${x.v}`).toBeGreaterThanOrEqual(3); expect(near).not.toContainEqual([x.s, x.v]); }
 });
 test('new verses hold at most one word you were not taught', async () => {
   goto(100); const all = await D.items(); for (const x of all.filter((y) => y.al == null && y.c).slice(0, 150)) S.state.w[x.id] = { b: 2, due: 120, f: 50, l: 95, n: 3, m: 0 };

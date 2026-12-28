@@ -2,11 +2,11 @@
 // the old records stay in the save, and an untouched copy is kept under BACKUP).
 import { state, save, KEY, replace, normalize } from './store';
 import { items, surah, itemById, canonOf, type Item } from './data';
-import { migrate } from './memory';
+import { migrate, passagesFromVerses } from './memory';
 import { dayNum } from './util';
 export const BACKUP = 'fahm-backup-before-v4';
 let p: Promise<number> | null = null;
-export const ready = () => (p ||= run());
+export const ready = () => (p ||= run().then((n) => { passagesFromVerses(dayNum()); return n; }));
 async function run() {
   if (state.mig === 4) return 0;
   const has = Object.keys(state.r).length + Object.keys(state.met).length;

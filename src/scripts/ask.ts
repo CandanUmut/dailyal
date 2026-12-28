@@ -15,6 +15,9 @@ const words = (g: string) => g.toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').sp
 /** Meanings that could also be right are never offered as wrong choices. */
 const clash = (x: Item, y: Item) => { const A = new Set(words(mean(x))), sens = (lang() === 'tr' ? x.senses?.tr : x.senses?.en)?.flatMap(([g]) => words(g)) || []; sens.forEach((w) => A.add(w)); return mean(x) === mean(y) || words(mean(y)).some((w) => A.has(w)); };
 
+const bones = (s: string) => s.normalize('NFD').replace(/[^\u0621-\u064A]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ت').replace(/ا/g, '');
+/** How alike two words look and sound: shared letters in the same order (عمل / علم, أنزل / أرسل). */
+const alike = (a: string, b: string) => { const p = bones(a), q = bones(b); if (p.length < 2 || q.length < 2) return 0; let c = 0; const r = [...q]; for (const x of p) { const i = r.indexOf(x); if (i >= 0) { c++; r.splice(i, 1); } } return c / Math.max(p.length, q.length); };
 async function wrong(x: Item, n: number): Promise<Item[]> {
   const all = await items(), byId = await itemById(), k = kindOf(x);
   // Choices come first from words you are learning (you must tell them apart), then from words about as frequent.
@@ -22,7 +25,9 @@ async function wrong(x: Item, n: number): Promise<Item[]> {
   const r0 = Math.max(0, (x.k === 'ph' ? 0 : x.r) - 60), near = x.k === 'ph' ? shuffle([...byId.values()].filter((y) => y.k === 'ph').slice(0, 60)) : shuffle(all.slice(r0, r0 + 220).filter((y) => kindOf(y) === k));
   const any = shuffle(all.slice(0, 200).filter((y) => y.k === (x.k === 'ph' ? 'l' : x.k)));
   const out: Item[] = [];
-  for (const y of [...mine, ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || y.al != null || !mean(y) || y.ar === x.ar || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
+  // One choice sounds like the right word, so you have to know it, not half-recognise it.
+  const twin = x.k === 'l' && state.w[x.id]?.b ? shuffle(all.slice(0, 900).filter((y) => kindOf(y) === k && y.ar !== x.ar && alike(x.ar, y.ar) >= 0.66)).sort((a, b) => Number(!!state.w[b.id]) - Number(!!state.w[a.id])).slice(0, 4) : [];
+  for (const y of [...twin.slice(0, 1), ...mine, ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || y.al != null || !mean(y) || y.ar === x.ar || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
   return out;
 }
 export const listening = () => state.set.quiet !== dayQuiet();
@@ -32,8 +37,10 @@ export const setQuiet = (on: boolean) => { state.set.quiet = on ? dayQuiet() : 0
 export async function makeQ(id: string, o: { mode?: Mode; place?: Place; first?: boolean; again?: boolean; salt?: number } = {}): Promise<Q | null> {
   const x0 = (await itemById()).get(id); if (!x0) return null;
   const x = x0.k === 'ph' ? x0 : canonOf(await items(), x0), ps = await places(x); if (!ps.length || !mean(x)) return null;
-  const m = state.w[id], b = m?.b || 0, i = ((m?.n || 0) + (o.salt || 0)) % ps.length;
-  let mode = o.mode || RUNG[Math.min(b, RUNG.length - 1)], p = o.place || ps[i];
+  const m = state.w[id], b = m?.b || 0, i = (m?.n || 0) + (o.salt || 0);
+  // Verbs: the past form first (it is the one taught); once that is known, every other question uses a present form or a command.
+  const past = ps.filter((y) => !y.f || y.f.startsWith('PERF')), other = ps.filter((y) => y.f && !y.f.startsWith('PERF')), set = past.length && other.length ? (b >= 2 && i % 2 ? other : past) : ps;
+  let mode = o.mode || RUNG[Math.min(b, RUNG.length - 1)], p = o.place || set[(past.length && other.length ? i >> 1 : i) % set.length];
   if (mode === 'ear' && (x.k === 'p' || x.k === 'pr' || x.hm || !listening() || (x.k === 'l' && !p.c && !o.place))) mode = b >= 3 ? 'reverse' : 'recall';
   if (mode === 'reverse' && (x.hm || x.k !== 'l')) mode = 'recall';
   if (mode === 'read' && (x.hm || x.k !== 'l') && x.k !== 'ph') mode = 'recall';

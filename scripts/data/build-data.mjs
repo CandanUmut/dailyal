@@ -123,7 +123,7 @@ const items = ranked.map((id, rank) => {
     const st = senses('tr'), se = senses('en'); if (st.length > 1 || se.length > 1) it.senses = { tr: st, en: se };
   }
   // Core meaning: the one meaning the word is taught and asked with (reviewed list first, see core.mjs). Parts: from parts.mjs.
-  if (kind === 'l') { const c = coreMeaning(id, list.map((W) => ({ ...(gloss(W) || {}), w: W.items.length === 1 ? 3 : 1 })), choices.get(id), it.gl?.tr, list[0].pos === 'V'); badChoices.push(...c.bad); if (c.en || c.tr) it.c = { en: c.en, tr: c.tr }; }
+  if (kind === 'l') { const c = coreMeaning(id, list.map((W) => ({ ...(gloss(W) || {}), w: W.items.length === 1 ? 3 : 1 })), choices.get(id), it.gl?.tr, list[0].pos === 'V'); badChoices.push(...c.bad); if (c.en || c.tr) it.c = { en: c.en, tr: c.tr }; if (PART_MEANING[id]) it.c = { en: PART_MEANING[id][0], tr: PART_MEANING[id][1] }; }
   else { const m = PART_MEANING[id]; it.c = { en: m[0], tr: m[1] }; }
   // Examples: up to 3 short verses, preferring ones made of common words.
   const seen = new Set(), ex = [];
@@ -172,6 +172,7 @@ const PART_RE = { 'p:wa': /\band\b/i, 'p:fa': /\b(so|then)\b/i, 'p:al': /\bthe\b
 const agrees = (it, W) => { if (it.k !== 'l') return PART_RE[it.id] ? PART_RE[it.id].test(gloss(W)?.en || '') : true; const g = gloss(W); if (!g) return false;
   const en = ' ' + clean(g.en).toLowerCase() + ' ', stem = (x) => x.replace(/(ies|s|ed|e|y)$/, '');
   return wordsOf(it.c?.en, 'en').some((m) => en.includes(' ' + stem(m))); };
+const verbTag = (W) => (W.pos === 'V' ? [W.f.asp, W.f.per, W.f.pass].join('|') : '');
 const PER = 25, buckets = [];
 let noPlace = 0, noClip = 0;
 for (const it of items) {
@@ -184,6 +185,13 @@ for (const it of items) {
   cands.sort((a, b) => b.sc - a.sc);
   // Not the same surah twice where there is a choice (refrains like 55:13 would fill the list).
   const pick = [], su = new Set(); const max = it.r <= 1500 ? 5 : 2;
+  // Verbs: the card shows the past form (قَالَ), but half of the verbs in the Quran are present (يَقُولُ) or a command (قُلْ),
+  // so two of the five places show those.
+  const tense = (c) => (it.pos === 'V' ? /PERF|IMPF|IMPV/.exec(verbTag(c.W))?.[0] || '' : ''), kinds = new Set(cands.map(tense));
+  if (it.pos === 'V' && max === 5 && kinds.has('PERF') && kinds.size > 1) {
+    const take = (T, n) => { for (const c of cands) if (n > 0 && T(tense(c)) && !su.has(c.V.s)) { pick.push(c); su.add(c.V.s); n--; } };
+    take((t) => t === 'PERF', 3); take((t) => t === 'IMPF', kinds.has('IMPV') ? 1 : 2); take((t) => t === 'IMPV', 1);
+  }
   for (const c of cands) if (pick.length < max && !su.has(c.V.s)) { pick.push(c); su.add(c.V.s); }
   for (const c of cands) if (pick.length < Math.min(max, 3) && !pick.includes(c)) pick.push(c);
   if (!pick.length) noPlace++; if (it.r <= 1500 && !pick.some((p) => p.c)) noClip++;
@@ -191,7 +199,7 @@ for (const it of items) {
   buckets[b][it.r - 1] = pick.map(({ W, V, c }) => {
     // Long verses: only the words around it are shown (up to 11), cut at the same words as the text.
     const n = V.t.length, i = W.w - 1; let a = 0, z = n; if (n > 16) { a = Math.max(0, i - 5); z = Math.min(n, a + 11); a = Math.max(0, z - 11); }
-    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); return [g?.en ?? null, g?.tr ?? null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}) }; });
+    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); return [g?.en ?? null, g?.tr ?? null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: verbTag(W) } : {}) }; });
 }
 
 // ---------- Roots ----------

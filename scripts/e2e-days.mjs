@@ -25,7 +25,7 @@ for (day = 1; day <= DAYS; day++) {
     const r = await p.evaluate(async () => {
       const q = (x) => document.querySelector(x), words = [], L = q('#lesson'), tick = () => new Promise((ok) => setTimeout(ok, 0)); let n = 0;
       for (let i = 0; i < 900 && L.dataset.card !== 'end'; i++) {
-        const b = q('[data-a=ready]') || q('[data-a=nvread]') || (q('.opt') && [...document.querySelectorAll('.opt')][i % 4]) || q('[data-a=next]');
+        const b = q('[data-a=ready]') || q('[data-a=nvread]') || (q('.opt') && [...document.querySelectorAll('.opt')][i % 5]) || (L.dataset.card === 'find' && q('[data-a=text]')) || q('.tapq .w') || q('[data-a=next]');
         if (!b) { await tick(); continue; }
         if (b.dataset.a === 'next') { n++; if (L.dataset.card === 'word') words.push(q('.tablet .word').textContent + '|' + q('.tablet .tm').textContent); }
         const was = L.innerHTML; b.click(); for (let k = 0; k < 200 && L.innerHTML === was; k++) await tick(); await tick();

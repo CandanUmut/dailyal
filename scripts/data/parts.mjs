@@ -1,6 +1,8 @@
 // Short meanings of the attached parts (prefixes) and the pronouns, [English, Turkish]. Functions: Quranic Arabic Corpus tagset and
 // paradigm; plain meanings checked against how Açık Kuran renders words that carry the part (same table as before in cardview.ts).
 export const PART_MEANING = {
+  // لَمْ: the source writes its meaning inside the verb after it ("doğurmadı"), so the word itself has no gloss of its own.
+  'l:lam#NEG': ['did not', '-medi, -madı'],
   'p:wa': ['and', 've'], 'p:fa': ['so, then', 'böylece, sonra'], 'p:al': ['the', 'belirli yapar (“the” gibi)'], 'p:bi': ['with, by, in', 'ile, -de, -e'],
   'p:la': ['for, to', 'için, -e'], 'p:ka': ['like, as', 'gibi'], 'p:a': ['asks a question', 'soru: … mı?'], 'p:sa': ['will (soon)', '-ecek'],
   'p:ya': ['O! (calling)', 'ey! (çağırma)'], 'p:ha': ['O! (with ayyuhā)', 'ey! (ayyuhā ile)'], 'p:ta': ['by (in an oath)', 'andolsun (yemin)'],

@@ -1,10 +1,11 @@
 // Today: one card with today's study and one button. Under it, what you know, in plain numbers.
-import { state, save, rollDay } from './store';
+import { state, rollDay } from './store';
 import { surahs, itemById } from './data';
-import { ready, BACKUP } from './progress';
+import { ready } from './progress';
 import { dueList, budget, counts, weeksLeft, CAP } from './memory';
 import { nextVerses, newVerses } from './plan';
 import { saved } from './session';
+import { buildDay, versesToday } from './build';
 import { t, lang, num } from './i18n';
 import { $, base, esc, dayNum } from './util';
 
@@ -23,9 +24,12 @@ import { $, base, esc, dayNum } from './util';
   } else {
     const nv = c.learning + c.rem > 12 ? (await newVerses(1)).length : 0, rows: string[] = [];
     if (room) rows.push(t('tRevN', { n: room }));
-    if (V) { const S = ss[V.s - 1], a = V.vs[0].n, b = V.vs[V.vs.length - 1].n; rows.push(`${esc(L ? S.tr : S.tname)} ${a === b ? a : `${a}–${b}`} <span class="ar">${esc(S.ar)}</span>`); rows.push(N === 1 ? t('tNewN1') : t('tNewN', { n: N })); }
+    const { back, fresh: more } = await versesToday(day, due.length);
+    for (const { s, a, b: z } of back) rows.push(t('tBack', { name: esc(L ? ss[s - 1].tr : ss[s - 1].tname), v: a === z ? a : `${a}–${z}` }));
+    if (V && !more) rows.push(N === 1 ? t('tNewN1') : t('tNewN', { n: N }));
+    if (V && more) { const S = ss[V.s - 1], a = V.vs[0].n, b = V.vs[V.vs.length - 1].n; rows.push(`${esc(L ? S.tr : S.tname)} ${a === b ? a : `${a}–${b}`} <span class="ar">${esc(S.ar)}</span>`); rows.push(N === 1 ? t('tNewN1') : t('tNewN', { n: N })); }
     if (nv) rows.push(t('tNvN'));
-    const min = Math.max(4, Math.round(room * 0.18 + N * 0.7 + (V?.vs.length || 0) * 1.1 + nv * 0.8));
+    const min = Math.max(4, Math.round(room * 0.18 + N * 0.7 + (more ? V?.vs.length || 0 : 0) * 1.1 + nv * 1.2 + back.length * 1.2));
     h += `<section class="hero">${fresh ? `<h1 class="ht">${t('tWelcomeT')}</h1><p class="hs">${t('tWelcome')}</p><ul class="plan">${['tW1', 'tW2', 'tW3'].map((k) => `<li>${t(k as 'tW1')}</li>`).join('')}</ul>` : `<h1 class="hk">${t('tPlan')}</h1><ul class="plan big">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`}<a class="btn gold big" href="${base()}lesson/">${left ? t('tCont') : t('tStart')}</a><p class="hm">${t('tMin', { n: min })}</p></section>`;
     const over = due.length - CAP; if (over > 5) h += `<p class="help">${t('tCatch', { n: due.length, c: CAP, d: weeksLeft(due.length) })}</p>`;
   }
@@ -35,5 +39,6 @@ import { $, base, esc, dayNum } from './util';
   }
   $('#today')!.innerHTML = h;
   $('[data-moved]')?.addEventListener('click', () => { try { sessionStorage.removeItem('fahm-moved'); } catch { /* private mode */ } $('#moved')?.remove(); });
-  void BACKUP; void save;
+  // Load today's study in advance, so it also opens without a connection.
+  if (!done) window.setTimeout(() => { buildDay().catch(() => {}); }, 1500);
 })();

@@ -29,6 +29,10 @@ function verbTr(s, all) {
   const best = [...n].sort((a, b) => b[1] - a[1])[0]; if (best) return best[0];
   return inf(s);
 }
+const forms = { v: new Map(), n: new Map() };
+if (existsSync('data/review/tr-forms.txt')) for (const l of readFileSync('data/review/tr-forms.txt', 'utf8').split('\n')) if (/^[vn] /.test(l)) for (const p of l.slice(2).split('; ')) { const [a, z] = p.split('='); forms[l[0]].set(a, z); }
+/** "bilir" → "bilmek", "atalarımızı" → "atalar": the dictionary form of the same word. */
+const dict = (s, isVerb) => (s ? [...new Set(s.split(', ').map((x) => forms[isVerb ? 'v' : 'n'].get(x) || x))].join(', ') : s);
 export function coreMeaning(id, glosses, choice, autoTr, isVerb) {
   const bad = [], res = {};
   for (const L of ['en', 'tr']) {
@@ -41,5 +45,5 @@ export function coreMeaning(id, glosses, choice, autoTr, isVerb) {
     }
     res[L] = out.length ? out.join(', ') : L === 'tr' && autoTr ? bareTr(autoTr) : top(glosses.filter((g) => g[L]).map((g) => [g[L], g.w]), L === 'en' ? bareEn : bareTr, L);
   }
-  return { ...res, bad };
+  return { en: res.en, tr: dict(res.tr, isVerb), bad };
 }

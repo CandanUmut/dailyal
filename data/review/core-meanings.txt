@@ -6,15 +6,15 @@ l:{ll~ah ; Allah ; Allah
 l:fiY#P ; in ; içinde
 l:<in~#ACC ; indeed ; şüphesiz
 l:qaAla ; said, say ; dedi
-l:maA#REL ; what, whatever ; şey
+l:maA#REL ; what, whatever ; ne, ne varsa
 l:EalaY`#P ; on, over ; üzerine
-l:{l~a*iY#REL ; who, those who ; kimse
+l:{l~a*iY#REL ; who, those who ; o ki, onlar ki
 l:laA#NEG ; not, no ; değildir, yoktur
 l:kaAna ; was, is ; idi
 l:rab~ ; Lord ; Rab
 l:<ilaY`#P ; to ; kadar, -a
 l:maA#NEG ; not ; değildir
-l:man#REL ; who, whoever ; kim
+l:man#REL ; who, whoever ; kim, kimse
 l:<in#COND ; if ; eğer
 l:>an#SUB ; that, to ; diye
 l:<il~aA#RES ; except, but ; ancak, başka
@@ -27,7 +27,7 @@ l:<i*aA#T ; when ; zaman
 l:qawom ; people ; kavim, topluluk
 l:'aAyap ; sign, verses ; ayet
 l:Ealima ; know, knows ; bilir
-l:>an~#ACC ; that ; şüphesiz
+l:>an~#ACC ; that ; ki
 l:kul~ ; every, all ; her, bütün
 l:lam#NEG ; not, did not ; hiç
 l:jaEala ; made, make ; yaptı, kıldı
@@ -67,7 +67,7 @@ l:daEaA ; call, invoke ; çağırdı
 l:>amor ; command, matter ; emir, iş
 l:{t~aqaY` ; fear, righteous ; korunur, korkun
 l:Ealiym ; All-Knower, All-Knowing ; bilen
-l:maA#PREV ; only ; ancak
+l:maA#PREV ; only ; ancak, sadece
 l:Eind#LOC ; with, near ; yanında, katında
 l:maE#LOC ; with ; beraber
 l:baEoD ; some ; bazı, bir kısmı

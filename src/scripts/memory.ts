@@ -68,6 +68,18 @@ export function review(id: string, ok: boolean, day: number, early = false) {
 }
 export function learn(id: string, day: number, st = state) { if (!st.w[id]) st.w[id] = { b: 0, due: day + 1, f: day, l: day, n: 0, m: 0 }; }
 
-export const strength = (m: Mem | undefined) => (!m ? 0 : m.x || m.b < 1 ? 1 : !known(m) ? 2 : m.b < 4 ? 3 : 4);
-export function counts(st = state) { let rem = 0, learning = 0, solid = 0, phrases = 0; for (const [id, m] of Object.entries(st.w)) { if (id.startsWith('ph:')) { phrases++; continue; } if (known(m)) { rem++; if (m.b >= 4) solid++; } else learning++; } return { rem, learning, solid, phrases }; }
+/** Studied verses come back by ear: after 2 days, 10 days, 45 days, then twice a year. One missed word: back to the start. */
+const PGAPS = [2, 10, 45, 180];
+export const passKey = (s: number, a: number, b: number) => `${s}:${a}-${b}`;
+export function studiedPassage(s: number, a: number, b: number, day: number) { state.pas[passKey(s, a, b)] ||= [0, day + PGAPS[0]]; }
+export function heardPassage(key: string, ok: boolean, day: number) { const p = state.pas[key] || [0, day], n = ok ? Math.min(PGAPS.length - 1, p[0] + 1) : 0; state.pas[key] = [n, day + PGAPS[n]]; }
+export const duePassages = (day: number) => Object.entries(state.pas).filter(([, p]) => p[1] <= day).sort((a, b) => a[1][1] - b[1][1] || a[1][0] - b[1][0]).map(([k]) => k);
+/** Verses studied before passages were kept: up to 3 in a row, spread over the next weeks (two every three days). */
+export function passagesFromVerses(day: number) {
+  if (Object.keys(state.pas).length) return; let n = 0; const by = Object.entries(state.lv).map(([k, d]) => [...k.split(':').map(Number), d]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  for (let i = 0; i < by.length;) { let j = i; while (j + 1 < by.length && by[j + 1][0] === by[i][0] && by[j + 1][1] === by[j][1] + 1 && by[j + 1][2] < day && j - i < 2) j++; if (by[i][2] < day) state.pas[passKey(by[i][0], by[i][1], by[j][1])] = [0, Math.max(by[j][2] + 2, day + Math.floor(n++ * 1.5))]; i = j + 1; }
+}
+
+export const strength = (m: Mem | undefined) => (!m ? 0 : m.x || m.b < 1 ? 1 : !known(m) ? 2 : m.b < 5 ? 3 : 4);
+export function counts(st = state) { let rem = 0, learning = 0, solid = 0, phrases = 0; for (const [id, m] of Object.entries(st.w)) { if (id.startsWith('ph:')) { phrases++; continue; } if (known(m)) { rem++; if (m.b >= 5) solid++; } else learning++; } return { rem, learning, solid, phrases }; }
 export function right7(day: number) { let a = 0, m = 0; for (let d = day - 6; d <= day; d++) { const h = state.hist[d]; if (h) { a += h[0] || 0; m += h[1] || 0; } } return { a, r: a ? (a - m) / a : 0 }; }

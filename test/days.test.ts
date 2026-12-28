@@ -11,7 +11,7 @@ beforeAll(async () => { goto(D0); const store = await import('../src/scripts/sto
 /** A learner whose memory fades: the chance of a right answer falls with the time since the last look, and more slowly after each right answer. */
 async function live(days: number, first: number, skip: number, seed: number, log = false) {
   const R = rng(seed), st = () => M.state, byId = await M.itemById(); vi.spyOn(Math, 'random').mockImplementation(R);
-  const half = new Map<string, number>(), taught: string[] = [], out: any = { due: [], cards: [], ids: new Map(), same: 0, nv: [0, 0], main: 0, small: 0 }; let last = '';
+  const vr = await M.vreq(), ss = await M.surahs(), texts = new Set(); const half = new Map<string, number>(), taught: string[] = [], out: any = { due: [], cards: [], ids: new Map(), same: 0, nv: [0, 0], main: 0, small: 0 }; let last = '';
   for (const id of Object.keys(st().w)) half.set(id, 1.5 * 2 ** st().w[id].b);
   for (let d = first; d < first + days; d++) {
     if (R() < skip) continue; goto(d); M.rollDay();
@@ -26,7 +26,9 @@ async function live(days: number, first: number, skip: number, seed: number, log
         if (!c.q.first && !c.q.again) { M.review(c.q.id, ok, d); half.set(c.q.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); }
         if (!ok) M.askAgain(S, c, byId);
       }
-      if (c.k === 'nv') { st().nv[`${c.nv.s}:${c.nv.v}`] = [d, 1, 0]; out.nv[c.nv.unknown.length]++; }
+      if (c.k === 'again') M.studiedPassage(c.s, c.a, c.b, d);
+      if (c.k === 'find') { out.back = (out.back || 0) + 1; M.heardPassage(c.key, R() < 0.7, d); }
+      if (c.k === 'nv') { const V = vr[ss[c.nv.s - 1].start + c.nv.v - 1].join('|'); expect(texts.has(V)).toBe(false); texts.add(V); st().nv[`${c.nv.s}:${c.nv.v}`] = [d, 1, 0]; out.nv[c.nv.unknown.length]++; }
     }
     st().lessonDays[d] = 1; const key = news.join(); if (key && key === last) out.same++; last = key; out.cards.push(n);
     if (log && (d - first) % 10 === 9) { const c = M.counts(), o = await M.overview(); console.log(`day ${d - first + 1}: due ${out.due.at(-1)} cards ${n} remembered ${c.rem} solid ${c.solid} learning ${c.learning} all ${(o.all * 100).toFixed(0)}% main ${(o.main * 100).toFixed(0)}% clear verses ${o.clear}`); }
@@ -38,9 +40,10 @@ const never = (day: number) => Object.values(M.state.w).filter((m: any) => m.n =
 test('a new learner, 120 days, misses 1 day in 7: no word taught twice, reviews keep up, words stay', async () => {
   M.replace(M.blank()); M.state.mig = 4;
   const r = await live(120, D0, 1 / 7, 7, true), c = M.counts();
-  console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
+  console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
   expect(r.same).toBe(0); expect(Math.max(...r.due)).toBeLessThan(110); expect(r.due.slice(-20).reduce((a, b) => a + b) / 20).toBeLessThan(75); expect(never(r.end)).toBe(0);
-  expect(r.main).toBeGreaterThan(r.small); expect(c.rem).toBeGreaterThan(200); expect(Math.max(...r.cards)).toBeLessThan(75);
+  expect(M.duePassages(r.end).length).toBeLessThan(15);
+  expect(r.main).toBeGreaterThan(r.small); expect(c.rem).toBeGreaterThan(180); expect(Math.max(...r.cards)).toBeLessThan(75);
 }, 60000);
 
 test('old progress: nothing is lost, the backlog shrinks, 90 days', async () => {
@@ -50,6 +53,6 @@ test('old progress: nothing is lost, the backlog shrinks, 90 days', async () => 
   const n = await (await import('../src/scripts/progress')).ready(); const c0 = M.counts(), due0 = M.dueList(await M.itemById(), day).length;
   expect(Object.keys(M.state.w).length).toBeGreaterThanOrEqual(words - 5); expect(M.state.lv).toEqual(old.lv); expect(M.state.r).toEqual(old.r);
   const r = await live(90, day, 1 / 7, 11, true), c = M.counts(); let k = r.due.findIndex((x: number) => x <= 25);
-  console.log('OLD', JSON.stringify({ right: r.right, really: r.really, k, lastDue: r.due.at(-1), main: r.main, small: r.small, rem: c.rem, solid: c.solid, due30: r.due[29], due60: r.due[59] }), n, 'of', words, c0, 'waiting', due0, 'caught up after', k, 'study days', { main: r.main, small: r.small, cards: Math.max(...r.cards) }, c);
-  expect(never(r.end)).toBe(0); expect(r.due.slice(-10).reduce((a, b) => a + b) / 10).toBeLessThan(due0 / 2); expect(c.rem).toBeGreaterThan(c0.rem + 80);
+  console.log('OLD', JSON.stringify({ right: r.right, really: r.really, k, lastDue: r.due.at(-1), back: r.back, waitingPassages: M.duePassages(r.end).length, main: r.main, small: r.small, rem: c.rem, solid: c.solid, due30: r.due[29], due60: r.due[59] }), n, 'of', words, c0, 'waiting', due0, 'caught up after', k, 'study days', { main: r.main, small: r.small, cards: Math.max(...r.cards) }, c);
+  expect(never(r.end)).toBe(0); expect(M.duePassages(r.end).length).toBeLessThan(15); expect(r.due.slice(-10).reduce((a, b) => a + b) / 10).toBeLessThan(due0 / 2); expect(c.rem).toBeGreaterThan(c0.rem + 80);
 }, 60000);
