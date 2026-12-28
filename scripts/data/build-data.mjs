@@ -138,7 +138,7 @@ const items = ranked.map((id, rank) => {
 if (badChoices.length) { console.error('Core meanings not found in the source:\n' + badChoices.join('\n')); process.exit(1); }
 
 // "heart, hearts" says the same thing twice: a second English meaning with the same stem is dropped.
-const stemEn = (x) => x.toLowerCase().split(' ').map((w) => w.replace(/(ies|es|s|ed|d|ing|e|y)$/, '')).join(' ');
+const stemEn = (x) => x.toLowerCase().split(' ').map((w) => (w.length > 3 ? w.replace(/(ies|es|s|ed|d|ing|e|y)$/, '') : w)).join(' ');
 for (const it of items) if (it.c?.en) { const seen = new Set(); it.c.en = it.c.en.split(', ').filter((x) => { const k = stemEn(x); return !seen.has(k) && seen.add(k); }).join(', '); }
 // The corpus splits some words by grammar role (قَبْل as noun and as time word). When the meaning is the same, it is one thing to learn:
 // al = index of the more frequent twin, whose progress counts for both.
@@ -146,6 +146,9 @@ const byBase = new Map();
 items.forEach((it, i) => { if (it.k !== 'l' || !it.c?.en) return; const b = it.id.slice(2).replace(/#.*$/, ''), g = byBase.get(b) || byBase.set(b, []).get(b);
   const twin = g.find((j) => { const A = new Set(items[j].c.en.split(', ').map(stemEn)); return it.c.en.split(', ').some((x) => A.has(stemEn(x))); });
   if (twin != null) it.al = twin; else g.push(i); });
+// hm: written the same as another item with a different meaning (مَا = what / not): it is always asked inside a verse.
+const byForm = new Map(); for (const it of items) if (it.al == null) byForm.set(it.ar, (byForm.get(it.ar) || 0) + 1);
+for (const it of items) if (byForm.get(it.ar) > 1) it.hm = 1;
 console.log('one meaning, two roles:', items.filter((x) => x.al != null).length, items.filter((x) => x.al != null && x.r < 400).map((x) => `${x.ar} ${x.id.split('#')[1] || x.pos}=${x.c.en}`).join(' | '));
 
 // ---------- Word timings ----------

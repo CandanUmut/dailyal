@@ -6,12 +6,22 @@ export const KEY = 'fahm-v1';
 export type Rec = { b: number; due: number; n: number; m?: number; p?: 1; f?: number; c?: 1 };
 /** A listened verse: times heard, last day, next day to hear again, listening-check results [ok, total]. */
 export type Heard = { n: number; last: number; due: number; ok: number; tot: number };
+/** What you remember of one word, part or phrase (v4). b: box (gap = INTERVALS[b]); f: day taught; l: last asked; n: times asked; m: misses; x: missed the last time. */
+export type Mem = { b: number; due: number; f: number; l: number; n: number; m: number; x?: 1 };
 export type State = {
   v: 1;
+  /** v3 records, kept as they were (never changed after the move to w). */
   r: Record<string, Rec>;
+  /** v4: one record per dictionary form / part / phrase. mig = 4 once v3 progress has been moved here. */
+  w: Record<string, Mem>;
+  mig: number;
+  /** New verses understood without help: s:v → [day, 1 right / 0 not, 1 heard / 0 read]. */
+  nv: Record<string, number[]>;
+  /** Day → [remembered, being learned], for the growth line. */
+  grow: Record<string, number[]>;
   heard: Record<string, Heard>;
-  day: { d: number; nw: number; done: number; heard: number; np?: number; hp?: number };
-  set: { newPerDay: number; theme: string; lang: string; reciter: string; en: number; tr?: number; speed?: number };
+  day: { d: number; nw: number; done: number; heard: number; np?: number; hp?: number; rv?: number; done4?: number };
+  set: { newPerDay: number; theme: string; lang: string; reciter: string; en: number; tr?: number; speed?: number; pace?: number; quiet?: number; gloss?: number };
   my: number[];
   /** Surah units (round 2): day the Meet step was done, day the surah was followed by ear. */
   units: Record<string, { meet?: number; follow?: number }>;
@@ -27,7 +37,7 @@ export type State = {
   updated: number;
 };
 export const MY_DEFAULT = [1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
-export const blank = (): State => ({ v: 1, r: {}, heard: {}, day: { d: 0, nw: 0, done: 0, heard: 0 }, set: { newPerDay: 8, theme: 'auto', lang: 'auto', reciter: 'Alafasy_128kbps', en: 32 }, my: MY_DEFAULT.slice(), units: {}, met: {}, lv: {}, lessonDays: {}, disc: {}, placed: 0, hist: {}, updated: 0 });
+export const blank = (): State => ({ v: 1, r: {}, w: {}, mig: 0, nv: {}, grow: {}, heard: {}, day: { d: 0, nw: 0, done: 0, heard: 0 }, set: { newPerDay: 8, theme: 'auto', lang: 'auto', reciter: 'Alafasy_128kbps', en: 32 }, my: MY_DEFAULT.slice(), units: {}, met: {}, lv: {}, lessonDays: {}, disc: {}, placed: 0, hist: {}, updated: 0 });
 export function normalize(s: unknown): State {
   const b = blank() as Record<string, unknown>;
   if (s && typeof s === 'object') for (const k in b) { const v = (s as Record<string, unknown>)[k]; if (v !== undefined && v !== null && typeof v === typeof b[k] && Array.isArray(v) === Array.isArray(b[k])) b[k] = k === 'set' ? { ...(b[k] as object), ...(v as object) } : v; }
@@ -42,6 +52,7 @@ export function save() {
 }
 export function rollDay() { const t = dayNum(); if (state.day.d !== t) state.day = { d: t, nw: 0, done: 0, heard: 0 }; }
 export function bump(i: number, k = 1) { const t = dayNum(), h = state.hist[t] || (state.hist[t] = [0, 0, 0, 0, 0, 0]); h[i] = (h[i] || 0) + k; }
-/** An item counts as known once it has been recalled at least once and is not currently missed. */
-/** Known = recalled correctly on a later day than first seen (the Phase 1 review found same-day grades flattered the numbers). */
-export const isKnown = (id: string) => { const r = state.r[id]; return !!r && r.b >= 1 && r.c === 1; };
+/** Remembered = answered right on two later days or more, and not missed since. Shown words, and one lucky answer after a long gap, do not count. */
+export const known = (m: Mem | undefined) => !!m && m.b >= 2 && !m.x && m.n - m.m >= 2;
+export const isKnown = (id: string) => known(state.w[id]);
+export const isMet = (id: string) => !!state.w[id];

@@ -22,7 +22,7 @@ export default function pwa() {
         const urls = [];
         for (const f of files) {
           const rel = path.relative(out, f).split(path.sep).join('/');
-          if (rel === 'sw.js' || rel === '.nojekyll' || rel.startsWith('data/s/')) continue;
+          if (rel === 'sw.js' || rel === '.nojekyll' || rel.startsWith('data/s/') || rel.startsWith('data/t/') || (/^data\/x\/(\d+)\.json$/.test(rel) && +rel.match(/(\d+)\.json$/)[1] >= 60)) { if (rel.startsWith('data/')) hash.update(rel).update(readFileSync(f)); continue; }
           hash.update(rel).update(readFileSync(f));
           urls.push(base + (rel.endsWith('index.html') ? rel.slice(0, -'index.html'.length) : rel));
         }
@@ -39,10 +39,16 @@ const V = ${JSON.stringify(version)}, SHELL = 'fahm-shell-' + V, ASSETS = 'fahm-
 const PRE = ${JSON.stringify(urls)};
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.startsWith('fahm-shell-') && k !== SHELL)).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+// Safari asks for sound in pieces (Range) and refuses a whole file as the answer.
+async function part(res, range) {
+  const m = /bytes=(\\d+)-(\\d*)/.exec(range || ''); if (!m) return res;
+  const b = await res.arrayBuffer(), a = +m[1], z = m[2] ? Math.min(+m[2], b.byteLength - 1) : b.byteLength - 1;
+  return new Response(b.slice(a, z + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Content-Range': 'bytes ' + a + '-' + z + '/' + b.byteLength, 'Content-Length': String(z - a + 1), 'Accept-Ranges': 'bytes' } });
+}
 self.addEventListener('fetch', (e) => {
   const r = e.request, url = new URL(r.url);
   // Recitation audio the learner chose to save (Settings): served from the 'fahm-audio' cache when present.
-  if (r.method === 'GET' && url.hostname === 'everyayah.com') { e.respondWith(caches.open('fahm-audio').then((c) => c.match(url.href)).then((hit) => hit || fetch(r))); return; }
+  if (r.method === 'GET' && url.hostname === 'everyayah.com') { e.respondWith(caches.open('fahm-audio').then((c) => c.match(url.href)).then((hit) => (hit ? part(hit, r.headers.get('range')) : fetch(r)))); return; }
   if (r.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
   if (url.pathname.includes('/_astro/')) { e.respondWith(caches.match(r).then((hit) => hit || fetch(r).then((res) => { const c = res.clone(); caches.open(ASSETS).then((x) => x.put(r, c)); return res; }))); return; }
   e.respondWith(fetch(r).then((res) => { if (res.ok) { const c = res.clone(); caches.open(SHELL).then((x) => x.put(r, c)); } return res; })

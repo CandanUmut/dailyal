@@ -15,9 +15,9 @@ import { u } from '../../../lib/url';
 </Base>
 <script>
   import { items, surah } from '../../../scripts/data';
-  import { meaning } from '../../../scripts/cardview';
+  import { meaning } from '../../../scripts/grammar';
   import { knownIdx } from '../../../scripts/coverage';
-  import { verseHtml } from '../../../scripts/verse';
+  import { verseLine } from '../../../scripts/verse';
   import { t, pick } from '../../../scripts/i18n';
   import { $, base, esc } from '../../../scripts/util';
   (async () => {
@@ -26,7 +26,7 @@ import { u } from '../../../lib/url';
     let h = '';
     for (const { x, i } of pr) {
       const [s, v, w] = x.ex[0].split(':').map(Number), V = (await surah(s))[v - 1], W = V.w[w - 1];
-      h += `<div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="ar" style="font-size:26px">${esc(x.ar)}</span><a style="display:inline-flex;align-items:center;min-height:48px" href="${base()}words/?id=${encodeURIComponent(x.id)}"><b>${esc(meaning(x))}</b></a></div><p class="note">${t('times', { n: x.n })} · ${t('rank', { r: x.r })}${k[i] ? ' · ✓' : ''}</p>${verseHtml(V, null, { mark: w - 1 })}<p class="ref">${s}:${v} · <span class="ar" style="font-size:18px">${esc(V.t[w - 1])}</span> = ${esc(pick(W[1], W[2]))}</p></div>`;
+      h += `<div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="ar" style="font-size:26px">${esc(x.ar)}</span><a style="display:inline-flex;align-items:center;min-height:48px" href="${base()}words/?id=${encodeURIComponent(x.id)}"><b>${esc(meaning(x))}</b></a></div><p class="note">${t('times', { n: x.n })} · ${t('rank', { r: x.r })}${k[i] ? ' · ✓' : ''}</p>${verseLine(s, V, { mark: w - 1 })}<p class="ref">${s}:${v} · <span class="ar" style="font-size:18px">${esc(V.t[w - 1])}</span> = ${esc(pick(W[1], W[2]))}</p></div>`;
     }
     $('#pron')!.innerHTML = h;
   })();

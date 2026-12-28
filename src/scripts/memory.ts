@@ -1,0 +1,73 @@
+// Memory (v4): one record per word, reviewed with growing gaps. Rules, and why, in docs/PLAN.md:
+//  - Reviews come before new words, at most CAP a day; the freshest and the most useful words first.
+//  - Right: the gap grows. Wrong: back two boxes, again tomorrow (and again in the same session, see session.ts).
+//  - New words slow down while many reviews are waiting, so the pile shrinks instead of growing.
+import { state, save, rollDay, bump, known, type Mem, type State } from './store';
+import type { Item } from './data';
+export const INTERVALS = [1, 2, 5, 12, 30, 75, 180, 300];
+export const CAP = 30;
+/** The gaps used before v4, to read the day of the last answer out of old records. */
+const OLD_GAPS = [1, 2, 4, 8, 16, 32, 64, 120];
+export const PACES = [3, 5, 7];
+export const pace = () => state.set.pace || 5;
+
+/** Moves v3 progress into state.w, once. tokItem gives the dictionary form taught at a place "s:v:i". Returns how many words were carried over. */
+export function migrate(st: State, tokItem: (s: number, v: number, i: number) => string | undefined, canon: (id: string) => string, day: number) {
+  if (st.mig === 4) return 0;
+  const put = (id: string, m: Mem, how: 'token' | 'met' | 'old') => {
+    id = canon(id); const old = st.w[id]; if (!old) { st.w[id] = m; from.set(id, how); return; }
+    // Two records for one word: the one answered more recently wins; the first day is the earlier one.
+    if (from.get(id) === 'token' && how !== 'token') return;
+    st.w[id] = { ...(m.l > old.l || (m.l === old.l && m.b > old.b) ? m : old), f: Math.min(m.f, old.f), n: old.n + m.n, m: old.m + m.m };
+  };
+  const from = new Map<string, string>();
+  for (const [k, r] of Object.entries(st.r)) if (k.startsWith('t:')) {
+    const [, s, v, i] = k.split(':').map(Number), id = tokItem(s, v, i); if (!id) continue;
+    const b = Math.min(r.b, INTERVALS.length - 1), l = Math.max(r.f ?? 0, r.due - (r.b === 0 ? 1 : OLD_GAPS[b]));
+    put(id, { b, due: r.due, f: r.f ?? Math.min(day, l), l, n: r.n, m: r.m || 0, ...(r.b === 0 && (r.m || 0) > 0 ? { x: 1 as const } : {}) }, 'token');
+  }
+  for (const [id, d] of Object.entries(st.met)) if (!st.w[canon(id)]) put(id, { b: 0, due: day, f: d, l: d, n: 1, m: 0 }, 'met');
+  // Words, parts and phrases from the older card decks and from "I already know this" (placement).
+  for (const [id, r] of Object.entries(st.r)) if (/^(l|p|pr|ph):/.test(id) && !from.has(canon(id))) {
+    const b = Math.min(r.b, INTERVALS.length - 1), l = Math.max(r.f ?? 0, r.due - (r.b === 0 ? 1 : OLD_GAPS[b]));
+    put(id, { b, due: r.due, f: r.f ?? l, l, n: r.n, m: r.m || 0, ...(r.b === 0 && (r.m || 0) > 0 ? { x: 1 as const } : {}) }, 'old');
+  }
+  st.mig = 4;
+  return Object.keys(st.w).length;
+}
+
+/** Words waiting today, in the order they are asked: yesterday's new words and misses first, then the most overdue and the most frequent. */
+export function dueList(byId: Map<string, Item>, day: number, st = state): string[] {
+  const out: [string, number][] = [];
+  for (const [id, m] of Object.entries(st.w)) {
+    if (m.due > day || m.l >= day) continue; const it = byId.get(id); if (!it) continue;
+    const fresh = m.b <= 1 && day - m.l <= 3 ? 10 : 0;
+    out.push([id, fresh + Math.min(3, (day - m.due) / INTERVALS[m.b]) + Math.log10(it.n + 1)]);
+  }
+  return out.sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+/** How many new words today: 1 to 3 while reviews pile up (chosen by simulation, test/days.test.ts), but never none. */
+export function budget(due: number, p = pace()) { const over = due - CAP; return Math.min(p, over > 20 ? 1 : over > 10 ? 2 : over > 0 ? 3 : p); }
+/** Weeks until the pile is gone, from the same simulation (151 waiting took about 7 weeks). */
+export const weeksLeft = (due: number) => Math.max(1, Math.round(due / 22));
+
+/** First answer to a word on a day. */
+export function answer(id: string, ok: boolean, day: number, st = state) {
+  const m = st.w[id]; if (!m) return;
+  if (ok) {
+    // Remembered after a long gap: jump to the gap you already managed (at most 3 boxes up).
+    const gap = day - m.l; let b = m.b + 1; while (b < m.b + 3 && b < INTERVALS.length - 1 && INTERVALS[b] <= gap && !m.x) b++;
+    b = Math.min(INTERVALS.length - 1, b);
+    st.w[id] = { b, due: day + INTERVALS[b], f: m.f, l: day, n: m.n + 1, m: m.m };
+  } else st.w[id] = { b: Math.max(0, m.b - 2), due: day + 1, f: m.f, l: day, n: m.n + 1, m: m.m + 1, x: 1 };
+}
+/** Same, on the live state: counts the answer and saves. early: asked before it was due (extra practice) — a right answer does not change the plan. */
+export function review(id: string, ok: boolean, day: number, early = false) {
+  rollDay(); if (!(early && ok)) answer(id, ok, day);
+  state.day.rv = (state.day.rv || 0) + 1; bump(0); if (!ok) bump(1); save();
+}
+export function learn(id: string, day: number, st = state) { if (!st.w[id]) st.w[id] = { b: 0, due: day + 1, f: day, l: day, n: 0, m: 0 }; }
+
+export const strength = (m: Mem | undefined) => (!m ? 0 : m.x || m.b < 1 ? 1 : !known(m) ? 2 : m.b < 4 ? 3 : 4);
+export function counts(st = state) { let rem = 0, learning = 0, solid = 0, phrases = 0; for (const [id, m] of Object.entries(st.w)) { if (id.startsWith('ph:')) { phrases++; continue; } if (known(m)) { rem++; if (m.b >= 4) solid++; } else learning++; } return { rem, learning, solid, phrases }; }
+export function right7(day: number) { let a = 0, m = 0; for (let d = day - 6; d <= day; d++) { const h = state.hist[d]; if (h) { a += h[0] || 0; m += h[1] || 0; } } return { a, r: a ? (a - m) / a : 0 }; }

@@ -1,7 +1,7 @@
 // Loads the generated data files (public/data/, built by scripts/data/build-data.mjs). Cached per page.
 import { base } from './util';
 
-export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; ex30?: string[] };
+export type Item = { id: string; k: 'l' | 'p' | 'pr' | 'ph'; len?: number; n: number; r: number; ar: string; root?: string | null; pos: string; person?: string; gl?: { tr: string | null; en: string | null; pure: boolean }; senses?: { tr: [string, number][]; en: [string, number][] }; ex: string[]; c?: { en: string; tr: string }; al?: number; hm?: 1 };
 export type Surah = { n: number; ar: string; tname: string; en: string; tr: string; trMean: string | null; enMean: string | null; ayas: number; type: string; order: number; rukus: number; start: number };
 /** A word in a verse: [item indexes, Turkish meaning here, English meaning here, root, grammar: 'ASPECT|PERSON|PASSIVE' for verbs, else the part of speech] */
 /** [5], when present: a review flag on the Turkish meaning of this place (shifted | voice | person | wrong). */
@@ -11,11 +11,25 @@ export type Verse = { n: number; b: 0 | 1; bt?: string; t: string[]; w: Word[]; 
 /** tw: Turkish words derived from this root, as listed by Açık Kuran ('Türkçe'ye girmiş türevler'). */
 export type Root = { ar: string; n: number; items: number[]; akCount?: number; mean?: 1; tw?: string };
 
+/** A place to teach or ask a word: verse words t (from word a on, if the verse is long), meanings under them g [en, tr], translations when the whole verse is shown
+ *  (en Sahih, r Abdel Haleem, tr Diyanet), and c: [start, end] of the word in ms for the four reciters. */
+export type Place = { s: number; v: number; w: number; n: number; a?: number; t: string[]; g: [string | null, string | null][]; en?: string | null; tr?: string | null; r?: string | null; c?: number[] };
+
 const cache: Record<string, Promise<unknown>> = {};
 const load = <T>(f: string): Promise<T> => (cache[f] ||= fetch(base() + 'data/' + f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); })) as Promise<T>;
 export const items = () => load<Item[]>('items.json');
+const tidy = (g: string) => g.replace(/[()[\]]/g, '');
 /** Phrases: the most repeated runs of words (built from Tanzil), shaped like items so the review deck can use them. */
-export const phrases = () => load<{ id: string; ar: string; n: number; len: number; at: string[]; gl: { tr: string; en: string } | null }[]>('phrases.json').then((ps) => ps.map((p, i) => ({ id: p.id, k: 'ph' as const, n: p.n, r: i + 1, ar: p.ar, pos: 'PH', len: p.len, gl: p.gl ? { ...p.gl, pure: false } : undefined, ex: p.at })));
+export const phrases = () => load<{ id: string; ar: string; n: number; len: number; at: string[]; gl: { tr: string; en: string } | null }[]>('phrases.json').then((ps) => ps.map((p, i) => ({ id: p.id, k: 'ph' as const, n: p.n, r: i + 1, ar: p.ar, pos: 'PH', len: p.len, gl: p.gl ? { ...p.gl, pure: false } : undefined, c: p.gl ? { en: tidy(p.gl.en), tr: tidy(p.gl.tr) } : undefined, ex: p.at })));
+export const places = async (it: Item): Promise<Place[]> => (it.k === 'ph' ? phrasePlaces(it) : (await load<Record<string, Place[]>>(`x/${Math.floor((it.r - 1) / 25)}.json`))[it.r - 1] || []);
+export const times = (rec: string, s: number) => load<number[][]>(`t/${rec}/${s}.json`);
+async function phrasePlaces(it: Item): Promise<Place[]> {
+  const out: Place[] = [];
+  for (const ref of it.ex) { const [s, v, w] = ref.split(':').map(Number), V = (await surah(s))[v - 1], n = V.t.length, a = n > 18 ? Math.max(0, Math.min(w - 4, n - 14)) : 0, z = n > 18 ? Math.min(n, a + 14) : n; out.push({ s, v, w: w - 1, n, ...(z - a < n ? { a } : {}), t: V.t.slice(a, z), g: V.w.slice(a, z).map((x) => [x[2], x[1]]), ...(z - a === n ? { en: V.en, tr: V.tr, r: V.e113 } : {}) }); }
+  return out;
+}
+/** A verse of the surah you are studying, as a place. */
+export const placeOf = (s: number, V: Verse, w: number): Place => ({ s, v: V.n, w, n: V.t.length, t: V.t, g: V.w.map((x) => [x[2], x[1]]), en: V.en, tr: V.tr, r: V.e113 });
 export const surahs = () => load<Surah[]>('surahs.json');
 export const vreq = () => load<number[][][]>('vreq.json');
 export const surah = (n: number) => load<Verse[]>(`s/${n}.json`);
@@ -24,7 +38,9 @@ export const rootMeans = () => load<Record<string, { tr: string | null; en: stri
 export const translationsEn = (id: number) => (id === 32 ? null : load<Record<string, string>>(`en-${id}.json`));
 
 let byId: Map<string, Item> | null = null;
-export async function itemById() { if (!byId) byId = new Map((await items()).map((x) => [x.id, x])); return byId; }
+export async function itemById() { if (!byId) byId = new Map([...(await items()), ...(await phrases())].map((x) => [x.id, x])); return byId; }
+/** One word can be listed under two grammar roles; progress is kept on the more frequent one. */
+export const canonOf = (all: Item[], x: Item) => (x.al != null ? all[x.al] : x);
 
 /** Global verse index (0-based) from surah and verse, using Tanzil's surah start offsets. */
 export async function vIndex(s: number, v: number) { return (await surahs())[s - 1].start + v - 1; }

@@ -6,15 +6,15 @@
 //  4. Its family: other words from the same root.
 // Everything shown is sourced; nothing is written by us. The Quran text is shown unchanged.
 import { state, save, MY_DEFAULT } from './store';
-import { surah, surahs, items, roots, rootMeans, vreq, type Verse } from './data';
+import { surah, surahs, items, roots, rootMeans, vreq, canonOf, type Verse } from './data';
 import { knownIdx } from './coverage';
-import { verseHtml, playBtn, toggle } from './verse';
-import { meaning, grammarLabel, roleLabel } from './cardview';
+import { verseLine, playBtn, toggle } from './verse';
+import { meaning, grammarLabel, roleLabel } from './grammar';
 import { trText, trName } from './trans';
-import { place } from './srs';
-import { badge } from './chrome';
+import { learn } from './memory';
+import { stop } from './audio';
 import { t, pick, lang, enRef, stemKey, placeFlag, quizGloss } from './i18n';
-import { esc, base, toast, $ } from './util';
+import { esc, base, toast, dayNum, $ } from './util';
 
 type Use = { s: number; v: number; w: number; gloss: string; V: Verse };
 
@@ -62,7 +62,8 @@ export async function openWordSheet(s: number, v: number, i: number) {
     const R = lemma.root ? rs[lemma.root] : null, m = lemma.root ? rm[lemma.root] : null;
     h += `<div class="layer"><div class="lh">${t('shDict')}</div><p><a class="wlink ar" style="font-size:30px" href="${base()}words/?id=${encodeURIComponent(lemma.id)}">${esc(lemma.ar)}</a> <span class="note">${esc(roleLabel(lemma))} · ${t('times', { n: lemma.n })}${k[lix] ? ' · ✓' : ''}</span></p>`;
     if (m && pick(m.tr, m.en)) { const fp = firstSense(pick(m.tr, m.en)); h += `<p class="lh2">${t('shRootMean')} <span class="ar" style="font-size:20px">${esc(R!.ar)}</span></p><p class="root-mean" data-full="${esc(pick(m.tr, m.en))}">${esc(fp.short)}</p>${fp.more ? `<button class="linkbtn" data-a="sh-more">${t('shMore')}</button>` : ''}<p class="src">${t('shRootSrc')}</p>`; }
-    if (!state.r[lemma.id]) h += `<div class="stackb"><button class="btn quiet" data-a="sh-learn" data-id="${esc(lemma.id)}">${t('addWord')}</button></div>`;
+    const cid = canonOf(all, lemma).id;
+    if (!state.w[cid] && lemma.c) h += `<div class="stackb"><button class="btn quiet" data-a="sh-learn" data-id="${esc(cid)}">${t('wpAdd')}</button></div>`;
     h += `</div><div class="layer" id="sh-uses"><div class="lh">${t('shOther')}</div><p class="note">…</p></div>`;
     if (R && R.items.length > 1) h += `<div class="layer"><div class="lh">${t('shFamily', { n: R.items.length })}</div><div class="chips">${R.items.filter((x) => x !== lix).slice(0, 8).map((x) => `<a class="chip" href="${base()}words/?id=${encodeURIComponent(all[x].id)}"><span class="ar" style="font-size:20px">${esc(all[x].ar)}</span>&nbsp;<span class="note">${esc((meaning(all[x]) || '').split(',')[0])}</span></a>`).join('')}</div><p><a class="lnk" href="${base()}library/roots/?r=${encodeURIComponent(lemma.root!)}">${t('shRootPage')}</a></p></div>`;
   }
@@ -70,7 +71,7 @@ export async function openWordSheet(s: number, v: number, i: number) {
   if (lix >= 0) {
     const uses = await otherUses(lix, { s, v, gloss: pick(w[1], w[2]) });
     const el = $('#sh-uses'); if (!el) return;
-    el.innerHTML = `<div class="lh">${t('shOther')}</div>` + (uses.length ? `<p class="note">${t('shOtherSub')}</p>` + uses.map((u) => `<div class="use">${verseHtml(u.V, null, { mark: u.w })}<p><b>${esc(u.gloss)}</b> <span class="ref">${u.s}:${u.v}</span></p><p class="tl note">${esc(trText(u.V))}</p><div class="row" style="justify-content:flex-end;gap:8px">${playBtn(u.s, u.v, t('play'), 'sm')}<a class="btn quiet" href="${base()}listen/?v=${u.s}:${u.v}">${t('listen')}</a></div></div>`).join('') + `<p class="src">${t('srcAk')} · ${esc(trName())}</p>` : `<p class="note">${t(lemma!.n > 1 ? 'shSame' : 'shOnly')}</p>`);
+    el.innerHTML = `<div class="lh">${t('shOther')}</div>` + (uses.length ? `<p class="note">${t('shOtherSub')}</p>` + uses.map((u) => `<div class="use">${verseLine(u.s, u.V, { mark: u.w })}<p><b>${esc(u.gloss)}</b> <span class="ref">${u.s}:${u.v}</span></p><p class="tl note">${esc(trText(u.V))}</p><div class="row" style="justify-content:flex-end;gap:8px">${playBtn(u.s, u.v, t('play'))}</div></div>`).join('') + `<p class="src">${t('srcAk')} · ${esc(trName())}</p>` : `<p class="note">${t(lemma!.n > 1 ? 'shSame' : 'shOnly')}</p>`);
   }
 }
 
@@ -84,7 +85,7 @@ function show(inner: string) {
   document.body.appendChild(wrap); document.body.classList.add('noscroll');
   (wrap.querySelector('.sheet-x') as HTMLElement).focus();
 }
-export function close() { const s = $('#sheet'); if (s) { s.remove(); document.body.classList.remove('noscroll'); lastFocus?.focus?.(); } }
+export function close() { const s = $('#sheet'); if (s) { stop(); s.remove(); document.body.classList.remove('noscroll'); lastFocus?.focus?.(); } }
 
 // Clicks inside the sheet never reach the page's own handlers (links still work).
 document.addEventListener('click', (e) => {
@@ -94,7 +95,7 @@ document.addEventListener('click', (e) => {
   const a = b.dataset.a!;
   if (a === 'sh-close') close();
   else if (a === 'sh-more') { const p = b.previousElementSibling as HTMLElement; p.textContent = p.dataset.full || ''; b.remove(); }
-  else if (a === 'sh-learn') { place(b.dataset.id!, false); save(); badge(); toast(t('added')); b.remove(); }
+  else if (a === 'sh-learn') { learn(b.dataset.id!, dayNum()); save(); toast(t('wpAdded')); b.remove(); }
   else if (a === 'play') toggle(b);
 }, true);
 document.addEventListener('keydown', (e) => {

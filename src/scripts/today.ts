@@ -1,37 +1,39 @@
-// Today (v3, after Umut's feedback): where you are, and one button for today's lesson. Nothing else competes.
-import { state } from './store';
-import { surahs, surah } from './data';
-import { nextLesson, course, doneToday, lessonsDays, learnedCount, discover, markDiscover } from './lesson';
-import { t, lang } from './i18n';
+// Today: one card with today's study and one button. Under it, what you know, in plain numbers.
+import { state, save, rollDay } from './store';
+import { surahs, itemById } from './data';
+import { ready, BACKUP } from './progress';
+import { dueList, budget, counts, weeksLeft, CAP } from './memory';
+import { nextVerses, newVerses } from './plan';
+import { saved } from './session';
+import { t, lang, num } from './i18n';
 import { $, base, esc, dayNum } from './util';
 
 (async () => {
-  const [ss, L, order] = await Promise.all([surahs(), nextLesson(), course()]);
-  const name = (n: number) => esc(lang() === 'tr' ? ss[n - 1].tr : ss[n - 1].tname);
-  const days = lessonsDays(), today = doneToday();
-  let h = `<span class="eyebrow">${new Date().toLocaleDateString(lang() === 'tr' ? 'tr-TR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}${days ? ` · ${t('tdDay', { n: days + (today ? 0 : 1) })}` : ''}</span>`;
-  if (!days) h += `<h1 class="h1">${t('tdWelcomeT')}</h1><div class="welcome"><p>${t('tdWelcome1')}</p><ol><li>${t('tdWelcome2')}</li><li>${t('tdWelcome3')}</li><li>${t('tdWelcome4')}</li></ol><p class="note" style="margin-top:8px">${t('tdWelcome5')}</p></div>`;
-  if (!L) { $('#today')!.innerHTML = h + `<h1 class="h1">${t('lsAllDone')}</h1>`; return; }
-  const S = ss[L.s - 1], doneV = Object.keys(state.lv).filter((k) => k.startsWith(`${L.s}:`)).length;
-  h += `<article class="unit sec"><div class="unitar" lang="ar">${esc(S.ar)}</div><p class="unitname">${name(L.s)} · ${esc(lang() === 'tr' ? S.trMean || '' : S.enMean || S.en)}</p>`;
-  h += `<div class="bar" role="img" aria-label="${t('tdVerses', { k: doneV, n: S.ayas })}"><span style="width:${(100 * doneV) / S.ayas}%"></span></div><p class="note" style="text-align:center">${t('tdVerses', { k: doneV, n: S.ayas })}</p>`;
-  if (today) {
-    h += `<p class="ok" style="text-align:center;margin-top:10px"><b>${t('tdDoneToday')}</b></p><p class="note" style="text-align:center">${t('tdTomorrow', { name: name(L.s), v: L.verses[0] })}</p>`;
-    h += `<div class="stackb"><a class="btn quiet" href="${base()}lesson/">${t('tdOneMore')}</a></div>`;
+  const moved = await ready(); rollDay();
+  const [ss, byId, V] = await Promise.all([surahs(), itemById(), nextVerses()]), day = dayNum();
+  if (moved) try { sessionStorage.setItem('fahm-moved', String(moved)); } catch { /* private mode */ }
+  const due = dueList(byId, day), room = Math.min(due.length, Math.max(0, CAP - (state.day.rv || 0))), c = counts(), N = budget(due.length), days = Object.keys(state.lessonDays).length;
+  const done = !!state.lessonDays[day], left = saved(), fresh = !days && !c.rem && !c.learning;
+  const L = lang() === 'tr', date = new Date().toLocaleDateString(L ? 'tr-TR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  let h = `<p class="eyebrow">${date}${days ? ` · ${t('tDay', { n: days + (done ? 0 : 1) })}` : ''}</p>`;
+  let mv = ''; try { mv = sessionStorage.getItem('fahm-moved') || ''; } catch { /* private mode */ }
+  if (mv) h += `<section class="moved" id="moved"><h2 class="h2">${t('movedT')}</h2><p>${t('movedS', { n: num(+mv) })}</p><button class="btn" data-moved>${t('ok')}</button></section>`;
+  if (done) {
+    h += `<section class="hero"><p class="hk">${t('tPlan')}</p><h1 class="ht">${t('tDoneT')}</h1><p class="hs">${t('tDoneS')}</p></section><h2 class="sh sec">${t('tMoreT')}</h2><ul class="list">${[['ear', 'wEar', 'wEarS'], ['review', 'wRev', due.length ? 'wRevS' : 'wRevS0'], ['verses', 'wNv', 'wNvS']].map(([m, a, b]) => `<li><a href="${base()}lesson/?m=${m}"><span class="gr"><b>${t(a as 'wEar')}</b><span class="note">${t(b as 'wEarS', { n: due.length })}</span></span><span class="go">›</span></a></li>`).join('')}</ul>`;
   } else {
-    h += `<p style="text-align:center;margin-top:10px">${t('tdNext', { v: L.verses.length > 1 ? `${L.verses[0]}–${L.verses[L.verses.length - 1]}` : L.verses[0] })}${L.teach.length ? ` · ${t('tdNewWords', { n: L.teach.length })}` : ''}</p>`;
-    h += `<div class="stackb"><a class="btn pri big" href="${base()}lesson/">${t('tdStart')}</a></div><p class="note" style="text-align:center">${t('tdTime')}</p>`;
+    const nv = c.learning + c.rem > 12 ? (await newVerses(1)).length : 0, rows: string[] = [];
+    if (room) rows.push(t('tRevN', { n: room }));
+    if (V) { const S = ss[V.s - 1], a = V.vs[0].n, b = V.vs[V.vs.length - 1].n; rows.push(`${esc(L ? S.tr : S.tname)} ${a === b ? a : `${a}–${b}`} <span class="ar">${esc(S.ar)}</span>`); rows.push(N === 1 ? t('tNewN1') : t('tNewN', { n: N })); }
+    if (nv) rows.push(t('tNvN'));
+    const min = Math.max(4, Math.round(room * 0.18 + N * 0.7 + (V?.vs.length || 0) * 1.1 + nv * 0.8));
+    h += `<section class="hero">${fresh ? `<h1 class="ht">${t('tWelcomeT')}</h1><p class="hs">${t('tWelcome')}</p><ul class="plan">${['tW1', 'tW2', 'tW3'].map((k) => `<li>${t(k as 'tW1')}</li>`).join('')}</ul>` : `<h1 class="hk">${t('tPlan')}</h1><ul class="plan big">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`}<a class="btn gold big" href="${base()}lesson/">${left ? t('tCont') : t('tStart')}</a><p class="hm">${t('tMin', { n: min })}</p></section>`;
+    const over = due.length - CAP; if (over > 5) h += `<p class="help">${t('tCatch', { n: due.length, c: CAP, d: weeksLeft(due.length) })}</p>`;
   }
-  h += '</article>';
-  if (days) h += `<p class="note sec" style="text-align:center">${t('tdLearned', { w: learnedCount(), v: Object.keys(state.lv).length })}</p>`;
-  // One thing to discover, tied to your words (never more than one).
-  const d = days ? await discover() : null;
-  if (d) h += `<a class="discover sec" href="${base()}${d.href}" data-disc="${esc(d.key)}"><span class="lh">${t('dcTitle')}</span><b>${esc(d.title)}</b><span class="note">${esc(d.sub)}</span></a>`;
-  // The course, briefly: where you are among the surahs.
-  const idx = order.indexOf(L.s), around = order.slice(Math.max(0, idx - 1), idx + 4);
-  h += `<div class="thread sec">${await Promise.all(around.map(async (n) => { const vs = await surah(n), dv = vs.filter((v) => state.lv[`${n}:${v.n}`]).length, k = dv === vs.length ? 'full' : dv ? 'half' : ''; return `<div class="bead ${k}"><i></i><div><b>${name(n)}</b> <span class="ar" style="font-size:19px">${esc(ss[n - 1].ar)}</span><span class="note" style="display:block">${t('tdVerses', { k: dv, n: vs.length })}</span></div></div>`; })).then((x) => x.join(''))}</div>`;
-  h += `<p class="cap">${t('tdCourse')}</p>`;
+  if (!fresh) {
+    const nvs = Object.values(state.nv), tot = c.rem + c.learning;
+    h += `<section class="sec"><h2 class="sh">${t('tKnowT')}</h2><div class="know"><div class="kbar" aria-hidden="true"><i style="width:${tot ? (100 * c.rem) / tot : 0}%"></i></div><p class="kl"><span><b>${num(c.rem)}</b> ${t('tRem')}</span><span><b>${num(c.learning)}</b> ${t('tLearning')}</span></p><p class="note">${nvs.length ? t('tNvStat', { ok: nvs.filter((x) => x[1]).length, n: nvs.length }) : t('tNvNone')}</p><a class="lnk" href="${base()}you/">${t('tMore')} ›</a></div></section>`;
+  }
   $('#today')!.innerHTML = h;
-  document.querySelector<HTMLElement>('[data-disc]')?.addEventListener('click', (e) => markDiscover((e.currentTarget as HTMLElement).dataset.disc!));
-  void dayNum;
+  $('[data-moved]')?.addEventListener('click', () => { try { sessionStorage.removeItem('fahm-moved'); } catch { /* private mode */ } $('#moved')?.remove(); });
+  void BACKUP; void save;
 })();

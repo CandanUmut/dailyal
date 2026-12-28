@@ -2,12 +2,12 @@
 import Base from '../../layouts/Base.astro';
 ---
 <Base title="Search" tab="quran">
-  <div id="search"><label for="q" class="eyebrow" id="ql"></label><input id="q" type="search" autocomplete="off" style="width:100%;min-height:52px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--rule-strong);background:var(--card);color:var(--ink);margin-top:6px"><div id="res" aria-live="polite"></div></div>
+  <div id="search"><label for="q" class="eyebrow" id="ql"></label><input id="q" type="search" autocomplete="off"><div id="res" aria-live="polite"></div></div>
 </Base>
 <script>
   // Search (Phase 4): dictionary forms and their meanings, surah names, and verse references like 2:255. Runs offline.
   import { items, surahs, roots } from '../../scripts/data';
-  import { meaning } from '../../scripts/cardview';
+  import { meaning } from '../../scripts/grammar';
   import { t, lang } from '../../scripts/i18n';
   import { $, base, esc } from '../../scripts/util';
   const bare = (s: string) => s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي');
@@ -27,7 +27,7 @@ import Base from '../../layouts/Base.astro';
       q = q.trim(); if (!q) { $('#res')!.innerHTML = ''; return; }
       let h = '';
       const ref = /^(\d{1,3})\s*[:.]\s*(\d{1,3})$/.exec(q);
-      if (ref && ss[+ref[1] - 1] && +ref[2] <= ss[+ref[1] - 1].ayas) h += `<ul class="list sec"><li><a href="${base()}listen/?v=${+ref[1]}:${+ref[2]}"><b>${t('sVerse')} ${+ref[1]}:${+ref[2]}</b><span class="go" style="margin-left:auto">›</span></a></li></ul>`;
+      if (ref && ss[+ref[1] - 1] && +ref[2] <= ss[+ref[1] - 1].ayas) h += `<ul class="list sec"><li><a href="${base()}surahs/read/?n=${+ref[1]}&v=${+ref[2]}"><b>${t('sVerse')} ${+ref[1]}:${+ref[2]}</b><span class="go" style="margin-left:auto">›</span></a></li></ul>`;
       const isAr = /[؀-ۿ]/.test(q), qb = bare(q), ql = low(q);
       const st = isAr ? stems(qb) : [], rootHits = new Set(st.map((s) => rootIdx.get(s)).filter(Boolean) as string[]), ts = tstem(ql);
       const words = all.filter((x) => x.k !== 'ph' && (isAr ? bare(x.ar).includes(qb) || st.some((s) => s.length >= 3 && bare(x.ar) === s) || (x.root != null && rootHits.has(x.root)) : [ts, soft(ts)].some((q2) => low(meaning(x)).includes(q2) || (x.senses && [...x.senses.tr, ...x.senses.en].some(([g]) => low(g).includes(q2)))))).sort((a, b) => Number(isAr && bare(b.ar) === qb) - Number(isAr && bare(a.ar) === qb)).slice(0, 30);

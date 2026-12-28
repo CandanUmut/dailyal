@@ -1,0 +1,42 @@
+// Builds one question about a word you were taught. The way of asking changes as the word gets stronger:
+//  read (see the word) → ear (hear only this word, cut from the recitation) → recall (in another verse, think before the choices) → reverse (meaning to Arabic).
+import { state } from './store';
+import { items, itemById, places, canonOf, type Item, type Place } from './data';
+import { lang } from './i18n';
+import { shuffle } from './util';
+export type Mode = 'read' | 'ear' | 'recall' | 'reverse';
+export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1 };
+export const mean = (x: Item) => (x.c ? (lang() === 'tr' ? x.c.tr || x.c.en : x.c.en || x.c.tr) : '');
+/** The Arabic shown on a card: for pronouns the attached form, which is what you hear most. */
+export const face = (x: Item) => x.ar;
+const RUNG: Mode[] = ['read', 'ear', 'recall', 'ear', 'reverse', 'ear', 'recall', 'ear'];
+const kindOf = (x: Item) => (x.k !== 'l' ? x.k : x.id.includes('#') ? 'fn' : x.pos === 'V' ? 'v' : x.pos === 'PN' ? 'pn' : 'n');
+const words = (g: string) => g.toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^\p{L}']+/u).filter((w) => w.length > 2 && !/^(the|and|for|ile|bir|you|not)$/.test(w)).map((w) => w.slice(0, 5));
+/** Meanings that could also be right are never offered as wrong choices. */
+const clash = (x: Item, y: Item) => { const A = new Set(words(mean(x))), sens = (lang() === 'tr' ? x.senses?.tr : x.senses?.en)?.flatMap(([g]) => words(g)) || []; sens.forEach((w) => A.add(w)); return mean(x) === mean(y) || words(mean(y)).some((w) => A.has(w)); };
+
+async function wrong(x: Item, n: number): Promise<Item[]> {
+  const all = await items(), byId = await itemById(), k = kindOf(x);
+  // Choices come first from words you are learning (you must tell them apart), then from words about as frequent.
+  const mine = shuffle(Object.keys(state.w).map((id) => byId.get(id)).filter((y): y is Item => !!y && kindOf(y) === k));
+  const r0 = Math.max(0, (x.k === 'ph' ? 0 : x.r) - 60), near = x.k === 'ph' ? shuffle([...byId.values()].filter((y) => y.k === 'ph').slice(0, 60)) : shuffle(all.slice(r0, r0 + 220).filter((y) => kindOf(y) === k));
+  const any = shuffle(all.slice(0, 200).filter((y) => y.k === (x.k === 'ph' ? 'l' : x.k)));
+  const out: Item[] = [];
+  for (const y of [...mine, ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || y.al != null || !mean(y) || y.ar === x.ar || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
+  return out;
+}
+export const listening = () => state.set.quiet !== dayQuiet();
+const dayQuiet = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+export const setQuiet = (on: boolean) => { state.set.quiet = on ? dayQuiet() : 0; };
+
+export async function makeQ(id: string, o: { mode?: Mode; place?: Place; first?: boolean; again?: boolean; salt?: number } = {}): Promise<Q | null> {
+  const x0 = (await itemById()).get(id); if (!x0) return null;
+  const x = x0.k === 'ph' ? x0 : canonOf(await items(), x0), ps = await places(x); if (!ps.length || !mean(x)) return null;
+  const m = state.w[id], b = m?.b || 0, i = ((m?.n || 0) + (o.salt || 0)) % ps.length;
+  let mode = o.mode || RUNG[Math.min(b, RUNG.length - 1)], p = o.place || ps[i];
+  if (mode === 'ear' && (x.k === 'p' || x.k === 'pr' || x.hm || !listening() || (x.k === 'l' && !p.c && !o.place))) mode = b >= 3 ? 'reverse' : 'recall';
+  if (mode === 'reverse' && (x.hm || x.k !== 'l')) mode = 'recall';
+  if (mode === 'read' && (x.hm || x.k !== 'l') && x.k !== 'ph') mode = 'recall';
+  const w = await wrong(x, 3), val = (y: Item) => (mode === 'reverse' ? face(y) : mean(y));
+  return { id, mode, p, right: val(x), opts: shuffle([val(x), ...w.map(val)]), ...(o.first ? { first: 1 } : {}), ...(o.again ? { again: 1 } : {}) };
+}

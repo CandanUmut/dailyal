@@ -2,8 +2,8 @@
 import { palettes } from '../src/styles/palettes.mjs';
 const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const text = ['ink', 'ink-soft', 'faint', 'rubric', 'known', 'missed', 'effort'];
-const pairs = [['on-rubric', 'rubric'], ['ink', 'mark'], ['ink', 'rubric-soft'], ['known', 'known-soft'], ['missed', 'missed-soft'], ['effort', 'effort-soft'], ['ink', 'sunk']];
+const text = ['ink', 'ink-soft', 'faint', 'accent', 'known', 'missed'];
+const pairs = [['on-accent', 'accent'], ['on-pri', 'pri'], ['on-gold', 'gold'], ['on-tablet', 'tablet'], ['tablet-soft', 'tablet'], ['gold', 'tablet'], ['ink', 'accent-soft'], ['ink', 'known-soft'], ['ink', 'missed-soft'], ['known', 'known-soft'], ['missed', 'missed-soft'], ['ink-soft', 'known-soft'], ['ink-soft', 'missed-soft'], ['ink', 'sunk']];
 let failed = 0;
 for (const [name, p] of Object.entries(palettes)) {
   const rows = [];

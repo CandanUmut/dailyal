@@ -1,5 +1,6 @@
 // UI strings in English and Turkish. Language: the setting, else the device language (Turkish device -> Turkish, else English).
 import { state } from './store';
+import { P } from './strings';
 export type Lang = 'en' | 'tr';
 export const lang = (): Lang => (state.set.lang === 'tr' || state.set.lang === 'en' ? state.set.lang : (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const S = {
@@ -52,10 +53,10 @@ const S = {
     rootsSub: 'Kökü aynı olan kelimeler bir arada. Bir kökü öğrenmek bütün bir aileyi açar.', family: "Bu kökten {n} kelime, Kur'an'da {c} kez", rootMean: 'Kökün anlamı (Açık Kuran)',
   },
 } as const;
-export type Key = keyof typeof S.en;
+export type Key = keyof typeof S.en | keyof typeof P;
 /** Numbers in the reader's language: 73.6 / 73,6 and 6,236 / 6.236. */
 export const num = (n: number, d = 0) => n.toLocaleString(lang() === 'tr' ? 'tr-TR' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
-export const t = (k: Key, v: Record<string, string | number> = {}) => (S[lang()][k] as string).replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? ''));
+export const t = (k: Key, v: Record<string, string | number> = {}) => ((k in P ? P[k as keyof typeof P][lang() === 'tr' ? 1 : 0] : S[lang()][k as keyof typeof S.en]) as string).replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? ''));
 /** The word meaning in the reader's language, falling back to the other one. */
 /** In Turkish mode an English fallback is labelled, so it is never mistaken for a Turkish meaning. */
 /** The meaning in the reader's language only (round-2 review: no English shown as a Turkish meaning). */
