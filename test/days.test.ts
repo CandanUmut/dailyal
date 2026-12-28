@@ -6,7 +6,7 @@ import { setup, goto, rng } from './fake';
 setup();
 const D0 = 20600;
 let M: any, OLD4 = '';
-beforeAll(async () => { goto(D0); const store = await import('../src/scripts/store'); M = { ...store, ...(await import('../src/scripts/memory')), ...(await import('../src/scripts/build')), ...(await import('../src/scripts/data')), ...(await import('../src/scripts/progress')), ...(await import('../src/scripts/coverage')) }; Object.defineProperty(M, 'state', { get: () => store.state }); });
+beforeAll(async () => { goto(D0); const store = await import('../src/scripts/store'); M = { ...store, ...(await import('../src/scripts/memory')), ...(await import('../src/scripts/build')), ...(await import('../src/scripts/ask')), ...(await import('../src/scripts/data')), ...(await import('../src/scripts/progress')), ...(await import('../src/scripts/coverage')) }; Object.defineProperty(M, 'state', { get: () => store.state }); });
 
 /** A learner whose memory fades: the chance of a right answer falls with the time since the last look, and more slowly after each right answer. */
 async function live(days: number, first: number, skip: number, seed: number, log = false, /** chance of the second lesson */ two = 1) {
@@ -17,6 +17,8 @@ async function live(days: number, first: number, skip: number, seed: number, log
     if (R() < skip) continue; goto(d); M.rollDay();
     out.due.push(M.dueList(byId, d).length); const news: string[] = [];
     for (let L = 0; L < M.DAILY; L++) { if (L && R() >= two) break; const plan = await M.planLesson(d); out.min = [...(out.min || []), plan.min]; const S = await M.buildDay(); let n = 0;
+    // Different exercises: never more than two of the same look in a row in the lesson as it was made.
+    { const l = S.cards.map((c: any) => (c.k === 'q' ? M.look(c.q) : c.k)); let run = 1; out.looks ||= {}; out.kinds = [...(out.kinds || []), new Set(l.filter((x: string) => !['word', 'verse', 'forms'].includes(x))).size]; l.forEach((x: string, i: number) => { out.looks[x] = (out.looks[x] || 0) + 1; run = i && l[i - 1] === x ? run + 1 : 1; if (run > 2 && S.cards[i].k === 'q') out.rows = [...(out.rows || []), x]; }); }
     for (S.i = 0; S.i < S.cards.length; S.i++) {
       const c = S.cards[S.i]; n++;
       if (c.k === 'verse') { st().lv[`${c.s}:${c.v}`] = d; if (c.last) out.fresh = (out.fresh || 0) + 1; } if (c.k === 'who') out.who = (out.who || 0) + 1;
@@ -25,10 +27,12 @@ async function live(days: number, first: number, skip: number, seed: number, log
       if (c.k === 'q') {
         expect(c.q.p.t.length).toBeGreaterThan(0); expect(new Set(c.q.opts).size).toBe(4); expect(c.q.opts).toContain(c.q.right);
         const m = st().w[c.q.id], h = half.get(c.q.id) || 1.5, pr = c.q.first || c.q.again ? 0.92 : Math.max(0.25, 0.25 + 0.75 * 2 ** (-(d - m.l) / h)), ok = R() < pr; if (!c.q.first && !c.q.again) { out.rv = (out.rv || 0) + 1; if (ok) out.rt = (out.rt || 0) + 1; }
+        if (c.q.os) { expect(Object.keys(c.q.os).sort()).toEqual([...c.q.opts].sort()); expect(c.q.p.t[c.q.p.w - (c.q.p.a || 0)]).toBe(c.q.right); if (c.q.mode === 'gap') expect(c.q.p.t.filter((t: string) => c.q.opts.includes(t))).toEqual([c.q.right]); } if (c.q.mode === 'listen') expect(c.q.first).toBe(1);
         if (!c.q.first && !c.q.again) { M.review(c.q.id, ok, d); half.set(c.q.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); }
         if (!ok) M.askAgain(S, c, byId);
       }
-      if (c.k === 'find') { out.back = (out.back || 0) + 1; if (c.today) M.studiedPassage(c.s, c.a, c.b, d); else { const parts = c.qs.length + (c.ear ? 1 : 0); let good = 0; for (let k = 0; k < parts; k++) if (R() < 0.75) good++; M.heardPassage(c.key, good / parts, d); } expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
+      if (c.k === 'match') { expect(c.ids.length).toBeGreaterThan(3); expect(new Set(c.ids).size).toBe(c.ids.length); expect([...c.r].sort()).toEqual(c.ids.map((_: string, i: number) => i)); }
+      if (c.k === 'find') { out.back = (out.back || 0) + 1; if (c.today) M.studiedPassage(c.s, c.a, c.b, d); else { const parts = (c.pz ? 2 : c.qs.length) + (c.ear ? 1 : 0); let good = 0; for (let k = 0; k < parts; k++) if (R() < 0.75) good++; M.heardPassage(c.key, good / parts, d); } expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
       if (c.k === 'q') M.sawVerse(c.q.p.s, c.q.p.v); if (c.k === 'word') M.sawVerse(c.p.s, c.p.v);
       if (c.k === 'nv') {
         const key = `${c.nv.s}:${c.nv.v}`, V = vr[ss[c.nv.s - 1].start + c.nv.v - 1].join('|'), old = st().nv[key]; let all = R() < 0.75;
@@ -76,6 +80,7 @@ test('old progress: nothing is lost, the backlog shrinks, 90 days', async () => 
 for (const [name, two] of [['one lesson a day', 0], ['two lessons on half of the days', 0.5]] as const) for (const old of [false, true]) test(`${old ? 'old progress' : 'a new learner'}, ${name}, 120 days`, async () => {
   let day = D0; if (old) { const o = JSON.parse(readFileSync(new URL('./v3-day37.json', import.meta.url), 'utf8')); day = Math.max(...Object.keys(o.lessonDays).map(Number)) + 1; goto(day); M.replace(JSON.parse(OLD4)); } else { goto(D0); M.replace(M.blank()); M.state.mig = 4; }
   const c0 = M.counts(), r = await live(120, day, 1 / 7, 5, false, two), c = M.counts(), min = r.min.slice(5).sort((a, b) => a - b);
+  console.log('LOOKS', old ? 'OLD' : 'NEW', two, JSON.stringify(r.looks), 'three in a row', JSON.stringify((r.rows || []).reduce((a: any, x: string) => ({ ...a, [x]: (a[x] || 0) + 1 }), {})), 'kinds per lesson', Math.min(...r.kinds.slice(3)), r.kinds.sort((a: number, b: number) => a - b)[r.kinds.length >> 1]);
   console.log('HABIT', old ? 'OLD' : 'NEW', two, JSON.stringify({ lessons: r.min.length, days: r.days, right: r.right, really: r.really, fresh: r.fresh, rem: c.rem, solid: c.solid, learning: c.learning, taught: r.taught.length, nv: r.nv, verses: Object.keys(M.state.lv).length, who: r.who, back: r.back, waitingPassages: M.duePassages(r.end).length, due: [0, 14, 29, 59, 89, r.due.length - 1].map((k) => r.due[k]), min: [min[0], min[min.length >> 1], min.at(-1)], cards: [Math.min(...r.cards), Math.max(...r.cards)] }), 'from', c0);
   expect(never(r.end)).toBe(0); expect(c.rem).toBeGreaterThan(c0.rem + 60); expect(Math.max(...r.min)).toBeLessThanOrEqual(10); expect(M.duePassages(r.end).length).toBeLessThan(15); expect(r.nv[0] + r.nv[1]).toBeGreaterThan(r.days / 4);
 }, 60000);

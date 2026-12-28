@@ -3,12 +3,12 @@
 // The same page also runs extra practice: ?m=review | ear | verses | phrases.
 import { state, save, rollDay, bump, sawVerse } from './store';
 import { itemById, surah, surahs, places, verbTable, under, type Item, type Place, type Verse, type Surah } from './data';
-import { replaceWord, buildDay, buildExtra, askAgain, type Sec, type Card, type Ses, type Find, type Ear, earVerse, lessonDone, lessonsToday, DAILY } from './build';
+import { replaceWord, buildDay, buildExtra, askAgain, puzzleCheck, passageScore, type Sec, type Card, type Ses, type Find, type Ear, type Puzzle, earVerse, lessonDone, lessonsToday, DAILY } from './build';
 import { ready } from './progress';
 import { review, learn, claim, counts, studiedPassage, heardPassage } from './memory';
 import { verseChoices, toFind, newVerses } from './plan';
 import { grammarLabel, WHO, whoLabel } from './grammar';
-import { also, makeQ, mean, face, listening, setQuiet, type Q } from './ask';
+import { also, makeQ, mean, face, listening, setQuiet, arabicQ, type Q } from './ask';
 import { playVerse, playRange, playWord, clipOf, stop as stopAudio, playing, SPEEDS } from './audio';
 import { line, light } from './line';
 import { trText, trName, rangeOnce } from './trans';
@@ -36,7 +36,7 @@ const tokOf = (p: Place, x: Item) => p.t.slice(p.w - (p.a || 0), p.w - (p.a || 0
 const sayAt = (p: Place, x: Item) => pron(says(p.p).slice(p.w - (p.a || 0), p.w - (p.a || 0) + lenOf(x)).join(' '), true);
 const sayDict = (x: Item) => pron(says(x.say)[0], true);
 /** The card has a sound of its own: the word cut out of a recitation, or a short verse. */
-const hasSound = (q: Q) => q.mode !== 'reverse' && (q.mode === 'ear' || (listening() && !noSound && !!q.p.c));
+const hasSound = (q: Q) => q.mode !== 'reverse' && (q.mode === 'ear' || q.mode === 'listen' || (q.mode !== 'gap' && listening() && !noSound && !!q.p.c));
 const placeLine = (p: Place, x: Item, o: { gloss?: boolean; mark?: boolean; /** pronunciation under the underlined word */ say?: boolean } = {}) => line(p.t, { from: p.a, total: p.n, key: `${p.s}:${p.v}`, ...(o.mark !== false ? { mark: [p.w, lenOf(x)] } : {}), ...(o.gloss ? { g: p.g, p: says(p.p), show: () => true } : o.say ? { p: says(p.p), show: (i: number) => i >= p.w && i < p.w + lenOf(x) } : {}) });
 /** Explains the mark ⁎ on a Turkish meaning that does not fit its word (reviewed list). */
 const flagNote = (V: Verse) => (lang() === 'tr' && V.w.some((w) => w[5] && w[1]) ? `<p class="note">${t('flagN', { x: V.w.flatMap((w, i) => (w[5] && w[1] ? [`${esc(V.t[i])} = ${esc(w[2] || '—')}`] : [])).join(' · ') })}</p>` : '');
@@ -54,30 +54,32 @@ function head() {
 /** Play buttons under a word that is shown and heard. */
 const hearRow = (both: boolean) => noSound || !listening() ? '' : `<div class="prow hear"><button class="btn sm" data-a="word">${ICON_PLAY} ${t(both ? 'hearWord' : 'hearVerse')}</button>${both ? `<button class="btn sm" data-a="verse">${ICON_PLAY} ${t('hearVerse')}</button>` : ''}</div>`;
 function cardQ(c: Card & { k: 'q' }) {
-  const q = c.q, x = byId.get(q.id)!, ans = q.chosen != null, ok = q.chosen === q.right, ph = x.k === 'ph', part = x.k === 'p' || x.k === 'pr';
-  const title = ph ? t('qPhrase') : q.whole && q.mode === 'ear' ? t('qRecall') : part && q.mode === 'ear' ? t('qEarPart') : q.mode === 'read' || q.mode === 'ear' ? t('qRead') : q.mode === 'reverse' ? t('qReverse') : part ? t('qRecallPart', { x: '§' }).replace('§', arTr(partFace(x))) : t('qRecall');
+  const q = c.q, x = byId.get(q.id)!, ans = q.chosen != null, ok = q.chosen === q.right, ph = x.k === 'ph', part = x.k === 'p' || x.k === 'pr', arab = arabicQ(q);
+  const title = q.mode === 'gap' ? t('qGap') : q.mode === 'listen' ? t('qListen') : ph ? t('qPhrase') : q.whole && q.mode === 'ear' ? t('qRecall') : part && q.mode === 'ear' ? t('qEarPart') : q.mode === 'read' || q.mode === 'ear' ? t('qRead') : q.mode === 'reverse' ? t('qReverse') : part ? t('qRecallPart', { x: '§' }).replace('§', arTr(partFace(x))) : t('qRecall');
   let top = '';
   // A word cut out of a recitation is stretched by its rhythm: it is always shown as well, exactly as it is recited, and the whole verse is one tap away.
   if (q.mode === 'ear' && !ans) top = `<div class="tablet">${q.whole ? placeLine(q.p, x, { say: true }) : `<p class="word">${esc(tokOf(q.p, x))}</p>${sayAt(q.p, x)}`}</div>${hearRow(!q.whole)}`;
+  else if (q.mode === 'listen' && !ans) top = `<div class="tablet"><div class="earbox">${pBtn('word', t('hearWord'), true)}</div></div>`;
+  else if (q.mode === 'gap' && !ans) { const tr = fullTr(q.p); top = `<div class="tablet">${line(q.p.t, { gap: q.p.w, end: q.p.v })}</div>${tr ? `<p class="tl lead">${esc(tr)}</p>` : `<p class="tl lead" data-trk="${q.p.s}:${q.p.v}"></p>`}`; }
   else if (q.mode === 'reverse') top = ans ? `<div class="tablet"><p class="word">${esc(face(x))}</p>${sayDict(x)}<p class="tm">${esc(mean(x))}</p></div>` : `<div class="tablet"><p class="ask-mean">${esc(mean(x))}</p></div>`;
   else if (q.mode === 'recall' && !ans) top = `<div class="tablet">${placeLine(q.p, x, { say: true })}</div>${hasSound(q) ? hearRow(true) : ''}`;
   else if (ans && !ph && !part && !x.id.includes('#') && here(q.p, x)) top = `<div class="tablet"><p class="word">${esc(q.p.t[q.p.w - (q.p.a || 0)])}</p>${sayAt(q.p, x)}<p class="tm">${esc(here(q.p, x))}</p><p class="tnote">${t('dictF')}: <span class="ar big-ar">${esc(x.ar)}</span> ${esc(mean(x))}</p></div>`;
   else {
     // Unanswered, the word stands as it is recited, so letters, pronunciation and sound belong together.
-    const tok = !ph && !part && ((!ans && hasSound(q)) || (q.first && c.sec === 'practice') || (x.pos === 'V' && q.mode !== 'recall'));
+    const tok = !ph && !part && (arab || (!ans && hasSound(q)) || (q.first && c.sec === 'practice') || (x.pos === 'V' && q.mode !== 'recall'));
     top = `<div class="tablet"><p class="word ${ph ? 'ph' : ''}">${esc(ph ? x.ar : part ? partFace(x) : tok ? tokOf(q.p, x) : x.ar)}</p>${tok || ph ? sayAt(q.p, x) : part ? '' : sayDict(x)}${ans ? `<p class="tm">${esc(mean(x))}</p>` : ''}</div>${!ans && hasSound(q) ? hearRow(true) : ''}`;
   }
   let h = `<h1 class="ask">${title}</h1>${top}`;
   if (!ans) {
-    const say4 = q.mode === 'reverse' ? q.opts.map((o) => pron([...byId.values()].filter((y) => y.k === 'l' && face(y) === o).map((y) => says(y.say)[0])[0])) : [], sayO = say4.length && say4.every(Boolean) ? say4 : null; // all four or none, so that it gives nothing away
-    const wait = !q.ready && !q.first, opts = `<div class="opts ${q.mode === 'reverse' ? 'two' : ''}">${q.opts.map((o, i) => `<button class="opt ${q.mode === 'reverse' ? 'arab' : ''}" ${q.mode === 'reverse' ? 'lang="ar"' : ''} data-a="ans" data-k="${i}">${esc(o)}${sayO?.[i] || ''}</button>`).join('')}<button class="opt quiet ${q.mode === 'reverse' ? 'wide' : ''}" data-a="ans" data-k="-1">${t('idk')}</button></div>`;
+    const say4 = q.os ? q.opts.map((o) => pron(says(q.os![o])[0])) : q.mode === 'reverse' ? q.opts.map((o) => pron([...byId.values()].filter((y) => y.k === 'l' && face(y) === o).map((y) => says(y.say)[0])[0])) : [], sayO = say4.length && say4.every(Boolean) ? say4 : null; // all four or none, so that it gives nothing away
+    const wait = !q.ready && !q.first && q.mode !== 'listen', opts = `<div class="opts ${arab ? 'two' : ''}">${q.opts.map((o, i) => `<button class="opt ${arab ? 'arab' : ''}" ${arab ? 'lang="ar"' : ''} data-a="ans" data-k="${i}">${esc(o)}${sayO?.[i] || ''}</button>`).join('')}<button class="opt quiet ${arab ? 'wide' : ''}" data-a="ans" data-k="-1">${t('idk')}</button></div>`;
     // First say it yourself, then the choices: they appear after a few seconds, or with a tap.
-    h += wait ? `<div id="late" hidden>${opts}</div><div id="think"><p class="think">${t(q.mode === 'reverse' ? 'thinkAr' : 'think')}</p>${dock('ready', t('showChoices'))}</div>` : opts;
+    h += wait ? `<div id="late" hidden>${opts}</div><div id="think"><p class="think">${t(arab ? 'thinkAr' : 'think')}</p>${dock('ready', t('showChoices'))}</div>` : opts;
     if (hasSound(q)) h += `<p class="center"><button class="linkbtn" data-a="quiet">${t('cantListen')}</button></p>`;
     return h;
   }
   const m = state.w[q.id], gap = m ? m.due - dayNum() : 1;
-  h += `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(q.chosen ? (q.mode === 'reverse' ? 'wrongIsAr' : 'wrongIs') : q.mode === 'reverse' ? 'idkSaidAr' : 'idkSaid')}${ok ? '' : ` <span class="${q.mode === 'reverse' ? 'ar' : ''}">${esc(q.right)}</span>`}</b><span class="note">${ok ? (q.first || q.again || S.early ? '' : gap <= 1 ? t('nextIn1') : t('nextIn', { n: gap })) : `${q.chosen ? `${t('youChose', { x: '§' }).replace('§', q.mode === 'reverse' ? arTr(q.chosen) : esc(q.chosen))} · ` : ''}${!q.back ? t('nextIn1') : q.first || q.again || S.early ? t('comesBackSoon') : t('comesBack')}`}</span></div>`;
+  h += `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(q.chosen ? (arab ? 'wrongIsAr' : 'wrongIs') : arab ? 'idkSaidAr' : 'idkSaid')}${ok ? '' : ` <span class="${arab ? 'ar' : ''}">${esc(q.right)}</span>`}</b><span class="note">${ok ? (q.first || q.again || S.early || q.mode === 'listen' ? '' : gap <= 1 ? t('nextIn1') : t('nextIn', { n: gap })) : `${q.chosen ? `${t('youChose', { x: '§' }).replace('§', arab ? arTr(q.chosen) : esc(q.chosen))} · ` : ''}${!q.back ? t('nextIn1') : q.first || q.again || S.early ? t('comesBackSoon') : t('comesBack')}`}</span></div>`;
   h += proof(q.p, x, q.mode !== 'reverse' && x.k === 'l' && !x.id.includes('#') && !!here(q.p, x)) + alsoLine(x);
   return h + dock('next', t('next'));
 }
@@ -140,6 +142,17 @@ function cardNv(c: Card & { k: 'nv' }, V: Verse) {
   h += `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${!ok ? t('nvWrong') : all ? '✓ ' + t('nvRight') : t('nvHalf')}</b>${words.filter((i) => !hit(i)).map((i) => `<span>${arTr(V.t[c.finds[i].i])} ${esc(c.finds[i].g)}</span>`).join('')}${!ok && c.chosen ? `<span class="note">${t('youChose', { x: esc(c.chosen) })}</span>` : ''}</div><div class="tablet tall">${line(V.t, { key, end: V.n, p: says(V.p), g: under(V), show: () => true, cls: 'c' })}</div><p class="tl lead">${esc(c.right!)}</p>${flagNote(V)}<p class="src">${esc(c.by!)} · ${t('srcAk')} · ${key}</p><div class="prow">${pBtn('verse', t('listenV'), true)}${speeds()}</div>`;
   return h + dock('next', t('next'));
 }
+/** Put the meanings in place: one word after the other is underlined, its meaning is tapped below. */
+function puzzle(z: Puzzle, V: Verse, s: number) {
+  const L = lang() === 'tr' ? 1 : 0, g = under(V), left = z.ord.filter((i) => !z.put.includes(i));
+  return `<h1 class="ask">${t('plT')}</h1><p class="note">${t('plS')}</p><div class="tablet tall plq">${line(V.t, { key: `${s}:${V.n}`, end: V.n, cls: 'c', p: says(V.p), g: z.put.map((i) => (i == null ? ['‒‒‒', '‒‒‒'] : g[i])) as [string, string][], show: () => true, ...(left.length ? { mark: [z.at, 1] as [number, number] } : {}) })}</div><div class="chips bank">${z.ord.map((i) => `<button class="chip" data-a="put" data-k="${i}" ${z.put.includes(i) ? 'disabled' : ''}>${esc(g[i][L] || '')}</button>`).join('')}</div><p class="center"><button class="linkbtn" data-a="putno">${t('idk')}</button></p>` + dock('putok', t('plOk'), left.length > 0);
+}
+/** Match pairs: a word on the left, its meaning on the right. */
+function cardMatch(c: Card & { k: 'match' }) {
+  const n = c.ids.length, all = c.got.length === n, cls = (s: 'a' | 'm', i: number) => (c.got.includes(i) ? 'done' : c.sel?.[0] === s && c.sel[1] === i ? 'sel' : c.bad?.[s === 'a' ? 0 : 1] === i ? 'bad' : '');
+  const cell = (s: 'a' | 'm', i: number, body: string) => `<button class="opt pair ${s === 'a' ? 'arab' : ''} ${cls(s, i)}" ${s === 'a' ? 'lang="ar"' : ''} data-a="pair" data-s="${s}" data-k="${i}" aria-pressed="${c.sel?.[0] === s && c.sel[1] === i}" ${c.got.includes(i) ? 'disabled' : ''}>${body}</button>`;
+  return `<h1 class="ask">${t('mT')}</h1><p class="note">${t('mS')}</p><div class="pairs">${c.ids.map((id, k) => { const p = c.ps[k], m = c.r[k]; return cell('a', k, `${esc(p.t[p.w - (p.a || 0)])}${pron(says(p.p)[p.w - (p.a || 0)])}`) + cell('m', m, esc(mean(byId.get(c.ids[m])!))); }).join('')}</div><p class="note center" role="status">${all ? '✓ ' + t('mAll') : c.bad ? t('mNo') : '&nbsp;'}</p>` + dock('next', t('next'), !all);
+}
 /** Verses studied some days ago: first by ear, then find two words in the text, then the meanings. */
 function cardFind(c: Card & { k: 'find' }, vs: Verse[]) {
   const s = ss[c.s - 1], name = `${lang() === 'tr' ? s.tr : s.tname} ${c.a === c.b ? c.a : `${c.a}–${c.b}`}`;
@@ -147,14 +160,17 @@ function cardFind(c: Card & { k: 'find' }, vs: Verse[]) {
   if (!c.shown && asksEar(c.ear)) return h + earStep(c.ear);
   if (!c.shown && c.ear?.chosen != null) return h + earFb(c.ear, vs[c.ear.v - c.a]) + `<div class="tablet tall">${vs.map((V) => line(V.t, { key: `${c.s}:${V.n}`, end: V.n, cls: 'c', ...(c.ear!.v === V.n && !c.ear!.m ? { mark: [c.ear!.i, 1] as [number, number] } : {}) })).join('')}</div>` + dock('text', t('next'));
   if (!c.shown) return h + `<p class="note">${t('backS')}</p><div class="tablet"><div class="earbox">${pBtn('range', t('listenV'), true)}</div></div><div class="center">${speeds()}</div>` + dock('text', t('backGo'));
+  if (c.pz && !c.pz.res) return puzzle(c.pz, vs.find((V) => V.n === c.pz!.v)!, c.s);
   const verses = (all: boolean, mark?: Find) => vs.map((V) => line(V.t, { key: `${c.s}:${V.n}`, end: V.n, cls: 'c', ...(all ? { p: says(V.p), g: under(V), show: () => true } : {}), ...(mark?.v === V.n ? { mark: [mark.i, 1] as [number, number] } : {}) })).join('');
   if (c.at < c.qs.length) {
     const q = c.qs[c.at]; if (!c.tap) return h + `<h2 class="ask two">${t('tapT', { x: esc(q.g) })}</h2><div class="tablet tall tapq">${verses(false)}</div><p class="center"><button class="linkbtn" data-a="tapno">${t('idk')}</button></p>`;
     const ok = c.tap[0] === q.v && c.tap[1] === q.i;
     return h + `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(c.tap[1] < 0 ? 'idkSaidAr' : 'tapNo')}</b><span><span class="ar">${esc(vs[q.v - c.a].t[q.i])}</span> ${esc(q.g)}</span></div><div class="tablet tall">${verses(false, q)}</div>` + dock('next', t('next'));
   }
-  const once = rangeOnce(vs), p = state.pas[c.key];
-  return h + `<div class="tablet tall">${verses(true)}</div>${vs.map((V) => (once.get(V.n) ? `<p class="tl">${esc(once.get(V.n)!)}</p>` : '')).join('')}${vs.map(flagNote).find(Boolean) || ''}<p class="src">${esc(trName())} · ${t('srcAk')}</p><div class="prow">${pBtn('range', t('listenV'), true)}${speeds()}</div>${p ? `<p class="note">${t('backN', { n: p[1] - dayNum() })}</p>` : ''}` + dock('next', t('next'));
+  const once = rangeOnce(vs), p = state.pas[c.key], z = c.pz, Z = z && vs.find((V) => V.n === z.v)!, bad = z ? Z!.t.map((_, i) => i).filter((i) => z.put[i] !== i) : [];
+  const shownV = z ? vs.map((V) => line(V.t, { key: `${c.s}:${V.n}`, end: V.n, cls: 'c', p: says(V.p), g: under(V), show: () => true, ...(V === Z ? { under: (i: number) => (z.put[i] === i ? 'okw' : 'badw') } : {}) })).join('') : verses(true);
+  const fb = z ? `<div class="fb ${bad.length ? 'no' : 'good'}" role="status"><b>${bad.length ? t('plN', { k: Z!.t.length - bad.length, n: Z!.t.length }) : '✓ ' + t('plAll')}</b>${bad.map((i) => `<span>${arTr(Z!.t[i])} ${esc(under(Z!)[i][lang() === 'tr' ? 1 : 0] || '')}</span>`).join('')}</div>` : '';
+  return h + `${fb}<div class="tablet tall">${shownV}</div>${vs.map((V) => (once.get(V.n) ? `<p class="tl">${esc(once.get(V.n)!)}</p>` : '')).join('')}${vs.map(flagNote).find(Boolean) || ''}<p class="src">${esc(trName())} · ${t('srcAk')}</p><div class="prow">${pBtn('range', t('listenV'), true)}${speeds()}</div>${p ? `<p class="note">${t('backN', { n: p[1] - dayNum() })}</p>` : ''}` + dock('next', t('next'));
 }
 /** The twelve forms of one verb: the letters at the edges say who is doing it. */
 /** All six persons, or after an answer only "he", the right one and the one that was chosen. */
@@ -201,17 +217,18 @@ async function render() {
   if (!c) body = await cardEnd();
   else if (c.k === 'q') {
     // A missed word comes back with other wrong choices and in another verse, so it cannot be found by elimination.
-    if (c.q.again && !c.q.mixed) { const y = await makeQ(c.q.id, { mode: c.q.mode, salt: 3 }); if (y && y.right === c.q.right && y.mode === c.q.mode) { c.q.opts = y.opts; if (!S.cards.some((z) => z.k === 'nv' && z.nv.s === y.p.s && z.nv.v === y.p.v)) c.q.p = y.p; } c.q.mixed = 1; }
+    if (c.q.again && !c.q.mixed) { const y = await makeQ(c.q.id, { mode: c.q.mode, salt: 3 }); if (y && y.mode === c.q.mode && y.os && !S.cards.some((z) => z.k === 'nv' && z.nv.s === y.p.s && z.nv.v === y.p.v)) { c.q.opts = y.opts; c.q.right = y.right; c.q.os = y.os; c.q.p = y.p; } else if (y && y.right === c.q.right && y.mode === c.q.mode) { c.q.opts = y.opts; if (!S.cards.some((z) => z.k === 'nv' && z.nv.s === y.p.s && z.nv.v === y.p.v)) c.q.p = y.p; } c.q.mixed = 1; }
     body = cardQ(c);
   }
   else if (c.k === 'verse') { const V = (await surah(c.s))[c.v - 1]; body = cardVerse(c, V, trText(V)); }
+  else if (c.k === 'match') body = cardMatch(c);
   else if (c.k === 'word') body = cardWord(c, await places(byId.get(c.id)!));
   else if (c.k === 'find') { await prep(c); store(); body = cardFind(c, (await surah(c.s)).slice(c.a - 1, c.b)); }
   else if (c.k === 'forms') body = await cardForms(c);
   else if (c.k === 'who') body = await cardWho(c);
   else if (c.k === 'nv') { await prep(c); body = cardNv(c, (await surah(c.nv.s))[c.nv.v - 1]); }
   el.innerHTML = head() + `<div class="cardin ${shown === S.i ? '' : 'new'}">${body}</div>`;
-  if (c?.k === 'q' && c.q.chosen == null && !c.q.ready && !c.q.first) window.setTimeout(() => reveal(c), c.q.mode === 'recall' ? 6000 : 4000);
+  if (c?.k === 'q' && c.q.chosen == null && !c.q.ready && !c.q.first && c.q.mode !== 'listen') window.setTimeout(() => reveal(c), c.q.mode === 'recall' ? 6000 : 4000);
   const nx = S.cards[S.i + 1]; if (nx) prep(nx).catch(() => { /* tried again when it is shown */ });
   shown = S.i; el.dataset.card = c ? c.k : 'end';
   for (const e of el.querySelectorAll<HTMLElement>('[data-trk]')) { const [s, v] = e.dataset.trk!.split(':').map(Number); surah(s).then((vs) => { e.textContent = trText(vs[v - 1]); }); }
@@ -231,13 +248,17 @@ function autoplay() { const c = S.cards[S.i]; if (c?.k === 'q' && listening() &&
 async function playWho(c: Card & { k: 'who' }) { const r = await sound($('[data-a="word"]'), () => playWord(c.p)); if (r === null && S.cards[S.i] === c && c.chosen == null) { c.ear = undefined; await render(); } }
 async function playEar(c: Card & { k: 'q' }) {
   const r = await sound($('[data-a="word"]'), () => (c.q.whole ? playVerse(c.q.p.s, c.q.p.v) : playWord(c.q.p, lenOf(byId.get(c.q.id)!))));
-  if (r === null && S.cards[S.i] === c && c.q.chosen == null) { for (const x of S.cards.slice(S.i)) if (x.k === 'q' && x.q.mode === 'ear') x.q.mode = 'recall'; noSound = true; await render(); } // no connection: ask by reading instead
+  if (r === null && S.cards[S.i] === c && c.q.chosen == null) { noSound = true; await noEar(); await render(); } // no connection: ask by reading instead
+}
+/** From here on nothing is asked by ear. "Which word do you hear?" becomes a question about the meaning. */
+async function noEar() {
+  for (const x of S.cards.slice(S.i)) if (x.k === 'q' && x.q.mode === 'ear') x.q.mode = 'recall'; else if (x.k === 'q' && x.q.mode === 'listen' && x.q.chosen == null) { const y = await makeQ(x.q.id, { mode: 'read', first: true }).catch(() => null); if (y) x.q = y; }
 }
 
 // ---------- answering ----------
 function answered(c: Card & { k: 'q' }, ok: boolean) {
   const q = c.q, day = dayNum();
-  if (!q.again && !q.first) { review(q.id, ok, day, !!S.early && (state.w[q.id]?.due ?? 0) > day); S.rev++; if (ok) S.ok++; else if (!S.miss.includes(q.id)) S.miss.push(q.id); }
+  if (!q.again && !q.first && q.mode !== 'listen') { review(q.id, ok, day, !!S.early && (state.w[q.id]?.due ?? 0) > day); S.rev++; if (ok) S.ok++; else if (!S.miss.includes(q.id)) S.miss.push(q.id); }
   if (!ok && askAgain(S, c, byId)) q.back = 1;
   sawVerse(q.p.s, q.p.v); save();
 }
@@ -258,9 +279,12 @@ async function finish() {
   if (mode === 'day') { state.day.done4 = 1; lessonDone(S); try { localStorage.removeItem(SKEY); } catch { /* private mode */ } }
   save();
 }
+/** The passage is finished: it comes back later, sooner when little of it was right. */
+function passageDone(c: Card & { k: 'find' }, day: number) { if (c.today) studiedPassage(c.s, c.a, c.b, day); else heardPassage(c.key, passageScore(c), day); const [ok, n] = c.pz?.res || [c.ok, c.qs.length]; S.back = [(S.back?.[0] || 0) + ok, (S.back?.[1] || 0) + n]; save(); }
 async function next() {
   const c = S.cards[S.i], day = dayNum(); stopAudio();
-  if (c.k === 'find' && c.at < c.qs.length) { c.at++; c.tap = undefined; if (c.at === c.qs.length) { if (c.today) studiedPassage(c.s, c.a, c.b, day); else heardPassage(c.key, (c.ok + (c.ear?.chosen === c.ear?.right && c.ear?.chosen != null ? 1 : 0)) / (c.qs.length + (c.ear?.chosen != null ? 1 : 0)), day); S.back = [(S.back?.[0] || 0) + c.ok, (S.back?.[1] || 0) + c.qs.length]; save(); } store(); await render(); window.scrollTo(0, 0); return; }
+  if (c.k === 'find' && c.at < c.qs.length) { c.at++; c.tap = undefined; if (c.at === c.qs.length) passageDone(c, day); store(); await render(); window.scrollTo(0, 0); return; }
+  if (c.k === 'match' && c.got.length < c.ids.length) return;
   if (c.k === 'forms') { state.who[c.two ? 3 : 0] = day; state.who[1] ||= 0; state.who[2] ||= 0; save(); }
   if (c.k === 'word') { learn(c.id, day); sawVerse(c.p.s, c.p.v); if (c.from !== 'again' && !S.fresh.includes(c.id)) S.fresh.push(c.id); save(); }
   if (c.k === 'verse') { state.lv[`${c.s}:${c.v}`] = day; save(); }
@@ -274,6 +298,22 @@ document.addEventListener('click', async (e) => {
   const a = b.dataset.a!, c = S.cards[S.i]; if (!c) return;
   if (a === 'next') { if (busy) return; busy = true; try { await next(); } finally { busy = false; } return; }
   if (a === 'speed') { state.set.speed = +b.dataset.v!; save(); b.parentElement!.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); return; }
+  if (c.k === 'match' && a === 'pair') {
+    const s = b.dataset.s as 'a' | 'm', k = +b.dataset.k!; if (c.got.includes(k)) return; c.bad = undefined;
+    if (!c.sel || c.sel[0] === s) c.sel = c.sel?.[1] === k ? undefined : [s, k];
+    else { if (c.sel[1] === k) c.got.push(k); else c.bad = s === 'a' ? [k, c.sel[1]] : [c.sel[1], k]; c.sel = undefined; }
+    store(); await render(); $(`[data-s="${s}"][data-k="${k}"]`)?.focus({ preventScroll: true });
+    if (s === 'a' && listening() && !noSound && c.ps[k].c) { stopAudio(); playWord(c.ps[k]).catch(() => { noSound = true; }); }
+    return;
+  }
+  // Meanings in place: a tap on a meaning puts it under the underlined word; a tap on a word chooses it, or takes its meaning away again.
+  if (c.k === 'find' && c.pz && !c.pz.res && ((a === 'w' && b.closest('.plq')) || /^put/.test(a))) {
+    const z = c.pz;
+    if (a === 'w') { z.at = +b.dataset.i!; z.put[z.at] = null; }
+    else if (a === 'put') { const k = +b.dataset.k!; if (z.put.includes(k)) return; if (z.put[z.at] != null) z.at = z.put.indexOf(null); if (z.at < 0) return; z.put[z.at] = k; const nx = z.put.findIndex((x, i) => x == null && i > z.at); z.at = nx >= 0 ? nx : z.put.indexOf(null); if (z.at < 0) z.at = 0; }
+    else { stopAudio(); z.res = await puzzleCheck(z, (await surah(c.s))[z.v - 1]); passageDone(c, dayNum()); }
+    store(); await render(); if (z.res) window.scrollTo(0, 0); return;
+  }
   // Finding a word in a verse: a tap on a word is the answer.
   if ((a === 'w' && b.closest('.tapq')) || a === 'tapno') {
     const [, v] = (b.closest<HTMLElement>('[data-vk]')?.dataset.vk || '0:0').split(':').map(Number), i = a === 'w' ? +b.dataset.i! : -1; stopAudio();
@@ -303,7 +343,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   if (a === 'form') { const f = (await verbTable()).f[b.dataset.k!], V = (await surah(f[1]))[f[2] - 1]; await sound(null, () => playWord({ s: f[1], v: f[2], w: f[3], n: V.t.length, t: V.t, g: [] })); return; }
-  if (a === 'quiet') { stopAudio(); setQuiet(true); save(); toast(t('quietOn')); for (const x of S.cards.slice(S.i)) if (x.k === 'q' && x.q.mode === 'ear') x.q.mode = 'recall'; else if (x.k === 'who') x.ear = undefined; store(); await render(); return; }
+  if (a === 'quiet') { stopAudio(); setQuiet(true); save(); toast(t('quietOn')); await noEar(); for (const x of S.cards.slice(S.i)) if (x.k === 'who') x.ear = undefined; store(); await render(); return; }
   if (c.k === 'who') { if (a === 'word') { await playWho(c); return; } if (a === 'whoans' && c.chosen == null) { c.chosen = c.opts[+b.dataset.k!] ?? ''; state.who[1] = (state.who[1] || 0) + 1; if (c.chosen === c.right) state.who[2] = (state.who[2] || 0) + 1; save(); store(); await render(); window.scrollTo(0, 0); } return; }
   if (c.k !== 'q') return;
   if (a === 'word') { await playEar(c); return; }
