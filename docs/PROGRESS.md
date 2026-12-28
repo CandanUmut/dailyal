@@ -17,6 +17,7 @@
 | 4.1 | Fixes from the Phase 4 review (PLAN §5f) | **Done**, tests pass |
 | 5–6 (part) | Offline audio on request: Settings saves the recitation of My surahs (tested: 55 of 55 verses saved); the service worker serves saved audio first. Search, My surahs, backup were already in place | **Done** |
 | R2 | Round 2: word sheet, surah-unit path, four tabs; review fixes (PLAN §5g) | **Done**, tests pass |
+| v4 | Remember first: new memory engine, new daily study, single words by ear, new verses, reviewed core meanings, new look (PLAN §5j, `design/DESIGN-v4.md`) | **Built**, tests pass; draft PR #6 |
 
 Each phase ends with phone-size screenshots, test results and a PR.
 
@@ -47,3 +48,5 @@ Each phase ends with phone-size screenshots, test results and a PR.
 - **2026-11-21**: Umut: "we need a middle way" and "things are hidden". He chose 4 surah words + 2 frequent words a day. Built (PLAN §5i), with Discover and Words tiles. Day 1 and Day 2 walked through at 390 px.
 - **2026-12-28**: Umut, after about a month of daily use: the same word comes every day, most words are forgotten after a few days, the words are not frequent enough, and surahs shown as about 50% known are still not understood. Found: from lesson 28 a frequent-word slot was stuck on فَإِنَّمَا (79:13), because it was picked for its second dictionary form (مَا) but only the first (إِنَّ) was marked. Fixed, with a 120-day test on the real data (`test/lesson.test.mjs`). The same fix stops a word that comes twice in one verse from being taught twice (إِيَّاكَ, لَمْ, مَا).
 - **2026-12-28**: Two critics scored the app (`docs/reviews/after-one-month.md`). They found a second serious bug: the lesson page went blank for good on days when all new words came from outside the surah. Fixed, with a 90-lesson browser check (`scripts/e2e-days.mjs`). **Waiting for Umut**: steps A–D in that review (reviews first, more frequent words, understanding by ear, polish).
+- **2026-12-28**: Umut (after a month of use): the same word every day, words forgotten after a few days, words not frequent enough, "50%" shown but little understood. He said yes to the suggested changes "and more", a new design, no loss of progress, and at least 7 in every critic score.
+- **2026-12-28**: Lesson: the first rule for slowing new words looked right on paper, and I had written "about 17 days to catch up" on screen from a guess. The simulation showed the pile never shrank. Numbers shown to the user must come from a simulation or a measurement.
