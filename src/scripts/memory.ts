@@ -82,7 +82,13 @@ export function learn(id: string, day: number, st = state) { if (!st.w[id]) st.w
 const PGAPS = [2, 10, 45, 180];
 export const passKey = (s: number, a: number, b: number) => `${s}:${a}-${b}`;
 export function studiedPassage(s: number, a: number, b: number, day: number) { state.pas[passKey(s, a, b)] ||= [0, day + PGAPS[0]]; }
-export function heardPassage(key: string, ok: boolean, day: number) { const p = state.pas[key] || [0, day], n = ok ? Math.min(PGAPS.length - 1, p[0] + 1) : 0; state.pas[key] = [n, day + PGAPS[n]]; }
+/** share: how much of it was right. All: the next, longer gap. Most of it (2 of 3): the next step too, but after about half that gap. Less: one step back.
+ *  One slip does not send a whole passage back to the start; the missed word itself comes back in its own review. */
+export function heardPassage(key: string, share: number, day: number) {
+  const p = state.pas[key] || [0, day], last = PGAPS.length - 1;
+  if (share >= 0.6) { const n = Math.min(last, p[0] + 1); state.pas[key] = [n, day + Math.round(PGAPS[n] * (share >= 1 ? 1 : 0.55))]; }
+  else { const n = Math.max(0, p[0] - 1); state.pas[key] = [n, day + PGAPS[n]]; }
+}
 export const duePassages = (day: number) => Object.entries(state.pas).filter(([, p]) => p[1] <= day).sort((a, b) => a[1][1] - b[1][1] || a[1][0] - b[1][0]).map(([k]) => k);
 /** Verses studied before passages were kept: up to 3 in a row, spread over the next weeks (two every three days). */
 export function passagesFromVerses(day: number) {

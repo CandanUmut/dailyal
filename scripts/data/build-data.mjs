@@ -67,6 +67,10 @@ const idx = new Map(ranked.map((id, i) => [id, i]));
 
 // Reviewed flags (data/review/tr-flags.json): places where Açık Kuran's Turkish does not fit the word (shifted, voice, person, wrong).
 const trFlags = existsSync('data/review/tr-flags.json') ? JSON.parse(readFileSync('data/review/tr-flags.json', 'utf8')).flags : {};
+// Misspelt in the source: shown as they are where you read the surah, but such a place is not chosen as an example.
+const TYPO = /(^|[^\p{L}])(etttiğinde|lmasın|nnunu|ndekinden|afftmesini|bşüphesiz|ndolsun|adde|ayerleri|dimseye|girmdiler|kütülüktür|mefaattir|müyüz|oludu|peypambere|süphesiz|sından|undan|yunuz|üzeine|şeayet|öncemiz|işyer|memmun)(?![\p{L}])/iu;
+// The corpus names the wrong person here: 48:25 (its subject is مَعَرَّة, "it") and 4:113 ("you did not know"). Not used for "who is doing it?".
+const PERSON_NO = new Set(['48:25:22', '4:113:28']);
 const isFlagged = (W) => { const f = trFlags[`${W.s}:${W.v}:${W.w}`]; return f && f.why !== 'missing'; };
 // A hyphen left at the end of a meaning ("görüyor-") only shows that the source's sentence goes on: it is not shown.
 for (const k in akWords) for (const L of ['tr', 'en']) if (/\S\s*-+$/.test(akWords[k][L] || '')) akWords[k][L] = akWords[k][L].replace(/\s*-+$/, '');
@@ -202,7 +206,7 @@ console.log('one meaning, two roles:', items.filter((x) => x.al != null).length,
 // One verb whose forms (he, she, they, you, you all, we, I; past and present) all stand in the Quran as whole words. The words are copied from there.
 let verbForms;
 { const WHO = ['3MS', '3FS', '3MP', '2MS', '2MP', '1P', '1S'], best = [];
-  for (const it of items) if (it.pos === 'V' && it.r <= 800) { const f = {}; for (const W of occ.get(it.id)) { const k = `${W.f.asp}|${W.f.per}`; if (W.f.pass || !WHO.includes(W.f.per) || !/PERF|IMPF/.test(W.f.asp) || W.items.length !== 1 || W.f.pfx) continue; (f[k] ||= []).push(W); }
+  for (const it of items) if (it.pos === 'V' && it.r <= 800) { const f = {}; for (const W of occ.get(it.id)) { const k = `${W.f.asp}|${W.f.per}`; if (PERSON_NO.has(`${W.s}:${W.v}:${W.w}`) || W.f.pass || !WHO.includes(W.f.per) || !/PERF|IMPF/.test(W.f.asp) || W.items.length !== 1 || W.f.pfx) continue; (f[k] ||= []).push(W); }
     best.push({ it, f, n: Object.keys(f).length }); }
   // عَلِمَ keeps its three letters in every form, so the edges stand out (قَالَ and كَانَ change inside).
   const plain = (x) => /^[^\u0627\u0648\u064A\u0649]*$/.test(x.it.ar); best.sort((a, b) => b.n - a.n || Number(plain(b)) - Number(plain(a)) || a.it.r - b.it.r);
@@ -267,11 +271,11 @@ for (const it of items) {
     const told = !/#(NEG|PRO)$/.test(it.id) && carriesNot(W) ? 1 : 0, later = it.pos === 'V' && W.f.asp === 'PERF' && /\bwill\b/i.test(g.en) ? 1.2 : 0; // a past form explained as future (25:13)
     const sameAs = (y) => y && ['en', 'tr'].some((L) => rawGloss(y)?.[L] && rawGloss(y)[L] === rawGloss(W)?.[L]), shared = sameAs(V.cw[W.w - 2]) || sameAs(V.cw[W.w]) ? 1 : 0; // one meaning written for two words together (مِن دُونِ): not clear which word it is
     const ladies = it.person === '3FP' || it.id === 'pr:3FP' ? (/kadın|eşler/i.test(trTR[V.key] || '') ? 0 : 2) : 0; // هُنَّ: a verse about women, not "in them" of the heavens
-    const poor = (x) => { const y = rawGloss(x), t = (y?.tr || '').trim(); return !t || /^(ve|ya|ki|o halde|fakat|ama|öyleyse|sonra|böylece|artık|bunun üzerine)$/i.test(t) && x.items.some((i) => i.startsWith('l:') && !/#(CONJ|SUB|REM|RES|VOC)/.test(i) && x.items.length > 1) || /\?$/.test(t) ? 1 : 0; };
+    const poor = (x) => { const y = rawGloss(x), t = (y?.tr || '').trim(); return !t || TYPO.test(t) || /^(ve|ya|ki|o halde|fakat|ama|öyleyse|sonra|böylece|artık|bunun üzerine)$/i.test(t) && x.items.some((i) => i.startsWith('l:') && !/#(CONJ|SUB|REM|RES|VOC)/.test(i) && x.items.length > 1) || /\?$/.test(t) ? 1 : 0; };
     const twin = V.cw.some((x, k) => k && rawGloss(x)?.en && rawGloss(x).en === rawGloss(V.cw[k - 1])?.en && V.t[k] !== V.t[k - 1]) ? 1 : 0, weak = ladies + later + told * 2.5 + poor(W) * 3 + Math.min(3, V.cw.filter((x) => x !== W && poor(x)).length) * 0.9 + twin * 0.8;
     const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
     const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;
-    cands.push({ W, V, c, ok, okTr: okTr && !told, told: told || shared, sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 3 : 0) - weak }); }
+    cands.push({ W, V, c, ok, okTr: okTr && !told, told: told || shared || (isFlagged(W) ? 1 : 0) || (V.cw.some((x) => TYPO.test(rawGloss(x)?.tr || '')) ? 1 : 0), sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 5 : 0) - weak }); }
   // Places where the word means something else (رَمَىٰ "accuse" in 24:23) are left out when at least two fit.
   if (cands.filter((x) => x.ok).length >= 2) cands.splice(0, cands.length, ...cands.filter((x) => x.ok));
   if (cands.filter((x) => !x.told).length >= 1) cands.splice(0, cands.length, ...cands.filter((x) => !x.told));
@@ -293,7 +297,7 @@ for (const it of items) {
   buckets[b][it.r - 1] = pick.map(({ W, V, c, okTr }) => {
     // Long verses: only the words around it are shown (up to 11), cut at the same words as the text.
     const n = V.t.length, i = W.w - 1; let a = 0, z = n; if (n > 16) { a = Math.max(0, i - 5); z = Math.min(n, a + 11); a = Math.max(0, z - 11); }
-    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); const tr = trShown(x, V); return [g?.en ?? null, tr ? tr + (isFlagged(x) ? ' ⁎' : '') : null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: verbTag(W) } : {}), ...((/#(NEG|PRO)$/.test(it.id) ? /değil|yok|asla|sakın|hiç|hayır|m[ae]y[ıi]n/i.test(rawGloss(W)?.tr || '') : okTr) ? {} : { x: 1 }) }; });
+    return { s: V.s, v: V.v, w: i, n, ...(a || z < n ? { a } : {}), t: V.t.slice(a, z), g: V.cw.slice(a, z).map((x) => { const g = rawGloss(x); const tr = trShown(x, V); return [g?.en ?? null, tr ? tr + (isFlagged(x) ? ' ⁎' : '') : null]; }), ...(z - a === n ? { en: trEN[V.key] ?? null, tr: trTR[V.key] ?? null, r: trHaleem[V.key] ?? null } : {}), ...(c ? { c } : {}), ...(it.pos === 'V' && verbTag(W) ? { f: PERSON_NO.has(`${W.s}:${W.v}:${W.w}`) ? verbTag(W).split('|')[0] + '||' : verbTag(W) } : {}), ...((/#(NEG|PRO)$/.test(it.id) ? /değil|yok|asla|sakın|hiç|hayır|m[ae]y[ıi]n/i.test(rawGloss(W)?.tr || '') : okTr) ? {} : { x: 1 }) }; });
 }
 
 // ---------- Roots ----------
@@ -324,6 +328,8 @@ const akByN = new Map(akSurahs.map((x) => [x.id, x]));
 j('surahs.json', suraRows.map((r, i) => { const a = akByN.get(i + 1) || {}; return { n: i + 1, ar: r.ar, tname: r.tname.replace('Al-Faatiha', 'Al-Fatiha'), en: r.en, tr: a.name || r.tname, trMean: a.name_translation_tr || null, enMean: a.name_translation_en || r.en, ayas: r.ayas, type: r.type, order: r.order, rukus: r.rukus, start: r.start }; }));
 
 // Per-verse requirements for Listen selection: item indexes per word (verses in global order, Tanzil "start" offsets).
+// How long each verse is in translation [English, Turkish], so that the four choices of a question can be about equally long.
+j('tlen.json', verses.map((V) => [(trEN[V.key] || '').length, (trElm[V.key] || trTR[V.key] || '').length]));
 j('vreq.json', verses.map((V) => V.cw.map((W) => W.items.map((i) => idx.get(i)))));
 
 for (let s = 1; s <= 114; s++) {

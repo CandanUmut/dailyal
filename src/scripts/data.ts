@@ -36,6 +36,7 @@ export const surahs = () => load<Surah[]>('surahs.json');
 export const under = (V: Verse) => V.w.map((w) => [w[2], w[1] ? w[1] + (w[5] ? ' ⁎' : '') : w[1]] as [string | null, string | null]);
 /** Twelve real forms of one verb: 'PERF|3MS' → [word, surah, verse]. */
 export const verbTable = () => load<{ id: string; f: Record<string, [string, number, number, number]> }>('forms.json');
+export const tlen = () => load<[number, number][]>('tlen.json');
 export const vreq = () => load<number[][][]>('vreq.json');
 export const surah = (n: number) => load<Verse[]>(`s/${n}.json`);
 export const roots = () => load<Record<string, Root>>('roots.json');

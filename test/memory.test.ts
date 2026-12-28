@@ -41,7 +41,7 @@ test('verbs: the past form is taught first, present forms and commands are asked
 });
 test('studied verses come back: a right passage later, a missed one in 2 days', () => {
   S.state.lv = { '112:1': 90, '112:2': 90, '113:1': 95 }; M.passagesFromVerses(100); expect(M.duePassages(101).sort()).toEqual(['112:1-2', '113:1-1']);
-  M.heardPassage('112:1-2', true, 100); expect(S.state.pas['112:1-2']).toEqual([1, 110]); M.heardPassage('112:1-2', false, 110); expect(S.state.pas['112:1-2']).toEqual([0, 112]);
+  M.heardPassage('112:1-2', 1, 100); expect(S.state.pas['112:1-2']).toEqual([1, 110]); M.heardPassage('112:1-2', 2 / 3, 110); expect(S.state.pas['112:1-2']).toEqual([2, 135]); M.heardPassage('112:1-2', 1 / 3, 135); expect(S.state.pas['112:1-2']).toEqual([1, 145]);
 });
 test('wrong choices for a new verse share its words', async () => {
   goto(100); const all = await D.items(); for (const x of all.filter((y) => y.al == null && y.c).slice(0, 120)) S.state.w[x.id] = { b: 2, due: 120, f: 50, l: 95, n: 3, m: 0 };

@@ -237,7 +237,7 @@ async function finish() {
 }
 async function next() {
   const c = S.cards[S.i], day = dayNum(); stopAudio();
-  if (c.k === 'find' && c.at < c.qs.length) { c.at++; c.tap = undefined; if (c.at === c.qs.length) { if (c.today) studiedPassage(c.s, c.a, c.b, day); else heardPassage(c.key, c.ok === c.qs.length && (c.ear?.chosen == null || c.ear.chosen === c.ear.right), day); S.back = [(S.back?.[0] || 0) + c.ok, (S.back?.[1] || 0) + c.qs.length]; save(); } store(); await render(); window.scrollTo(0, 0); return; }
+  if (c.k === 'find' && c.at < c.qs.length) { c.at++; c.tap = undefined; if (c.at === c.qs.length) { if (c.today) studiedPassage(c.s, c.a, c.b, day); else heardPassage(c.key, (c.ok + (c.ear?.chosen === c.ear?.right && c.ear?.chosen != null ? 1 : 0)) / (c.qs.length + (c.ear?.chosen != null ? 1 : 0)), day); S.back = [(S.back?.[0] || 0) + c.ok, (S.back?.[1] || 0) + c.qs.length]; save(); } store(); await render(); window.scrollTo(0, 0); return; }
   if (c.k === 'forms') { state.who[c.two ? 3 : 0] = day; state.who[1] ||= 0; state.who[2] ||= 0; save(); }
   if (c.k === 'word') { learn(c.id, day); sawVerse(c.p.s, c.p.v); if (c.from !== 'again' && !S.fresh.includes(c.id)) S.fresh.push(c.id); save(); }
   if (c.k === 'verse') { state.lv[`${c.s}:${c.v}`] = day; save(); }

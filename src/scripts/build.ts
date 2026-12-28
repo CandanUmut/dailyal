@@ -30,7 +30,7 @@ export type Sec = 'remember' | 'verse' | 'words' | 'practice' | 'new';
 export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' | 'again' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms'; two?: 1 } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string; /** only heard, not shown */ ear?: 1 } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
 export type Ses = { short?: 1; d: number; mode: string; cards: Card[]; i: number; rev: number; ok: number; miss: string[]; fresh: string[]; nvOk?: 'ear' | 'read'; back?: [number, number]; early?: 1 };
 
-/** Verses for today: 1 or 2 studied passages that come back by ear, then new ones. When more than 5 passages wait, the day goes to those and no new verses are added. */
+/** Verses for today: 1 or 2 studied passages that come back by ear, then new ones. When more than 5 passages wait, three of them come and new verses only every other day (none from 10 on). */
 export async function versesToday(day: number, due: number): Promise<{ back: (Card & { k: 'find' })[]; fresh: boolean }> {
   const wait = duePassages(day), many = wait.length > 5, most = many ? 3 : due > CAP ? 1 : 2, back: (Card & { k: 'find' })[] = [];
   for (const key of wait) {
@@ -38,7 +38,7 @@ export async function versesToday(day: number, due: number): Promise<{ back: (Ca
     const [s, r] = key.split(':'), [a, b] = r.split('-').map(Number), vs = (await surah(+s)).slice(a - 1, b), qs = await toFind(vs, vs.reduce((n, V) => n + V.t.length, 0) > 5 ? 2 : 1, { known: isMet });
     if (qs.length) back.push({ k: 'find', key, s: +s, a, b, qs, at: 0, ok: 0, ear: await earOf(vs), sec: 'verse' });
   }
-  return { back, fresh: !(many && back.length === most) };
+  return { back, fresh: !(many && back.length === most) || (wait.length <= 9 && Object.keys(state.lessonDays).length % 2 === 0) }; // 6 to 9 waiting: new verses every other day; 10 or more: first those
 }
 /** New verses a day: 1 at first, 2 from 50 words, 3 from 100. They hold words that wait for review, so they take the place of single questions. */
 /** The meaning under the word must name the same person as the verb ("they will hear" under تَسْمَعُ "you hear" would confuse). */
@@ -99,7 +99,7 @@ export async function buildDay(short = false): Promise<Ses> {
   const V = await nextVerses(), N = short ? 1 : budget(due.length);
   if (V && !fresh) {
     const nw = await newWords(N, V.s, []); nw.forEach((w) => cards.push({ k: 'word', id: w.id, p: w.p, from: w.from, sec: 'words' }));
-    cards.push(...(await practice(nw.map((w) => w.id), new Map(nw.map((w) => [w.id, w.p])))));
+    cards.push(...(await practice(nw.map((w) => w.id), new Map(nw.map((w) => [w.id, w.p])))), ...(short ? [] : await whoCards(day, byId)));
   } else if (V) {
     V.vs.forEach((x, i) => cards.push({ k: 'verse', s: V.s, v: x.n, sec: 'verse', ...(i === V.vs.length - 1 ? { last: 1 as const } : {}) }));
     const nw = await newWords(N, V.s, V.vs);

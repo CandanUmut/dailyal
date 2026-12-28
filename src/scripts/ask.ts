@@ -47,10 +47,14 @@ export const listening = () => state.set.quiet !== dayQuiet();
 const dayQuiet = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
 export const setQuiet = (on: boolean) => { state.set.quiet = on ? dayQuiet() : 0; };
 
+/** "he said", "saw" → say, see: another form of the verb is not another meaning. */
+const FORM = new Map('said=say saw=see seen=see came=come gave=give given=give knew=know known=know took=take taken=take made=make went=go gone=go found=find sent=send thought=think taught=teach left=leave forgot=forget stood=stand threw=throw became=become spoke=speak spoken=speak lost=lose met=meet sat=sit fell=fall fallen=fall chose=choose chosen=choose built=build ate=eat brought=bring sought=seek heard=hear did=do done=do does=do fought=fight told=tell swore=swear bore=bear wrote=write written=write drank=drink kept=keep held=hold struck=strike died=die dies=die led=lead'.split(' ').map((x) => x.split('=') as [string, string]));
+const AUX = /^(he|she|it|they|we|you|i|him|them|us|will|would|has|have|had|is|are|was|were|be|been|surely|may)$/;
 /** Other meanings the word has in the Quran (counted in the source), so you are not surprised by them: غَيْر also "not". At most two. */
 export function also(x: Item): string[] {
-  const sen = (lang() === 'tr' ? x.senses?.tr : x.senses?.en) || [], tot = sen.reduce((n, [, c]) => n + c, 0), W = new Set(whole(x)), out: string[] = [];
-  for (const [g, c] of sen) { const ws = g.toLocaleLowerCase().split(/[^\p{L}'-]+/u).filter(Boolean); if (c < 4 || c < tot * 0.06 || /[(]/.test(g) || (lang() === 'tr' && agreesTr(x.c?.tr, g)) /* adını is only a case of ad */ || ws.length > 2 || ws.some((w) => [...W].some((y) => y.slice(0, 4) === w.slice(0, 4) || (Math.min(y.length, w.length) > 2 && (y.startsWith(w) || w.startsWith(y)))))) continue; out.push(g); ws.forEach((w) => W.add(w)); if (out.length === 2) break; }
+  if (x.id === 'l:balaY`#ANS') return []; // بَلَىٰ "yes, it is so" after a "not": the source's "nay" beside "yes" would only confuse
+  const sen = (lang() === 'tr' ? x.senses?.tr : x.senses?.en) || [], tot = sen.reduce((n, [, c]) => n + c, 0), verb = x.pos === 'V' && lang() !== 'tr', W = new Set([...whole(x), ...mean(x).toLocaleLowerCase().split(/[ ,]+/).filter(Boolean), ...(x.c?.m || '').toLowerCase().split(/[^a-z'-]+/).filter(Boolean)]), out: string[] = [];
+  for (const [g, c] of sen) { let ws = g.toLocaleLowerCase().split(/[^\p{L}'-]+/u).filter(Boolean); if (verb) { ws = ws.filter((w) => !AUX.test(w)).map((w) => FORM.get(w) || w); if (!ws.length) continue; } if (c < 4 || c < tot * 0.06 || /[(]/.test(g) || (lang() === 'tr' && agreesTr(x.c?.tr, g)) /* adını is only a case of ad */ || ws.length > 2 || ws.some((w) => [...W].some((y) => y.slice(0, 4) === w.slice(0, 4) || (Math.min(y.length, w.length) > 2 && (y.startsWith(w) || w.startsWith(y)))))) continue; out.push(g); ws.forEach((w) => W.add(w)); if (out.length === 2) break; }
   return out;
 }
 export async function makeQ(id: string, o: { mode?: Mode; place?: Place; first?: boolean; again?: boolean; salt?: number } = {}): Promise<Q | null> {

@@ -18,7 +18,7 @@ async function live(days: number, first: number, skip: number, seed: number, log
     const S = await M.buildDay(); out.due.push(M.dueList(byId, d).length); let n = 0; const news: string[] = [];
     for (S.i = 0; S.i < S.cards.length; S.i++) {
       const c = S.cards[S.i]; n++;
-      if (c.k === 'verse') st().lv[`${c.s}:${c.v}`] = d;
+      if (c.k === 'verse') { st().lv[`${c.s}:${c.v}`] = d; if (c.last) out.fresh = (out.fresh || 0) + 1; } if (c.k === 'who') out.who = (out.who || 0) + 1;
       if (c.k === 'word' && c.from === 'again') { expect(st().w[c.id].m).toBeGreaterThan(3); out.hard = (out.hard || 0) + 1; }
       if (c.k === 'word' && c.from !== 'again') { M.learn(c.id, d); half.set(c.id, 1.6); news.push(c.id); expect(taught).not.toContain(c.id); taught.push(c.id); if (/^(p|pr):|#/.test(c.id)) out.small++; else out.main++; expect(c.p.t.length).toBeGreaterThan(0); }
       if (c.k === 'q') {
@@ -27,7 +27,7 @@ async function live(days: number, first: number, skip: number, seed: number, log
         if (!c.q.first && !c.q.again) { M.review(c.q.id, ok, d); half.set(c.q.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); }
         if (!ok) M.askAgain(S, c, byId);
       }
-      if (c.k === 'find') { out.back = (out.back || 0) + 1; if (c.today) M.studiedPassage(c.s, c.a, c.b, d); else M.heardPassage(c.key, R() < 0.6, d); expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
+      if (c.k === 'find') { out.back = (out.back || 0) + 1; if (c.today) M.studiedPassage(c.s, c.a, c.b, d); else { const parts = c.qs.length + (c.ear ? 1 : 0); let good = 0; for (let k = 0; k < parts; k++) if (R() < 0.75) good++; M.heardPassage(c.key, good / parts, d); } expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
       if (c.k === 'q') M.sawVerse(c.q.p.s, c.q.p.v); if (c.k === 'word') M.sawVerse(c.p.s, c.p.v);
       if (c.k === 'nv') {
         const key = `${c.nv.s}:${c.nv.v}`, V = vr[ss[c.nv.s - 1].start + c.nv.v - 1].join('|'), old = st().nv[key]; let all = R() < 0.75;
@@ -54,6 +54,8 @@ test('a new learner, 120 days, misses 1 day in 7: no word taught twice, reviews 
   console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, hard: r.hard, inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
   expect(r.same).toBe(0); expect(Math.max(...r.due)).toBeLessThan(110); expect(r.due.slice(-20).reduce((a, b) => a + b) / 20).toBeLessThan(75); expect(never(r.end)).toBe(0);
   expect(M.duePassages(r.end).length).toBeLessThan(15);
+  // Most study days bring new verses of the surah, and questions about who is doing it.
+  console.log('SURAH', r.fresh, 'WHO', r.who, 'of', r.cards.length); expect(r.fresh / r.cards.length).toBeGreaterThan(0.6); expect(r.who).toBeGreaterThan(80);
   expect(r.main).toBeGreaterThan(r.small); expect(c.rem).toBeGreaterThan(180); expect(Math.max(...r.cards)).toBeLessThan(75);
 }, 60000);
 
