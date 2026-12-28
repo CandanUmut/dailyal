@@ -10,7 +10,7 @@ export const PART_MEANING = {
   'l:laA#NEG': ['not, no', '-mez, değil, yok'], 'l:laA#PRO': ['do not!', '-me! (yapma)'], 'l:maA#NEG': ['not', '-medi, değil, yok'], 'l:lan#NEG': ['never, will not', 'asla, -meyecek'],
   'l:hal#INTG': ['is …? do …? (asks)', 'mi?'], 'l:<ilaY`#P': ['to, towards', '-e, -e doğru'], 'l:<iy~aA#PRON': ['only, alone (with an ending: إِيَّاكَ only you)', 'yalnız, ancak (ekiyle: إِيَّاكَ yalnız sen)'],
   'l:maA#PREV': ['only (in إِنَّمَا)', 'ancak (إِنَّمَا içinde)'],
-  'p:wa': ['and', 've'], 'p:fa': ['so, then', 'böylece, sonra'], 'p:al': ['the', 'o bilinen (belirlilik)'], 'p:bi': ['with, by, in', 'ile, -de, -e'],
+  'p:wa': ['and', 've'], 'p:fa': ['so, then', 'böylece, sonra'], 'p:al': ['the', 'belli, bilinen (the)'], 'p:bi': ['with, by, in', 'ile, -de, -e'],
   'p:la': ['for, to', 'için, -e'], 'p:ka': ['like, as', 'gibi'], 'p:a': ['asks a question', 'soru: … mı?'], 'p:sa': ['will (soon)', '-ecek'],
   'p:ya': ['O! (calling)', 'ey! (çağırma)'], 'p:ha': ['O! (with ayyuhā)', 'ey! (ayyuhā ile)'], 'p:ta': ['by (in an oath)', 'andolsun (yemin)'],
   'pr:1S': ['I, me, my', 'ben, beni, benim'], 'pr:1P': ['we, us, our', 'biz, bizi, bizim'], 'pr:2MS': ['you, your (one man)', 'sen, seni, senin (erkek)'], 'pr:2FS': ['you, your (one woman)', 'sen, seni, senin (kadın)'],

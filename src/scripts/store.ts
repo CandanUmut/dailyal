@@ -16,6 +16,7 @@ export type State = {
   w: Record<string, Mem>;
   mig: number;
   /** New verses: s:v → [day, 1 understood / 0 not, 1 heard / 0 read] of the first time; then, if it came back, [last day, 1/0, how often]. */
+  /** 7th: the meaning alone was chosen right that first time (1/0); not kept before December 2026. */
   nv: Record<string, number[]>;
   /** Passages you studied, to hear again: 's:from-to' → [step, next day]. */
   pas: Record<string, number[]>;
@@ -60,7 +61,7 @@ export function rollDay() { const t = dayNum(); if (state.day.d !== t) state.day
 export function bump(i: number, k = 1) { const t = dayNum(), h = state.hist[t] || (state.hist[t] = [0, 0, 0, 0, 0, 0]); h[i] = (h[i] || 0) + k; }
 /** Remembered = answered right on three different days, over at least a week, and after a miss right on two more days. Shown words and a few lucky guesses do not count. */
 /** Remembered. After a long break a word that waits much longer than its own gap is not counted until it is answered again. */
-export const known = (m: Mem | undefined) => !!m && m.b >= 3 && !m.x && m.n - m.m >= 3 && dayNum() - m.due <= Math.max(21, m.due - m.l);
+export const known = (m: Mem | undefined) => !!m && m.b >= 3 && !m.x && m.n - m.m >= 3 && dayNum() - m.due <= Math.max(7, m.due - m.l);
 export const isKnown = (id: string) => known(state.w[id]);
 export const sawVerse = (s: number, v: number) => { state.sv[`${s}:${v}`] ||= dayNum(); };
 export const isMet = (id: string) => !!state.w[id];

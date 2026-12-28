@@ -68,6 +68,7 @@ const idx = new Map(ranked.map((id, i) => [id, i]));
 // Reviewed flags (data/review/tr-flags.json): places where Açık Kuran's Turkish does not fit the word (shifted, voice, person, wrong).
 const trFlags = existsSync('data/review/tr-flags.json') ? JSON.parse(readFileSync('data/review/tr-flags.json', 'utf8')).flags : {};
 // Misspelt in the source: shown as they are where you read the surah, but such a place is not chosen as an example.
+const QUOTED = new Set(['2:116', '3:181', '5:17', '5:64', '5:72', '5:73', '9:30', '10:68', '19:88', '21:26', '37:152', '72:3']);
 const TYPO = /(^|[^\p{L}])(etttiğinde|lmasın|nnunu|ndekinden|afftmesini|bşüphesiz|ndolsun|adde|ayerleri|dimseye|girmdiler|kütülüktür|mefaattir|müyüz|oludu|peypambere|süphesiz|sından|undan|yunuz|üzeine|şeayet|öncemiz|işyer|memmun)(?![\p{L}])/iu;
 // The corpus names the wrong person here: 48:25 (its subject is مَعَرَّة, "it") and 4:113 ("you did not know"). Not used for "who is doing it?".
 const PERSON_NO = new Set(['48:25:22', '4:113:28']);
@@ -264,18 +265,24 @@ for (const it of items) {
     if (it.k === 'pr' && !PR_EN[it.id.slice(3)]?.test(rawGloss(W)?.en || '')) continue;
     // The source's English for بِعَزِيزٍ here is "great", but the verse says "not difficult": not used as an example.
     if (V.key === '14:20' || V.key === '35:17') continue;
+    // Verses that quote a claim the Quran rejects ("The Most Merciful has taken a son"): never shown alone as an example.
+    if (QUOTED.has(V.key)) continue;
+    if (it.id === 'l:ramaY`' && V.s === 24) continue; // "accuse", another meaning
     const ok = agrees(it, W), g = rawGloss(W); if (!g?.en || (!g.tr && !/#(NEG|PRO)$/.test(it.id))) continue; // the source writes the Turkish negation inside the next word
     // In Turkish the meaning here must agree too: for small words the source often has the meaning of a neighbour (75:12 إِلَىٰ "Rabbinin").
     const okTr = it.k === 'pr' ? !/^(çünkü|şüphesiz|ve|için|doğrusu|elbette|muhakkak|gerçekten|üzere)$/i.test((g.tr || '').trim()) : it.id === 'l:<ilaY`#P' ? /(^|\s)(sana|bana|ona|o'na|onlara|size|bize|kendi\S*ne|\S+ine|\S+ına|kadar|doğru|-e|-a|-ye|-ya)(\s|$)/i.test(g.tr || '') : it.k !== 'l' ? !PART_TR[it.id] || PART_TR[it.id].test((g.tr || '').trim()) : /#(NEG|PRO)$/.test(it.id) ? true : agreesTr(it.c?.tr, g.tr);
     // A meaning that holds only the joined "and / so" and not the word itself (10:63 وَكَانُوا۟ "ve") would teach the wrong thing: such places come last, for the word itself and for its neighbours.
     const told = !/#(NEG|PRO)$/.test(it.id) && carriesNot(W) ? 1 : 0, later = it.pos === 'V' && W.f.asp === 'PERF' && /\bwill\b/i.test(g.en) ? 1.2 : 0; // a past form explained as future (25:13)
     const sameAs = (y) => y && ['en', 'tr'].some((L) => rawGloss(y)?.[L] && rawGloss(y)[L] === rawGloss(W)?.[L]), shared = sameAs(V.cw[W.w - 2]) || sameAs(V.cw[W.w]) ? 1 : 0; // one meaning written for two words together (مِن دُونِ): not clear which word it is
+    // For the word itself, plain places first: مَا alone, not inside مِمَّ "from what"; a present form not explained as past (43:16 يَخْلُقُ "He has created"); no "would have"; not passive.
+    const merged = /^l:maA#/.test(it.id) && W.items.some((i) => i !== it.id && i.startsWith('l:')) ? 1 : 0, off = it.pos === 'V' && W.f.asp === 'IMPF' && !V.t[W.w - 2]?.match(/لَمْ|كَانُوا۟|كَانَ|كُنتُمْ|كُنَّا/) && /\b(has|have|had|did|was|were)\b/i.test(g.en) ? 1 : 0;
+    const plain = (merged || off ? 2.5 : 0) + (it.pos === 'V' ? (/\b(would|might|should|could)\b/i.test(g.en) ? 2 : 0) + (W.f.pass ? 0.8 : 0) + (/\(/.test(g.en) ? 0.3 : 0) : 0);
     const ladies = it.person === '3FP' || it.id === 'pr:3FP' ? (/kadın|eşler/i.test(trTR[V.key] || '') ? 0 : 2) : 0; // هُنَّ: a verse about women, not "in them" of the heavens
     const poor = (x) => { const y = rawGloss(x), t = (y?.tr || '').trim(); return !t || TYPO.test(t) || /^(ve|ya|ki|o halde|fakat|ama|öyleyse|sonra|böylece|artık|bunun üzerine)$/i.test(t) && x.items.some((i) => i.startsWith('l:') && !/#(CONJ|SUB|REM|RES|VOC)/.test(i) && x.items.length > 1) || /\?$/.test(t) ? 1 : 0; };
     const twin = V.cw.some((x, k) => k && rawGloss(x)?.en && rawGloss(x).en === rawGloss(V.cw[k - 1])?.en && V.t[k] !== V.t[k - 1]) ? 1 : 0, weak = ladies + later + told * 2.5 + poor(W) * 3 + Math.min(3, V.cw.filter((x) => x !== W && poor(x)).length) * 0.9 + twin * 0.8;
     const extra = W.items.length - 1, c = clip(V.key, W.w - 1);
     const common = V.cw.filter((x) => x.items.every((i) => i === it.id || known500.has(i))).length / len;
-    cands.push({ W, V, c, ok, okTr: okTr && !told, told: told || shared || (isFlagged(W) ? 1 : 0) || (V.cw.some((x) => TYPO.test(rawGloss(x)?.tr || '')) ? 1 : 0), sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 5 : 0) - weak }); }
+    cands.push({ W, V, c, ok, okTr: okTr && !told, told: told || shared || merged || off || (isFlagged(W) ? 1 : 0) || (V.cw.some((x) => TYPO.test(rawGloss(x)?.tr || '')) ? 1 : 0), sc: (ok ? 4 : 0) + (okTr ? 2.5 : 0) + common * 2 - Math.max(0, len - 5) * 0.16 - (it.k === 'l' ? extra * 0.55 : Math.max(0, extra - 1) * 0.3) + (c ? 0.8 : 0) - (isFlagged(W) ? 5 : 0) - weak - plain }); }
   // Places where the word means something else (رَمَىٰ "accuse" in 24:23) are left out when at least two fit.
   if (cands.filter((x) => x.ok).length >= 2) cands.splice(0, cands.length, ...cands.filter((x) => x.ok));
   if (cands.filter((x) => !x.told).length >= 1) cands.splice(0, cands.length, ...cands.filter((x) => !x.told));
@@ -330,7 +337,10 @@ j('surahs.json', suraRows.map((r, i) => { const a = akByN.get(i + 1) || {}; retu
 // Per-verse requirements for Listen selection: item indexes per word (verses in global order, Tanzil "start" offsets).
 // How long each verse is in translation [English, Turkish], so that the four choices of a question can be about equally long.
 j('tlen.json', verses.map((V) => [(trEN[V.key] || '').length, (trElm[V.key] || trTR[V.key] || '').length]));
-j('vreq.json', verses.map((V) => V.cw.map((W) => W.items.map((i) => idx.get(i)))));
+// وَإِن كَانُوا۟ لَ… "and indeed": the corpus calls this إِن "if". For choosing new verses it counts as the rarer إِن "indeed", so "if" is not expected there.
+const ifNot = (W, i) => (i === 'l:<in#COND' && /\bindeed\b/i.test(rawGloss(W)?.en || '') && !/\bif\b/i.test(rawGloss(W).en) ? 'l:<in#CERT' : i);
+j('vreq.json', verses.map((V) => V.cw.map((W) => W.items.map((i) => idx.get(ifNot(W, i))))));
+j('quoted.json', [...QUOTED]);
 
 for (let s = 1; s <= 114; s++) {
   const vs = verses.filter((V) => V.s === s).map((V) => ({

@@ -130,7 +130,7 @@ export async function lookalikes(s: number, v: number): Promise<[number, number]
 }
 /** The question "what does this verse say?": its translation and three others that share its words. The right one is as often the shortest
  *  or the longest as any other, so its length says nothing. */
-export async function verseChoices(s: number, V: Verse, avoid = new Set<string>()): Promise<{ right: string; opts: string[]; by: string }> {
+export async function verseChoices(s: number, V: Verse, avoid = new Set<string>(), /** asked before: other choices than the first time, where there are enough */ again = false): Promise<{ right: string; opts: string[]; by: string }> {
   const R = checkSet([V]).texts[0], pool: { V: Verse; y: string }[] = [], top: Verse[] = [];
   const take = (x: Verse | undefined) => { if (!x) return; const y = checkSet([x]).texts[0]; if (y && similar(y, R) < 0.6 && !pool.some((o) => similar(o.y, y) > 0.6)) pool.push({ V: x, y }); };
   const near = await lookalikes(s, V.n); let miss = 0; for (const [a, v] of near) { if (pool.length === 10 || miss > 2) break; if (avoid.has(`${a}:${v}`)) continue; try { take((await surah(a))[v - 1]); } catch { miss++; /* offline */ } }
@@ -140,7 +140,8 @@ export async function verseChoices(s: number, V: Verse, avoid = new Set<string>(
   // Of all sets of three with that many shorter ones: the set in which knowing one word of the verse helps least (its words stand in the wrong choices too).
   const all = await items(), main = (y: Verse) => new Set(y.w.flatMap((w) => w[0]).map((i) => all[i].al ?? i).filter((i) => all[i].k === 'l' && !isFn(all[i]) && all[i].id !== 'l:{ll~ah')), mine = [...main(V)].filter((i) => isMet(all[i].id)), set3 = (a: typeof pool, m: number): (typeof pool)[] => (m === 0 ? [[]] : a.flatMap((o, i) => set3(a.slice(i + 1), m - 1).map((r) => [o, ...r])));
   const inn = new Map(pool.map((o) => [o, main(o.V)])); let best: typeof pool = [...shorter.slice(0, k), ...longer.slice(0, 3 - k)], low = Infinity;
-  if (pool.length >= 3) for (const a of set3(shorter, k)) for (const b of set3(longer, 3 - k)) { const c = [...a, ...b], x = mine.reduce((n, i) => n + 1 / (1 + c.filter((o) => inn.get(o)!.has(i)).length), 0); if (x < low - 1e-9) { low = x; best = c; } }
+  const best3 = () => { low = Infinity; if (pool.length >= 3) for (const a of set3(shorter, k)) for (const b of set3(longer, 3 - k)) { const c = [...a, ...b], x = mine.reduce((n, i) => n + 1 / (1 + c.filter((o) => inn.get(o)!.has(i)).length), 0); if (x < low - 1e-9) { low = x; best = c; } } };
+  best3(); if (again && pool.length >= 7) { const first = new Set(best); for (const a of [shorter, longer]) for (let i = a.length - 1; i >= 0; i--) if (first.has(a[i])) a.splice(i, 1); if (shorter.length + longer.length >= 3) { k = Math.max(3 - longer.length, Math.min(k, shorter.length)); best3(); } }
   top.push(...best.map((o) => o.V));
   const set = checkSet([V, ...top]); return { right: set.texts[0], opts: shuffle(set.texts), by: TRANSLATORS[set.id].name };
 }
