@@ -90,7 +90,9 @@ async function matchCard(fresh: string[], not: Set<string>, byId: Map<string, It
     if (xs.length === 5) break; const x = byId.get(id); if (!x || x.k !== 'l' || x.hm || !mean(x) || xs.some((y) => y.ar === x.ar || (x.root && x.root === y.root) || clash(x, y) || clash(y, x))) continue;
     const p = await plainPlace(x); if (p) { xs.push(x); ps.push(p); }
   }
-  return xs.length < 4 ? null : { k: 'match', ids: xs.map((x) => x.id), ps, r: shuffle(xs.map((_, i) => i)), got: [], sec };
+  if (xs.length < 4) return null;
+  let r = shuffle(xs.map((_, i) => i)); while (r.some((v, i) => v === i)) r = shuffle(r); // no pair stands side by side already
+  return { k: 'match', ids: xs.map((x) => x.id), ps, r, got: [], sec };
 }
 /** Never more than two questions of the same look in a row: the third one is asked in another way, the one used least so far. */
 export async function mix(cards: Card[], not = new Set<string>()) {
@@ -194,8 +196,12 @@ export async function buildDay(start = true): Promise<Ses> {
     const mine = nw.filter((w) => w.from === 'surah' && w.p.s === V!.s && w.p.v === x.n), main = x.w.flatMap((w) => w[0]).map((ix) => canonOf(all, all[ix])).filter((y) => y.k === 'l' && !given.has(y.id));
     cards.push({ k: 'verse', s: V!.s, v: x.n, sec: 'verse', ...(main.length && main.every((y) => isMet(y.id) || now.has(y.id)) ? { solo: 1 as const } : {}), ...(i === V!.vs.length - 1 ? { last: 1 as const } : {}) });
     mine.forEach((w) => { cards.push(card(w, 'verse')); now.add(w.id); });
-    if (mine.length > 1) { const q = await makeQ(mine[0].id, { mode: 'read', place: mine[0].p, first: true }); if (q) { cards.push({ k: 'q', q, sec: 'verse' }); checked.push(mine[0].id); } }
+    if (mine.length > 1) {
+      setPeers([...now].filter((id) => nw.some((w) => w.id === id))); const q = await makeQ(mine[0].id, checked.length ? { mode: 'reverse', first: true } : { mode: 'read', place: mine[0].p, first: true });
+      // Only words taught so far are choices, even if that leaves three.
+      if (q?.mode === 'read' && Object.keys(state.w).length < 8) { const ok = new Set([...now, ...Object.keys(state.w)].map((id) => byId.get(id)).filter((y) => !!y).map((y) => mean(y!))), few = q.opts.filter((o) => o === q.right || ok.has(o)); if (few.length >= 3) q.opts = few; } if (q) { cards.push({ k: 'q', q, sec: 'verse' }); checked.push(mine[0].id); } }
   }
+  setPeers(nw.map((w) => w.id));
   nw.filter((w) => !now.has(w.id)).forEach((w) => cards.push(card(w, 'words')));
   const asked = new Set([...cards.flatMap((c) => (c.k === 'q' ? [c.q.id] : [])), ...nvs.flatMap((c) => c.finds.flatMap((f) => (f.id ? [f.id] : [])))]), pairs = await matchCard(nw.map((w) => w.id), asked, byId, day, nw.length ? 'practice' : 'remember');
   if (pairs) { if (nw.length) cards.push(pairs); else cards.unshift(pairs); }
@@ -213,7 +219,7 @@ export async function practice(ids: string[], at: Map<string, Place>, matched: s
   const out: Card[] = [];
   for (const id of shuffle(ids.filter((x) => !matched.includes(x)))) { const q = await makeQ(id, { mode: 'read', place: at.get(id), first: true }); if (q) out.push({ k: 'q', q, sec: 'practice' }); }
   let heard = 0; const last = shuffle(ids);
-  if (matched.length) for (const id of [...last].reverse()) { if (heard === 1) break; const q = await makeQ(id, { mode: 'listen', first: true }); if (q?.mode === 'listen') { out.push({ k: 'q', q, sec: 'practice' }); heard++; } }
+  if (matched.length) for (const id of [...last].reverse()) { if (heard === (out.length + last.length < 14 && last.length >= 5 ? 2 : 1)) break; const q = await makeQ(id, { mode: 'listen', first: true }); if (q?.mode === 'listen') { out.push({ k: 'q', q, sec: 'practice' }); heard++; } }
   for (const id of last) { const q = await makeQ(id, { mode: 'ear', first: true, salt: 1 }); if (q) out.push({ k: 'q', q, sec: 'practice' }); }
   return out;
 }

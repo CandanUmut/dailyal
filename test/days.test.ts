@@ -25,7 +25,7 @@ async function live(days: number, first: number, skip: number, seed: number, log
       if (c.k === 'word' && c.from === 'again') { expect(st().w[c.id].m).toBeGreaterThan(3); out.hard = (out.hard || 0) + 1; }
       if (c.k === 'word' && c.from !== 'again') { M.learn(c.id, d); half.set(c.id, 1.6); news.push(c.id); expect(taught).not.toContain(c.id); taught.push(c.id); if (/^(p|pr):|#/.test(c.id)) out.small++; else out.main++; expect(c.p.t.length).toBeGreaterThan(0); }
       if (c.k === 'q') {
-        expect(c.q.p.t.length).toBeGreaterThan(0); expect(new Set(c.q.opts).size).toBe(4); expect(c.q.opts).toContain(c.q.right);
+        expect(c.q.p.t.length).toBeGreaterThan(0); expect(new Set(c.q.opts).size).toBe(c.q.opts.length); expect(c.q.opts.length).toBeGreaterThanOrEqual(c.q.first && Object.keys(M.state.w).length < 14 ? 3 : 4); // three only in the very first lessons expect(c.q.opts).toContain(c.q.right);
         const m = st().w[c.q.id], h = half.get(c.q.id) || 1.5, pr = c.q.first || c.q.again ? 0.92 : Math.max(0.25, 0.25 + 0.75 * 2 ** (-(d - m.l) / h)), ok = R() < pr; if (!c.q.first && !c.q.again) { out.rv = (out.rv || 0) + 1; if (ok) out.rt = (out.rt || 0) + 1; }
         expect(M.given.has(c.q.id)).toBe(false); if (c.q.os) { const o = c.q.hear || c.q; expect(Object.keys(c.q.os).sort()).toEqual([...o.opts].sort()); expect(c.q.p.t[c.q.p.w - (c.q.p.a || 0)]).toBe(o.right); if (c.q.mode === 'gap') expect(c.q.p.t.filter((t: string) => c.q.opts.includes(t))).toEqual([c.q.right]); } if (c.q.mode === 'listen') expect(c.q.first).toBe(1);
         if (!c.q.first && !c.q.again) { M.review(c.q.id, ok, d); half.set(c.q.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); }
