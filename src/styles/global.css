@@ -47,14 +47,16 @@ main { padding-top: 8px; padding-bottom: 24px; }
 .lh2 { font-size: 14px; color: var(--ink-soft); margin-top: 10px; }
 .src { font-size: 13px; color: var(--ink-soft); }
 .center { text-align: center; }
-.center .chips { justify-content: center; }
+.center .chips { justify-content: center; margin-top: 16px; }
+.center .btn { margin-top: 16px; }
+.note.center { margin-top: 14px; }
 .prose p + p { margin-top: 12px; }
 .prose h2 { font: 600 20px/1.3 'Literata Variable', serif; margin: 26px 0 8px; }
 .prose ul, .prose ol { padding-left: 22px; }
 .prose li + li { margin-top: 8px; }
 .gr { flex: 1; min-width: 0; }
 .gr .note { display: block; }
-.ref { font-size: 14px; color: var(--ink-soft); display: inline-flex; align-items: center; min-height: 48px; }
+.ref { font-size: 14px; color: var(--ink-soft); display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; }
 
 /* Arabic. The Quran text is always full ink; only the line under a word changes. */
 .ar { font-family: 'Amiri', serif; direction: rtl; unicode-bidi: isolate; }
@@ -85,8 +87,7 @@ main { padding-top: 8px; padding-bottom: 24px; }
 .tablet .tm { font: 600 25px/1.3 'Literata Variable', serif; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); padding-top: 12px; }
 .tablet .tnote { color: var(--tablet-soft); font-size: 15px; margin-top: 6px; }
 .tablet .q { font-size: 32px; text-align: center; }
-.tablet .q .wg, .tablet .q .end, .tablet .q .last { white-space: nowrap; } .q .last .w { white-space: normal; }
-.q .cut { color: var(--tablet-soft); }
+.tablet .q .wg, .tablet .q .end, .tablet .q .cut { color: var(--tablet-soft); }
 .tablet .q .w.this .wa, .tablet .q .w.on .wa { border-bottom-color: var(--gold); }
 .tablet .bas { border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); margin-bottom: 8px; }
 .tablet :focus-visible { outline-color: var(--gold); }
@@ -205,7 +206,7 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .back { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink-soft); text-decoration: none; background: none; border: 0; padding: 0; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
 .root-mean { white-space: pre-line; }
-.wlink { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
+.wlink { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; text-decoration: none; }
 
 /* forms */
 .field { display: grid; gap: 6px; margin-top: 18px; } .field label { font-weight: 650; }

@@ -21,15 +21,15 @@ function play(src: string, o: Opt = {}): Promise<boolean> {
     let started = false, over = false;
     const end = (ok: boolean) => { if (over) return; over = true; clearInterval(timer); if (done === fin) done = null; res(ok); };
     const fin = (ok: boolean) => end(ok);
-    const fail = () => { if (over || my !== token) return; over = true; clearInterval(timer); done = null; rej(new Error('audio')); };
+    const fail = (e?: unknown) => { if (over || my !== token) return; over = true; clearInterval(timer); done = null; rej((e as Error)?.name === 'NotAllowedError' ? e : new Error('audio')); };
     done = fin;
     const seek = () => { if (my !== token) return; if (o.from) { try { a.currentTime = o.from / 1000; } catch { /* not ready yet */ } } };
     a.onended = () => { if (my === token) end(true); };
-    a.onerror = fail;
+    a.onerror = () => fail();
     a.onplaying = () => { started = true; };
     if (a.src !== src) { a.src = src; a.onloadedmetadata = seek; } else { a.onloadedmetadata = null; a.currentTime = (o.from || 0) / 1000; }
     a.playbackRate = o.rate ?? 1;
-    a.play().catch((e) => { if (my === token && e?.name !== 'AbortError') fail(); });
+    a.play().catch((e) => { if (my === token && e?.name !== 'AbortError') fail(e); });
     timer = window.setInterval(() => {
       if (my !== token) return; const ms = a.currentTime * 1000;
       if (o.to && started && ms >= o.to && ms > (o.from || 0)) { a.pause(); end(true); return; }

@@ -33,8 +33,9 @@ export async function newWords(N: number, s: number, vs: Verse[]): Promise<New[]
   const here: { x: Item; p: Place }[] = [];
   for (const V of vs) V.w.forEach((w, i) => { for (const ix of w[0]) { const x = canonOf(all, all[ix]); if (x.k === 'l' && x.n >= USEFUL && !w[5] && agrees(x, w[2])) here.push({ x, p: placeOf(s, V, i) }); } });
   here.sort((a, b) => b.x.n - a.x.n);
-  const room = N > 0 ? Math.max(1, Math.floor(N * 0.34)) : 0;
-  for (const { x, p } of here) { if (out.length >= room) break; if (free(x)) add(x, p, 'surah'); }
+  // On days with only one or two new words, a surah word must be a frequent one too.
+  const room = Math.max(1, Math.floor(N * 0.34)), least = N < 3 ? 60 : USEFUL;
+  for (const { x, p } of here) { if (out.length >= Math.min(room, N)) break; if (free(x) && x.n >= least) add(x, p, 'surah'); }
   let small = out.filter((o) => o.id.includes('#')).length; const most = Math.max(1, Math.floor(N / 2));
   for (const y of all) {
     if (out.length >= N) break;

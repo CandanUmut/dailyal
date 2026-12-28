@@ -68,7 +68,7 @@ function proof(p: Place, x: Item) {
 }
 function cardVerse(c: Card & { k: 'verse' }, V: Verse, tr: string) {
   const s = ss[c.s - 1];
-  return `<h1 class="ask">${esc(lang() === 'tr' ? s.tr : s.tname)} <span class="note">${c.s}:${c.v}</span></h1><p class="note">${t('verseS')}</p><div class="tablet tall">${V.b && V.bt ? `<p class="bas" lang="ar">${esc(V.bt)}</p>` : ''}${line(V.t, { key: `${c.s}:${c.v}`, g: V.w.map((w) => [w[2], w[1]]), show: () => true, end: V.n, cls: 'c' })}</div><p class="tl lead">${esc(tr)}</p><p class="src">${esc(trName())} · ${t('srcAk')}</p><div class="prow">${pBtn('verse', t('listenV'), true)}${speeds()}</div>` + dock('next', t('next'));
+  return `<h1 class="ask">${esc(lang() === 'tr' ? s.tr : s.tname)} <span class="note">${c.s}:${c.v}</span></h1>${S.cards.findIndex((x) => x.k === 'verse') === S.i ? `<p class="note">${t('verseS')}</p>` : ''}<div class="tablet tall">${V.b && V.bt ? `<p class="bas" lang="ar">${esc(V.bt)}</p>` : ''}${line(V.t, { key: `${c.s}:${c.v}`, g: V.w.map((w) => [w[2], w[1]]), show: () => true, end: V.n, cls: 'c' })}</div><p class="tl lead">${esc(tr)}</p><p class="src">${esc(trName())} · ${t('srcAk')}</p><div class="prow">${pBtn('verse', t('listenV'), true)}${speeds()}</div>` + dock('next', t('next'));
 }
 function cardWord(c: Card & { k: 'word' }) {
   const x = byId.get(c.id)!, p = c.p, ph = x.k === 'ph', part = x.k === 'p' || x.k === 'pr', mate = rootMate(x), tr = fullTr(p);
@@ -104,7 +104,7 @@ function cardNv(c: Card & { k: 'nv' }, V: Verse) {
 async function cardEnd() {
   const n = Object.values(state.w).filter((m) => m.due <= S.d + 1).length, li = (id: string) => { const x = byId.get(id)!; return `<li><a href="${base()}words/?id=${encodeURIComponent(id)}"><span class="ar la">${esc(partFace(x))}</span><span>${esc(mean(x))}</span></a></li>`; };
   if (!S.cards.length) return `<div class="endbox"><h1 class="h1">${t('emptyT')}</h1><p class="sub">${t('emptyS')}</p><div class="stackb"><a class="btn pri big" href="${base()}">${t('home')}</a></div></div>`;
-  let h = `<div class="endbox"><div class="seal" aria-hidden="true">✓</div><h1 class="h1">${mode === 'day' ? t('doneT') : t('doneX')}</h1></div><div class="trio">${S.rev ? `<div><b>${S.rev}</b><span>${t('dRev')}</span></div><div><b>${Math.round((100 * S.ok) / S.rev)}%</b><span>${t('dRight')}</span></div>` : ''}${S.fresh.length ? `<div><b>${S.fresh.length}</b><span>${t('dNew')}</span></div>` : ''}</div>`;
+  let h = `<div class="endbox"><div class="seal" aria-hidden="true">✓</div><h1 class="h1">${mode === 'day' ? t('doneT') : t('doneX')}</h1></div><div class="trio">${S.rev ? `<div><b>${S.rev}</b><span>${t('dRev')}</span></div><div><b>${Math.round((100 * S.ok) / S.rev)}%</b><span>${t('dRight')}</span></div>` : ''}${S.fresh.length ? `<div><b>${S.fresh.length}</b><span>${t(S.fresh.length === 1 ? 'dNew1' : 'dNew')}</span></div>` : ''}</div>`;
   if (S.nvOk) h += `<p class="help">${t('dNvOk', { how: t(S.nvOk === 'ear' ? 'byEar' : 'byRead') })}</p>`;
   if (S.miss.length) h += `<div class="sec"><h2 class="sh">${t('dMissed')}</h2><ul class="list">${S.miss.slice(0, 8).map(li).join('')}</ul></div>`;
   if (S.fresh.length) h += `<div class="sec"><h2 class="sh">${t('dNewL')}</h2><ul class="list">${S.fresh.map(li).join('')}</ul></div>`;
@@ -138,7 +138,7 @@ async function render() {
 async function sound(b: HTMLElement | null, run: () => Promise<boolean>) {
   if (playing() && b?.dataset.on) { stopAudio(); return false; }
   const icon = (on: boolean) => { if (!b) return; if (on) b.dataset.on = '1'; else delete b.dataset.on; const s = b.querySelector('svg'); if (s) s.outerHTML = on ? ICON_PAUSE : ICON_PLAY; };
-  icon(true); try { return await run(); } catch { toast(t('audioBad')); return null; } finally { icon(false); }
+  icon(true); try { return await run(); } catch (e) { if ((e as Error)?.name === 'NotAllowedError') return false; toast(t('audioBad')); return null; } finally { icon(false); }
 }
 const lit = (s: number, v: number) => (i: number) => light(`${s}:${v}`, i);
 /** Sound that belongs to a card when it opens: the word of a listening question. */
