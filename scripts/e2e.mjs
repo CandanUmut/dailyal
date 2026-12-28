@@ -58,14 +58,21 @@ async function study(p, name, stop = 999) {
   for (; n < stop && (await p.getAttribute('#lesson', 'data-card')) !== 'end'; n++) {
     if (n % 6 === 0) await checkPage(p, 'session', `${name} card ${n}`);
     // No audio here, so a listening question turns into a reading one; wait for that change.
+    if (await p.$('.earbox [data-a=word]')) { const gone = (ms) => p.waitForSelector('.earbox [data-a=word]', { state: 'detached', timeout: ms }); await gone(1200).catch(() => p.tap('.earbox [data-a=word]').then(() => gone(8000))); }
     if (await p.$('.hear')) { const gone = (ms) => p.waitForSelector('.hear', { state: 'detached', timeout: ms }); await gone(1200).catch(() => p.tap('.hear [data-a=word]').then(() => gone(8000))); }
     if (await p.$('[data-a=ready]')) { await p.tap('[data-a=ready]'); await p.waitForSelector('.opt'); }
     if (await p.$('[data-a=nvread]')) { await p.tap('[data-a=nvread]'); await p.waitForSelector('.opt'); }
     // "I know this word already", once: another word must take its place.
     if (!knew && (await p.$('[data-a=know]'))) { knew = 1; const w = () => p.textContent('.tablet .word'), was = await w(); await p.tap('[data-a=know]'); await p.waitForFunction((x) => document.querySelector('.tablet .word')?.textContent !== x, was); console.log('know:', was, '→', await w()); }
     if (await p.$('[data-a=earskip]')) { await p.tap('[data-a=earskip]'); await p.waitForSelector('[data-a=earskip]', { state: 'detached' }); }
-    if (await p.$('[data-a=text]') && (await p.getAttribute('#lesson', 'data-card')) === 'find') { await p.tap('[data-a=text]'); await p.waitForSelector('.tapq'); }
-    if (await p.$('.opt')) { await p.tap(`.opt >> nth=${q++ % 5}`); await p.waitForFunction(() => !document.querySelector('.opt')); }
+    if (await p.$('[data-a=text]') && (await p.getAttribute('#lesson', 'data-card')) === 'find') { await p.tap('[data-a=text]'); await p.waitForSelector('.tapq, .bank'); }
+    // Match pairs: wrong pairs may be tried, the right one stays matched.
+    for (let k = 0; k < 60 && (await p.$('.pair[data-s]:not(:disabled)')); k++) { const x = await p.innerHTML('.cardin'); await p.tap(`.pair[data-s=${k % 2 ? 'm' : 'a'}]:not(:disabled) >> nth=${k % 2 ? (k >> 1) % (await p.$$('.pair[data-s=m]:not(:disabled)')).length : 0}`); await p.waitForFunction((y) => document.querySelector('.cardin').innerHTML !== y, x); }
+    // Meanings in place, in the order they stand; then check.
+    if (await p.$('.bank')) { await checkPage(p, 'session', `${name} puzzle`); let c; while ((c = await p.$('.bank .chip:not(:disabled)'))) { const x = await p.innerHTML('.cardin'); await c.tap(); await p.waitForFunction((y) => document.querySelector('.cardin').innerHTML !== y, x); } await p.tap('[data-a=putok]'); await p.waitForFunction(() => !document.querySelector('.bank')); }
+    if (await p.$('[data-a=earsskip]')) { const x = await p.innerHTML('#lesson'); await p.tap('[data-a=earsskip]'); await p.waitForFunction((y) => document.querySelector('#lesson').innerHTML !== y, x); continue; }
+    if (await p.$('[data-a=open]')) { await p.tap('[data-a=open]'); await p.waitForSelector('[data-a=open]', { state: 'detached' }); }
+    if (await p.$('.opt:not(.pair)')) { await p.tap(`.opt >> nth=${q++ % 5}`); await p.waitForFunction(() => !document.querySelector('.opt')); }
     for (let k = 0; k < 4 && (await p.$('.tapq')); k++) { const x = await p.innerHTML('.cardin'); await p.tap(`.tapq .w >> nth=${q++ % 2}`); await p.waitForFunction((y) => document.querySelector('.cardin').innerHTML !== y, x); }
     const was = await p.innerHTML('.cardin'); await p.tap('[data-a=next]'); await p.waitForFunction((x) => document.querySelector('.cardin').innerHTML !== x, was);
   }

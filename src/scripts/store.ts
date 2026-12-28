@@ -63,6 +63,8 @@ export function bump(i: number, k = 1) { const t = dayNum(), h = state.hist[t] |
 /** Remembered = answered right on three different days, over at least a week, and after a miss right on two more days. Shown words and a few lucky guesses do not count. */
 /** Remembered. After a long break a word that waits much longer than its own gap is not counted until it is answered again. */
 export const known = (m: Mem | undefined) => !!m && m.b >= 3 && !m.x && m.n - m.m >= 3 && dayNum() - m.due <= Math.max(7, m.due - m.l);
-export const isKnown = (id: string) => known(state.w[id]);
+/** Names (Allah, Musa, Ibrahim …): whoever reads the letters knows them, so they are never taught or asked, and count as known. Filled when the word list loads. */
+export const given = new Set<string>(['l:{ll~ah']);
+export const isKnown = (id: string) => given.has(id) || known(state.w[id]);
 export const sawVerse = (s: number, v: number) => { state.sv[`${s}:${v}`] ||= dayNum(); };
-export const isMet = (id: string) => !!state.w[id];
+export const isMet = (id: string) => given.has(id) || !!state.w[id];

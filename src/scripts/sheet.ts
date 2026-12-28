@@ -59,7 +59,7 @@ export async function openWordSheet(s: number, v: number, i: number) {
   const affixes = w[0].map((x) => all[x]).filter((x) => x.k !== 'l');
   let h = `<div class="sheet-ar" lang="ar">${esc(V.t[i])}</div>${says(V.p)[i] ? `<p class="center">${pron(says(V.p)[i], true)}</p>` : ''}`;
   h += `<div class="layer"><div class="lh">${t('shHere')}</div><p class="big-mean">${esc(pick(w[1], w[2])) || '—'}</p>${enRef(w[1], w[2]) ? `<p class="note">${esc(enRef(w[1], w[2]))}</p>` : ''}${placeFlag(w) ? `<p class="note bad">${esc(placeFlag(w))}</p>` : ''}${gr ? `<p class="note">${esc(gr)}</p>` : ''}<p class="src">${t('srcAk')} · ${s}:${v}</p></div>`;
-  if (affixes.length) h += `<div class="layer"><div class="lh">${t('shParts')}</div><div class="chips">${affixes.map((x) => `<span class="chip static"><span class="ar" style="font-size:20px">${esc(x.ar.split(' · ')[0])}</span>&nbsp;${esc(meaning(x).split(/,| \(/)[0])}</span>`).join('')}</div></div>`;
+  if (affixes.length) h += `<div class="layer"><div class="lh">${t('shParts')}</div><div class="chips">${affixes.map((x) => `<span class="chip static"><span class="ar" style="font-size:20px">${esc(x.k === 'pr' ? x.ar : x.ar.split(' · ')[0])}</span>&nbsp;${esc(meaning(x).split(/,| \(/)[0])}</span>`).join('')}</div></div>`;
   if (lemma) {
     const R = lemma.root ? rs[lemma.root] : null, m = lemma.root ? rm[lemma.root] : null;
     h += `<div class="layer"><div class="lh">${t('shDict')}</div><p><a class="wlink ar" style="font-size:30px" href="${base()}words/?id=${encodeURIComponent(lemma.id)}">${esc(lemma.ar)}</a> <span class="note">${esc(roleLabel(lemma))} · ${t('times', { n: lemma.n })}${k[lix] ? ' · ✓' : ''}</span></p>`;

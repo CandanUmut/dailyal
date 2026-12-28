@@ -71,6 +71,7 @@ main { padding-top: 8px; padding-bottom: 24px; }
 .q .w.l .wa { border-bottom: 2px dotted var(--rule-strong); }
 .q .w.this .wa { border-bottom-color: var(--accent); }
 .q .w.on .wa { border-bottom: 3px solid var(--accent); }
+.q:has(.w.this) .w.on:not(.this) .wa { border-bottom-color: transparent; background: color-mix(in srgb, var(--gold) 30%, transparent); border-radius: 8px; } /* the word being recited is not taken for the word that is asked */
 .q .wg { font: 400 13px/1.25 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: var(--ink-soft); max-width: 104px; padding: 9px 0 8px; text-align: center; }
 .q .end { font-size: 24px; color: var(--ink-soft); }
 .q .last { white-space: nowrap; } .q .last .w { white-space: normal; }
@@ -87,7 +88,7 @@ main { padding-top: 8px; padding-bottom: 24px; }
 .pron { font: 500 15px/1.35 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; font-style: italic; color: var(--ink-soft); unicode-bidi: isolate; }
 .pron.big { font-size: 20px; }
 .tablet .pron.big { display: block; text-align: center; color: var(--tablet-soft); margin: 0 0 14px; }
-.opt .pron { display: block; line-height: 1.3; }
+.opt .pron { display: block; line-height: 1.3; margin-top: 10px; }
 .q .wp { font: italic 500 13px/1.25 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: var(--ink-soft); max-width: 104px; padding: 8px 0 0; text-align: center; }
 .q .wp + .wg { padding-top: 2px; }
 .tablet .q .wp { color: var(--tablet-soft); }
@@ -198,6 +199,27 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .opts.two { grid-template-columns: 1fr 1fr; }
 .opt { min-height: 58px; padding: 12px 18px; border-radius: 16px; border: 1.5px solid var(--rule-strong); background: var(--card); cursor: pointer; text-align: start; font-size: 18px; line-height: 1.35; }
 .opt.sm { font-size: 16px; }
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.pair { min-height: 76px; padding: 8px 12px; font-size: 17px; text-align: center; overflow-wrap: anywhere; }
+.pair.arab { font-size: 27px; line-height: 1.5; }
+.pair.sel { border: 2.5px solid var(--accent); background: var(--accent-soft, var(--card)); }
+.pair.bad { border: 2.5px dashed var(--missed); }
+.pair.done { background: var(--known-soft); border-color: transparent; color: var(--known); cursor: default; }
+.pairs.three { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pairs.three .pair { padding: 6px 4px; font-size: 25px; min-height: 84px; } .stm { display: block; font: 600 14px/1.25 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; margin-top: 4px; }
+.wr { display: grid; justify-items: center; } .wr > * { grid-area: 1 / 1; } .q .wg.room { visibility: hidden; }
+.fb.idk { background: var(--accent-soft); }
+/* On an answer the word is smaller, so that the verse and its translation fit above the button. */
+.tablet.ansd .word { font-size: 46px; line-height: 1.85; margin: -6px 0 10px; } .tablet.ansd .pron.big { font-size: 17px; margin: 0 0 8px; } .tablet.ansd { padding-top: 12px; padding-bottom: 14px; } .tablet.ansd .tm { font-size: 22px; padding-top: 8px; }
+.before { border-left: 3px solid var(--rule-strong); padding-left: 12px; margin: 10px 0 14px; } .before .ar { font-size: 22px; line-height: 1.9; text-align: left; } .before .note { margin: 0; } .before .tl { margin: 2px 0 0; }
+.pair { position: relative; } .pn { position: absolute; top: 6px; inset-inline-start: 8px; font: 700 14px/1 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; }
+.heard { font: 600 21px/1.35 'Literata Variable', serif; background: var(--known-soft); color: var(--known); border-radius: 18px; padding: 14px 16px; margin: 0 0 16px; }
+.gain { margin-top: 18px; } .gain .prow { align-items: center; flex-wrap: nowrap; } .gain .prow .note { margin: 0; } .gain .note { color: var(--ink-soft); } .nb { white-space: nowrap; }
+.bank { justify-content: center; margin-top: 16px; }
+.bank .chip { font-size: 17px; border-radius: 16px; }
+.bank .chip:disabled { visibility: hidden; }
+.gapw .wa { display: block; width: 64px; height: 1.6em; }
+.q .w.okw .wa { border-bottom-color: #7fd6a8; }
+.q .w.badw .wa { border-bottom: 3px dashed #ffab98; }
 .opt.quiet { border-color: var(--rule); color: var(--ink-soft); }
 .opt.arab { font-family: 'Amiri', serif; font-size: 32px; line-height: 1.7; text-align: center; direction: rtl; }
 .fb { border-radius: 16px; padding: 12px 16px; margin-top: 14px; display: grid; gap: 2px; }
@@ -224,7 +246,7 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .vs { border-top: 1px solid var(--rule); padding: 12px 0 16px; scroll-margin: 80px; }
 .vs.now { box-shadow: inset 4px 0 0 var(--accent); padding-left: 14px; }
 .vrow { display: flex; gap: 14px; align-items: flex-start; margin-top: 10px; }
-.back { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink-soft); text-decoration: none; background: none; border: 0; padding: 0; }
+.back { min-width: 48px; display: inline-flex; align-items: center; min-height: 48px; color: var(--ink-soft); text-decoration: none; background: none; border: 0; padding: 0; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
 .root-mean { white-space: pre-line; }
 .wlink { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; text-decoration: none; }

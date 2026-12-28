@@ -36,10 +36,12 @@ for (let k = 0; k < n; k++) {
     const s = await p.$('[data-a=ready],[data-a=nvread],[data-a=earskip]');
     if (s) { await s.click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(40); }
     const h = await p.innerHTML('.cardin').catch(() => '');
-    const o = (await p.$$('.opt'))[0] || await p.$('[data-a=tapno]') || await p.$('[data-a=text]') || await p.$('[data-a=next]') || await p.$('.tapq .w');
+    // Match pairs: every left word with every meaning until all are matched. Meanings in place: "I don't know".
+    for (let k = 0; k < 60 && (await p.$('.pair[data-s]:not(:disabled)')); k++) await p.evaluate((n) => { const a = [...document.querySelectorAll('.pair[data-s]:not(:disabled)')], m = a.filter((x) => x.dataset.s === 'm'); (document.querySelector('.pair.sel') ? m[(n >> 1) % m.length] : a.find((x) => x.dataset.s === 'a')).click(); return new Promise((ok) => setTimeout(ok, 15)); }, k);
+    const o = (await p.$$('.opt:not(.pair)'))[0] || await p.$('[data-a=putno]') || await p.$('[data-a=tapno]') || await p.$('[data-a=text]') || await p.$('[data-a=earsskip]') || await p.$('[data-a=open]') || await p.$('[data-a=next]') || await p.$('.tapq .w');
     if (o) await o.click({ timeout: 1500 }).catch(() => {});
     await p.waitForFunction((y) => document.querySelector('.cardin')?.innerHTML !== y, h, { timeout: 2500 }).catch(() => { same++; });
-    if (same > 4) { last = 'STUCK at ' + card; break; }
+    if (same > 4) { last = 'STUCK at ' + card + ': ' + (await p.innerText('.cardin')).replace(/\n/g, ' ').slice(0, 300) + ' | tried ' + (o ? (await o.getAttribute('data-a').catch(() => 'gone')) : 'nothing'); break; }
   }
   console.log(process.argv[3].slice(-14), k, 'steps', i, last || 'finished offline', er.slice(0, 2));
   if (k === n - 1) { await p.goto(R + 'lesson/?m=verses').catch(() => {}); await p.waitForTimeout(800); console.log('extra:', (await p.innerText('#lesson')).replace(/\n/g, ' ').slice(0, 110)); }

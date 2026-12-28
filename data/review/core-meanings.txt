@@ -158,7 +158,7 @@ l:n~abiY~ ; prophet ; nebi
 l:>aHad ; one, anyone ; hiç kimse, biri
 l:firoEawon ; Firaun ; Fir'avn
 l:xa`lid ; abide forever ; ebedi kalacakları
-l:Ea`lamiyn ; worlds ; alemler
+l:Ea`lamiyn ; worlds, universe ; alemler
 l:jazaY` ; recompense, reward ; karşılığını ver
 l:>aTaAEa ; obey ; ita'at eder
 l:>aliym ; painful ; acı, acıklı
