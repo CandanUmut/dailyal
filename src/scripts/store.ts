@@ -36,6 +36,7 @@ export type State = {
   met: Record<string, number>;
   lv: Record<string, number>;
   lessonDays: Record<string, number>;
+  /** which kind of lesson is next (build.ts): 0 the surah, 1 verses not studied */ turn: number;
   /** Discover suggestions shown (key → day), so the same one is not repeated every day. */
   disc: Record<string, number>;
   placed: number;
@@ -44,7 +45,7 @@ export type State = {
   updated: number;
 };
 export const MY_DEFAULT = [1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
-export const blank = (): State => ({ v: 1, r: {}, w: {}, mig: 0, nv: {}, pas: {}, sv: {}, who: [], grow: {}, heard: {}, day: { d: 0, nw: 0, done: 0, heard: 0 }, set: { newPerDay: 8, theme: 'auto', lang: 'auto', reciter: 'Alafasy_128kbps', en: 32 }, my: MY_DEFAULT.slice(), units: {}, met: {}, lv: {}, lessonDays: {}, disc: {}, placed: 0, hist: {}, updated: 0 });
+export const blank = (): State => ({ v: 1, r: {}, w: {}, mig: 0, nv: {}, pas: {}, sv: {}, who: [], grow: {}, heard: {}, day: { d: 0, nw: 0, done: 0, heard: 0 }, set: { newPerDay: 8, theme: 'auto', lang: 'auto', reciter: 'Alafasy_128kbps', en: 32 }, my: MY_DEFAULT.slice(), units: {}, met: {}, lv: {}, lessonDays: {}, turn: 0, disc: {}, placed: 0, hist: {}, updated: 0 });
 export function normalize(s: unknown): State {
   const b = blank() as Record<string, unknown>;
   if (s && typeof s === 'object') for (const k in b) { const v = (s as Record<string, unknown>)[k]; if (v !== undefined && v !== null && typeof v === typeof b[k] && Array.isArray(v) === Array.isArray(b[k])) b[k] = k === 'set' ? { ...(b[k] as object), ...(v as object) } : v; }

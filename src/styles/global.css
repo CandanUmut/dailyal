@@ -162,6 +162,8 @@ h1.hk { font: 500 16px/1.4 'Atkinson Hyperlegible Next Variable', system-ui, san
 .plan .note { display: block; color: color-mix(in srgb, var(--on-tablet) 80%, transparent); font: 400 14px/1.4 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', sans-serif; }
 .plan .ar { font-size: 26px; line-height: 1.4; }
 .help { background: var(--accent-soft); border-radius: 16px; padding: 12px 16px; font-size: 15px; margin-top: 14px; }
+h2.hk { font: inherit; }
+.onedone { background: var(--card); border: 1.5px solid var(--rule); border-radius: 20px; padding: 16px; margin: 10px 0 16px; }
 .moved { border: 1.5px solid var(--accent); border-radius: 20px; padding: 16px; margin: 10px 0 16px; background: var(--card); } .moved .btn { margin-top: 12px; }
 
 /* session */

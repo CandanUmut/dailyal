@@ -60,9 +60,11 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   for (const o of list) { if (out.length >= Math.min(room, N)) break; const V = (await surah(o.s))[o.v - 1]; if (free(o.x)) add(o.x, placeOf(o.s, V, o.i), 'surah'); }
   // The very frequent small words (مِن, فِى, و …) are in almost every verse: while any with 1,000+ places is left, more of them.
   const big = all.some((y) => y.al == null && y.n >= 1000 && free(y) && (y.k !== 'l' || isFn(y)));
-  let small = out.filter((o) => o.id.includes('#')).length; const most = Math.max(1, Math.floor(N / 2) + (big && N > 2 ? 1 : 0));
+  let small = out.filter((o) => o.id.includes('#')).length; const most = Math.max(1, Math.floor(N / 2) + (big && N > 1 ? 1 : 0));
   // Joined parts (ٱل, وَ) and separate small words (مِن, فِى) are mixed: joined ones take at most half, rounded up.
-  let joined = 0; const mostJ = Math.min(Math.ceil(most / 2), Math.ceil((N - out.length) / 2));
+  // With one place left they take turns.
+  const metJ = Object.keys(state.w).filter((x) => /^(p|pr):/.test(x)).length, metS = Object.keys(state.w).filter((x) => x.startsWith('l:') && x.includes('#')).length;
+  let joined = 0; const mostJ = N > 1 && N - out.length === 1 && metJ >= metS ? 0 : Math.min(Math.ceil(most / 2), Math.ceil((N - out.length) / 2));
   for (const y of all) {
     if (out.length >= N) break;
     if (y.al != null || !free(y) || y.n < 3 || tooNear(y)) continue;

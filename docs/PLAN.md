@@ -206,7 +206,11 @@ What the lesson does now:
 
 What a month of real use showed: `reviews/after-one-month.md`. Umut said yes to all suggestions, and asked for a new design and at least 7 in every score, without losing progress.
 
-**One study a day** (`src/scripts/build.ts`, `session.ts`), about 12 minutes, one card at a time:
+**Two short lessons, since 2026-12-28.** Umut: 19 minutes is not realistic; a lesson should take 7 to 10 minutes, and whoever wants can go on. So the day is one lesson, and a second one is offered (`planLesson` in `build.ts`). Two kinds take turns, also from one day to the next, so with one lesson a day nothing is left out: *surah* (reviews, the next verses of the surah, new words) and *verses* (reviews, studied verses again by ear, who is doing it, one or two verses not studied, new words). The number of reviews fills the lesson up to about 9 minutes; the minutes per card are estimates, not measured on people. After the second lesson only extra practice is offered. This replaces the numbers per day below where they differ (30 reviews, three new verses, the short study).
+
+Simulated learners, 120 days with 1 day in 7 missed (`test/days.test.ts`; a model, not a promise): new learner, one lesson a day: 172 words taught, 140 remembered; two lessons: 349 taught, 289 remembered. Progress like Umut's (16 remembered, 151 waiting): one lesson a day 144 remembered and 88 still waiting after 120 days; two lessons 256 remembered and 46 waiting after 90 days. Studied verses come back after 4, 30, 120 and 240 days, because shorter gaps took time away from single words.
+
+**The parts of a lesson** (`src/scripts/build.ts`, `session.ts`), one card at a time:
 1. **Remember:** up to 30 words that are due. Yesterday's new words and misses first, then the most overdue and the most frequent. About a third of them are not asked alone but inside the new verses of step 6. Say the meaning first; the choices appear after a few seconds or with a tap.
 2. **Verses you studied come back** (`find` cards): 1 or 2 passages a day, after 2, 10, 45 and 180 days. First by ear, without text: which of four translated verses did you hear? Then tap two words in the text. Then the meanings. All right: the next, longer gap. Most of it (2 of 3) right: about half that gap. Less: one step back. When 6 to 9 passages wait, new verses come every other day; from 10 on, none.
 3. **Your surah:** the next 1–3 verses, a meaning under every word, a line under the word being recited.

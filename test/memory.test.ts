@@ -22,7 +22,7 @@ test('extra practice: a right answer before the due day changes nothing, a miss 
   S.state.w.a = { b: 3, due: 110, f: 50, l: 98, n: 5, m: 0 }; const b = { ...w('a') };
   M.review('a', true, 100, true); expect(w('a')).toEqual(b); M.review('a', false, 100, true); expect(w('a').due).toBe(101);
 });
-test('new words slow down while reviews wait, never to zero', () => { expect([0, 30, 35, 45, 60, 400].map((d) => M.budget(d, 5))).toEqual([5, 5, 3, 2, 1, 1]); expect(M.budget(400, 3)).toBe(1); });
+test('new words slow down while reviews wait, never to zero', () => { S.state.lessonDays = {}; expect([0, 15, 20, 30, 45, 400].map((d) => M.budget(d, 5, 100))).toEqual([5, 5, 3, 2, 1, 1]); S.state.lessonDays = { 98: 2, 99: 2 }; expect([0, 30, 35, 45, 60, 400].map((d) => M.budget(d, 5, 100))).toEqual([5, 5, 3, 2, 1, 1]); expect(M.budget(400, 3)).toBe(1); });
 test('the same word is never asked twice on one day by the due list', async () => {
   const byId = await D.itemById(), id = [...byId.keys()][30]; S.state.w[id] = { b: 0, due: 90, f: 80, l: 89, n: 0, m: 0 };
   expect(M.dueList(byId, 100)).toEqual([id]); M.answer(id, false, 100); expect(M.dueList(byId, 100)).toEqual([]);
@@ -40,8 +40,8 @@ test('verbs: the past form is taught first, present forms and commands are asked
   expect([...(await forms(0, 6))]).toEqual(['PERF']); expect((await forms(3, 8)).size).toBeGreaterThan(1);
 });
 test('studied verses come back: a right passage later, a missed one in 2 days', () => {
-  S.state.lv = { '112:1': 90, '112:2': 90, '113:1': 95 }; M.passagesFromVerses(100); expect(M.duePassages(101).sort()).toEqual(['112:1-2', '113:1-1']);
-  M.heardPassage('112:1-2', 1, 100); expect(S.state.pas['112:1-2']).toEqual([1, 110]); M.heardPassage('112:1-2', 2 / 3, 110); expect(S.state.pas['112:1-2']).toEqual([2, 135]); M.heardPassage('112:1-2', 1 / 3, 135); expect(S.state.pas['112:1-2']).toEqual([1, 145]);
+  S.state.lv = { '112:1': 90, '112:2': 90, '113:1': 95 }; M.passagesFromVerses(100); expect(M.duePassages(102).sort()).toEqual(['112:1-2', '113:1-1']);
+  M.heardPassage('112:1-2', 1, 100); expect(S.state.pas['112:1-2']).toEqual([1, 130]); M.heardPassage('112:1-2', 2 / 3, 130); expect(S.state.pas['112:1-2']).toEqual([2, 214]); M.heardPassage('112:1-2', 1 / 3, 214); expect(S.state.pas['112:1-2']).toEqual([1, 244]);
 });
 test('wrong choices for a new verse share its words', async () => {
   goto(100); const all = await D.items(); for (const x of all.filter((y) => y.al == null && y.c).slice(0, 120)) S.state.w[x.id] = { b: 2, due: 120, f: 50, l: 95, n: 3, m: 0 };

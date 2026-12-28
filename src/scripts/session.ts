@@ -3,9 +3,9 @@
 // The same page also runs extra practice: ?m=review | ear | verses | phrases.
 import { state, save, rollDay, bump, sawVerse } from './store';
 import { itemById, surah, surahs, places, verbTable, under, type Item, type Place, type Verse, type Surah } from './data';
-import { replaceWord, buildDay, buildExtra, askAgain, type Sec, type Card, type Ses, type Find, type Ear, earVerse } from './build';
+import { replaceWord, buildDay, buildExtra, askAgain, type Sec, type Card, type Ses, type Find, type Ear, earVerse, lessonDone, lessonsToday, DAILY } from './build';
 import { ready } from './progress';
-import { review, learn, claim, counts, studiedPassage, heardPassage, CAP } from './memory';
+import { review, learn, claim, counts, studiedPassage, heardPassage } from './memory';
 import { verseChoices, toFind, newVerses } from './plan';
 import { grammarLabel, WHO, whoLabel } from './grammar';
 import { also, makeQ, mean, face, listening, setQuiet } from './ask';
@@ -155,13 +155,13 @@ async function cardWho(c: Card & { k: 'who' }) {
   return h + `<div class="fb ${ok ? 'good' : 'no'}" role="status"><b>${ok ? '✓ ' + t('right') : t(c.chosen ? 'tapNo' : 'idkSaidAr')} ${ok ? '' : esc(whoLabel(c.right))}</b><span><span class="ar">${esc(c.p.t[k])}</span> ${esc(c.p.g[k][lang() === 'tr' ? 1 : 0] || '')} <span class="note">(${esc(grammarLabel(c.p.f))})</span></span></div>${await formsTable(c.right, c.chosen)}` + dock('next', t('next'));
 }
 async function cardEnd() {
-  const n = Object.values(state.w).filter((m) => m.due <= S.d + 1).length, li = (id: string) => { const x = byId.get(id)!; return `<li><a href="${base()}words/?id=${encodeURIComponent(id)}"><span class="ar la">${esc(partFace(x))}</span><span>${esc(mean(x))}</span></a></li>`; };
+  const li = (id: string) => { const x = byId.get(id)!; return `<li><a href="${base()}words/?id=${encodeURIComponent(id)}"><span class="ar la">${esc(partFace(x))}</span><span>${esc(mean(x))}</span></a></li>`; };
   if (!S.cards.length) return `<div class="endbox"><h1 class="h1">${t('emptyT')}</h1><p class="sub">${t('emptyS')}</p><div class="stackb"><a class="btn pri big" href="${base()}">${t('home')}</a></div></div>`;
   let h = `<div class="endbox"><div class="seal" aria-hidden="true">✓</div><h1 class="h1">${mode === 'day' ? t('doneT') : t('doneX')}</h1></div><div class="trio">${S.rev && mode !== 'verses' ? `<div><b>${S.rev}</b><span>${t('dRev')}</span></div><div><b>${lang() === 'tr' ? '%' : ''}${Math.round((100 * S.ok) / S.rev)}${lang() === 'tr' ? '' : '%'}</b><span>${t('dRight')}</span></div>` : ''}${S.fresh.length ? `<div><b>${S.fresh.length}</b><span>${t(S.fresh.length === 1 ? 'dNew1' : 'dNew')}</span></div>` : ''}</div>`;
   if (S.nvN) h += `<p class="help">${t(S.nvN[2] === 1 ? 'dNv1' : 'dNvN', { n: S.nvN[2], m: S.nvN[1], u: S.nvN[0] })}</p>`;
   if (S.miss.length) h += `<div class="sec"><h2 class="sh">${t('dMissed')}</h2><ul class="list">${S.miss.slice(0, 8).map(li).join('')}</ul></div>`;
   if (S.fresh.length) h += `<div class="sec"><h2 class="sh">${t('dNewL')}</h2><ul class="list">${S.fresh.map(li).join('')}</ul></div>`;
-  h += `<p class="note sec">${n > S.fresh.length ? t('dTomorrow', { n: Math.min(n, CAP) }) : t('dTomorrow0')}</p><div class="stackb"><a class="btn pri big" href="${base()}">${t('home')}</a>${mode !== 'ear' && Object.keys(state.w).length > 5 ? `<a class="btn quiet" href="${base()}lesson/?m=ear">${t('moreEar')}</a>` : ''}${mode === 'verses' ? `<a class="btn quiet" href="${base()}lesson/?m=verses">${t('moreNv')}</a>` : ''}</div>`;
+  h += `<p class="note sec">${t(S.miss.length || !S.fresh.length ? 'dTomorrow' : 'dTomorrow0')}</p><div class="stackb"><a class="btn pri big" href="${base()}">${t('home')}</a>${mode === 'day' && lessonsToday() < DAILY ? `<a class="btn quiet" href="${base()}lesson/">${t('dGo2')}</a>` : mode !== 'ear' && Object.keys(state.w).length > 5 ? `<a class="btn quiet" href="${base()}lesson/?m=ear">${t('moreEar')}</a>` : ''}${mode === 'verses' ? `<a class="btn quiet" href="${base()}lesson/?m=verses">${t('moreNv')}</a>` : ''}</div>`;
   return h;
 }
 
@@ -210,8 +210,7 @@ async function sound(b: HTMLElement | null, run: () => Promise<boolean>) {
 }
 const lit = (s: number, v: number) => (i: number) => light(`${s}:${v}`, i);
 /** Sound that belongs to a card when it opens: the word of a listening question. */
-let shownVerse = -1;
-function autoplay() { const c = S.cards[S.i]; if (c?.k === 'q' && c.q.mode === 'ear' && c.q.chosen == null) void playEar(c); if (c?.k === 'who' && c.ear && c.chosen == null) void playWho(c); if (c?.k === 'verse' && listening() && shownVerse !== S.i) { shownVerse = S.i; $<HTMLElement>('[data-a="verse"]')?.click(); } if (c?.k === 'word' && listening() && !/^(p|pr):/.test(c.id)) void sound($('[data-a="word"]'), () => playWord(c.p, lenOf(byId.get(c.id)!))).catch(() => {}); }
+function autoplay() { const c = S.cards[S.i]; if (c?.k === 'q' && c.q.mode === 'ear' && c.q.chosen == null) void playEar(c); if (c?.k === 'who' && c.ear && c.chosen == null) void playWho(c); if (c?.k === 'word' && listening() && !/^(p|pr):/.test(c.id)) void sound($('[data-a="word"]'), () => playWord(c.p, lenOf(byId.get(c.id)!))).catch(() => {}); }
 async function playWho(c: Card & { k: 'who' }) { const r = await sound($('[data-a="word"]'), () => playWord(c.p)); if (r === null && S.cards[S.i] === c && c.chosen == null) { c.ear = undefined; await render(); } }
 async function playEar(c: Card & { k: 'q' }) {
   const r = await sound($('[data-a="word"]'), () => (c.q.whole ? playVerse(c.q.p.s, c.q.p.v) : playWord(c.q.p, lenOf(byId.get(c.q.id)!))));
@@ -239,7 +238,7 @@ function nvTap(c: Card & { k: 'nv' }, i: number) {
 }
 async function finish() {
   rollDay(); const c = counts(); state.grow[dayNum()] = [c.rem, c.learning];
-  if (mode === 'day') { state.day.done4 = 1; state.lessonDays[dayNum()] = (state.lessonDays[dayNum()] || 0) + 1; try { localStorage.removeItem(SKEY); } catch { /* private mode */ } }
+  if (mode === 'day') { state.day.done4 = 1; lessonDone(S); try { localStorage.removeItem(SKEY); } catch { /* private mode */ } }
   save();
 }
 async function next() {
@@ -304,7 +303,7 @@ export async function makeAhead() {
   const x = await buildDay(); S = x; for (const c of x.cards) if (c.k === 'nv' || c.k === 'find') await prepNow(c);
   try { localStorage.setItem(AHEAD, JSON.stringify(x)); } catch { /* private mode */ }
 }
-const fromAhead = (e: unknown): Ses => { let x: Ses | null = null; try { x = JSON.parse(localStorage.getItem(AHEAD) || 'null') as Ses | null; } catch { /* unreadable */ } if (mode === 'day' && x && x.d === dayNum() && x.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id))) return x; throw e; };
+const fromAhead = (e: unknown): Ses => { let x: Ses | null = null; try { x = JSON.parse(localStorage.getItem(AHEAD) || 'null') as Ses | null; } catch { /* unreadable */ } if (mode === 'day' && x && x.d === dayNum() && (x.n || 0) === lessonsToday() && x.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id))) return x; throw e; };
 /** Never a blank page: when something cannot load, it says so. */
 export const start = () => begin().catch((e) => {
   console.warn(e); $('#lesson')!.innerHTML = `<h1 class="h2">${t('noNet')}</h1><p><button class="btn" id="retry">${t('retry')}</button></p><p><a class="lnk" href="${base()}">${t('tPlan')} ›</a></p>`;
@@ -315,9 +314,8 @@ async function begin() {
   document.body.classList.add('focus');
   await ready(); [byId, ss] = await Promise.all([itemById(), surahs()]); 
   const old = mode === 'day' ? (() => { try { return JSON.parse(localStorage.getItem(SKEY) || 'null') as Ses | null; } catch { return null; } })() : null;
-  // Today's study is done and nothing is open: Today says so and offers extra practice; tomorrow's study does not start early.
-  if (mode === 'day' && state.lessonDays[dayNum()] && !(old && old.d === dayNum() && old.i > 0 && old.i < old.cards.length)) { location.replace(base()); return; }
-  const short = new URLSearchParams(location.search).has('short'); // opened but not begun: the other length can still be chosen
-  S = old && old.d === dayNum() && (old.i > 0 || !!old.short === short) && old.i < old.cards.length && old.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id)) ? old : mode === 'day' ? await buildDay(short).catch(fromAhead) : await buildExtra(mode);
+  // Both lessons of today are done and nothing is open: Today says so and offers extra practice.
+  if (mode === 'day' && lessonsToday() >= DAILY && !(old && old.d === dayNum() && old.i > 0 && old.i < old.cards.length)) { location.replace(base()); return; }
+  S = old && old.d === dayNum() && (old.i > 0 || old.n === lessonsToday()) && old.i < old.cards.length && old.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id)) ? old : mode === 'day' ? await buildDay().catch(fromAhead) : await buildExtra(mode);
   store(); await render();
 }

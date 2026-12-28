@@ -79,7 +79,7 @@ async function fresh() {
   await p.tap('.hero .btn'); await p.waitForSelector('.cardin'); must((await p.textContent('.slab')) === at, 'did not come back to the same card');
   await study(p, 'day 1'); await p.screenshot({ path: `${OUT}/flow-day1-end.png`, fullPage: true });
   const st = await get(p); must(Object.keys(st.w).length === 5 + knew, `day 1 taught ${Object.keys(st.w).length} words, not ${5 + knew}`); must(Object.keys(st.lv).length >= 2, 'day 1: no verses');
-  await p.goto(ROOT); await p.waitForSelector('.hero'); must(/done/.test(await p.textContent('.hero')), 'Today does not say done');
+  await p.goto(ROOT); await p.waitForSelector('.hero'); must(/lesson is done/.test(await p.textContent('.onedone')) && /Go on/.test(await p.textContent('.hero')), 'Today does not say the lesson is done, or does not offer the second');
   for (const m of ['review', 'phrases', 'verses', 'ear']) { await p.goto(ROOT + 'lesson/?m=' + m); await study(p, m); }
   await p.goto(ROOT + 'place/'); await p.waitForSelector('.opt');
   for (let i = 0; i < 14 && (await p.$('.opt')); i++) { const was = await p.innerHTML('#place'); await p.tap('.opt >> nth=0'); await p.waitForFunction((x) => document.querySelector('#place').innerHTML !== x, was); }
