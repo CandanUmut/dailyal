@@ -1,6 +1,8 @@
 // Short meanings of the attached parts (prefixes) and the pronouns, [English, Turkish]. Functions: Quranic Arabic Corpus tagset and
 // paradigm; plain meanings checked against how Açık Kuran renders words that carry the part (same table as before in cardview.ts).
 export const PART_MEANING = {
+  // The source writes only "zaman"; in Turkish the verb carries the rest ("geldiği zaman"), added in brackets.
+  'l:<i*aA#T': ['when', 'zaman (-dığı zaman)'],
   // لَمْ: the source writes its meaning inside the verb after it ("doğurmadı"), so the word itself has no gloss of its own.
   'l:lam#NEG': ['did not', '-medi, -madı'],
   // Negation: Turkish puts it in the verb (-mez, -medi, -me), so the source has no gloss of its own for most places. Endings, not a meaning of ours:

@@ -35,6 +35,8 @@ const isFn = (x: Item) => x.k === 'l' && x.id.includes('#');
 export async function newWords(N: number, s: number, vs: Verse[], skip: string[] = []): Promise<New[]> {
   const all = await items(), out: New[] = [], taken = new Set<string>(skip);
   const free = (x: Item) => !!x.c && !isMet(x.id) && !taken.has(x.id);
+  // Words that are easily mixed up (هُوَ and هُمْ, the two مَا) keep some days between them.
+  const day = dayNum(), prs = all.filter((x) => x.k === 'pr'), tooNear = (y: Item) => (y.k === 'pr' ? prs : y.hm ? all.filter((x) => x.hm && x.ar === y.ar) : []).some((x) => x.id !== y.id && (taken.has(x.id) || (state.w[x.id]?.f ?? -99) > day - (y.k === 'pr' ? 3 : 6)));
   const add = (x: Item, p: Place, from: New['from']) => { out.push({ id: x.id, p, from }); taken.add(x.id); };
   // 1. Al-Fatiha completely first (said in every prayer), however rare a word is. 2. Then words of the verses you study, today's and earlier ones:
   // those that come back most in the short surahs that follow, and in the Quran.
@@ -63,7 +65,7 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   let joined = 0; const mostJ = Math.ceil(most / 2);
   for (const y of all) {
     if (out.length >= N) break;
-    if (y.al != null || !free(y) || y.n < 3) continue;
+    if (y.al != null || !free(y) || y.n < 3 || tooNear(y)) continue;
     const sm = y.k !== 'l' || isFn(y); if (sm && (small >= most || (N === 1 && !skip.length && (dayNum() % 2 || y.id === 'p:al')))) continue;
     if (N === 1 && !skip.length && !sm && !(dayNum() % 2) && all.some((z) => z.al == null && z.n >= 300 && z.id !== 'p:al' && free(z) && (z.k !== 'l' || isFn(z)))) continue;
     if (y.k !== 'l' && joined >= mostJ && !skip.length) continue;
@@ -77,7 +79,7 @@ const stem = (x: string) => x.replace(/(ies|es|s|ed|e|y)$/, '');
 export function agrees(x: Item, en: string | null) { if (!x.c || !en) return false; const g = ' ' + en.toLowerCase().replace(/[^\p{L}' -]/gu, ' ').replace(/\s+/g, ' ') + ' '; return x.c.en.toLowerCase().split(', ').some((m) => g.includes(' ' + stem(m))); }
 
 /** The same, in the language you study in: in Turkish both the English and the Turkish meaning of this place must fit. */
-export const fitsHere = (x: Item, w: Word) => agrees(x, w[2]) && (lang() !== 'tr' || agreesTr(x.c?.tr, w[1]));
+export const fitsHere = (x: Item, w: Word) => agrees(x, w[2]) && (lang() !== 'tr' || (!w[6] && agreesTr(x.c?.tr, w[1])));
 
 export type NV = { s: number; v: number; unknown: number[]; back?: 1 };
 /** Verses you have never seen in the app, built almost only from words you have already been taught. Verses that hold words waiting for review come first, then the newest words. */
@@ -144,7 +146,7 @@ export async function toFind(vs: Verse[], count: number, o: { due?: Set<string>;
   const cut = (g: string) => new Set(g.toLocaleLowerCase().split(/[^\p{L}']+/u).filter((x) => x.length > 2 && !SMALL.has(x)).map((x) => x.slice(0, 5)));
   for (const V of vs) V.w.forEach((w) => { const g = tidy(w[L] || ''); for (const k of cut(g)) n.set(k, (n.get(k) || 0) + 1); });
   for (const V of vs) V.w.forEach((w, i) => {
-    const g = tidy(w[L] || ''), x0 = w[0].map((y) => all[y]).find((y) => y.k === 'l' && !isFn(y)); if (!x0 || !g || w[5] || o.skip?.includes(i) || ![...cut(g)].length || [...cut(g)].some((k) => n.get(k)! > 1)) return;
+    const g = tidy(w[L] || ''), x0 = w[0].map((y) => all[y]).find((y) => y.k === 'l' && !isFn(y)); if (!x0 || !g || w[5] || (L === 1 && w[6]) || o.skip?.includes(i) || ![...cut(g)].length || [...cut(g)].some((k) => n.get(k)! > 1)) return;
     const x = canonOf(all, x0), fit = fitsHere(x, w); out.push({ v: V.n, i, g, id: x.id, fit, sc: (o.due?.has(x.id) && fit ? 4 : 0) + (isMet(x.id) ? (isKnown(x.id) ? 1 : 2) : 0.6) + Math.min(1, x.n / 100) + Math.random() * 0.8 - (x.id === 'l:{ll~ah' ? 3 : 0) });
   });
   if (o.known && out.some((y) => o.known!(y.id))) out.splice(0, out.length, ...out.filter((y) => o.known!(y.id)));

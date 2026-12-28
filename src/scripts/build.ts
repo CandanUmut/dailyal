@@ -42,10 +42,10 @@ export async function versesToday(day: number, due: number): Promise<{ back: (Ca
 }
 /** New verses a day: 1 at first, 2 from 50 words, 3 from 100. They hold words that wait for review, so they take the place of single questions. */
 /** The meaning under the word must name the same person as the verb ("they will hear" under تَسْمَعُ "you hear" would confuse). */
-const EN_P: Record<string, RegExp> = { '1S': /\b(I|me)\b/, '1P': /\bwe\b/i, '2': /\byou(r)?\b/i, '3MS': /\b(he|it|who|one)\b/i, '3MP': /\b(they|those|who|people)\b/i };
+const EN_P: Record<string, RegExp> = { '1S': /\b(I|me)\b/, '1P': /\bwe\b/i, '2': /\byou(r)?\b/i, '3MS': /\b(he|it|who|one)\b/i, '3FS': /\b(she|it)\b/i, '3MP': /\b(they|those|who|people)\b/i };
 const TR_P: Record<string, RegExp> = { '1S': /[ıiuü]m$/i, '1P': /([ıiuü]z|k)$/i, '2MS': /(s[ıiuü]n|[dt][ıiuü]n|sen|mı|mi)$/i, '2MP': /[ıiuü]z$/i, '3MP': /(l[ae]r|l[ae]r[ıi]?n?)$/i };
 export function fitsPerson(g: [string | null, string | null], per: string) {
-  if (lang() === 'tr') { const x = (g[1] || '').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\s]/gu, '').trim(); return !!x && (per === '3MS' ? !/(s[ıiuü]n|s[ıiuü]n[ıiuü]z|[dt][ıiuü]n[ıiuü]z|l[ae]r|[ıiuü]m|[ıiuü]z)$/i.test(x) : TR_P[per].test(x) && !(per === '1P' && /(s[ıiuü]n|[dt][ıiuü]n)[ıiuü]z$/i.test(x))); }
+  if (lang() === 'tr') { const x = (g[1] || '').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\s]/gu, '').trim(); return !!x && (per === '3MS' || per === '3FS' ? !/(s[ıiuü]n|s[ıiuü]n[ıiuü]z|[dt][ıiuü]n[ıiuü]z|l[ae]r|[ıiuü]m|[ıiuü]z)$/i.test(x) : TR_P[per].test(x) && !(per === '1P' && /(s[ıiuü]n|[dt][ıiuü]n)[ıiuü]z$/i.test(x))); }
   const x = g[0] || '', k = per[0] === '2' ? '2' : per; return EN_P[k].test(x) && !Object.entries(EN_P).some(([o, r]) => o !== k && !(k[0] === '3' && o[0] === '3') && r.test(x.split(/\b(?:that|to|from)\b/)[0]) && !EN_P[k].test(x.split(/\b(?:that|to|from)\b/)[0]));
 }
 /** A word before the verb can turn its time around (أَلَمْ نَجْعَل "did We not make", إِذَا رَأَوْا۟ "when they see"): such places are not asked. */
@@ -54,6 +54,8 @@ function tenseFits(y: Place, T: string, x: Item) {
   if (T === 'IMPF') return !/(لَمْ|لَمَّا|كَانُوا۟|كُنتُمْ|كَانَ)$/.test(prev) && !/\b(did|was|were|used to)\b/.test(en);
   return !/(إِذَا|إِذَآ|إِن|مَن|مَنْ|لَوْ|كُلَّمَآ?)$/.test(prev) && !(x.c?.en || '').split(', ').some((m) => new RegExp(`\\b(he|she|it|they|we|you|i) ${m}s?\\b`).test(en));
 }
+/** تَعْلَمُ is both "you know" and "she knows": the two are never offered together in the present. */
+const twins = (f: string, y: string) => f.startsWith('IMPF') && ((f.includes('2MS') && y === '3FS') || (f.includes('3FS') && y === '2MS'));
 /** "Who is doing it?" After 12 verbs the table of forms is shown once; from then on two short questions a day on verbs you know. */
 async function whoCards(day: number, byId: Map<string, Item>): Promise<Card[]> {
   const verbs = Object.keys(state.w).map((id) => byId.get(id)!).filter((x) => x?.pos === 'V' && x.k === 'l'); if (verbs.length < 12) return [];
@@ -64,7 +66,7 @@ async function whoCards(day: number, byId: Map<string, Item>): Promise<Card[]> {
     if (out.filter((c) => c.k === 'who').length === 2) break;
     const p = shuffle((await places(x)).filter((y) => { const [T, per, pas] = (y.f || '').split('|'); return (two ? /PERF|IMPF/ : /PERF/).test(T) && tenseFits(y, T, x) && WHO.includes(per) && pas !== '1' && !(T === 'PERF' && per === '3MS') && !got.has(per) && fitsPerson(y.g[y.w - (y.a || 0)], per); }))[0]; if (!p) continue;
     const per = p.f!.split('|')[1]; got.add(per); const heard = listening() && !!p.c && out.some((c) => c.k === 'who'); // the second one by ear only
-    out.push({ k: 'who', id: x.id, p, right: per, ...(heard ? { ear: 1 as const } : {}), opts: shuffle([per, ...shuffle(WHO.filter((y) => y !== per)).slice(0, 3)]), sec: 'practice' });
+    out.push({ k: 'who', id: x.id, p, right: per, ...(heard ? { ear: 1 as const } : {}), opts: shuffle([per, ...shuffle(WHO.filter((y) => y !== per && !twins(p.f!, y))).slice(0, 3)]), sec: 'practice' });
   }
   void day; return out;
 }

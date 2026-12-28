@@ -304,8 +304,6 @@ $aAni} ; kin duyan
 kawovar ; Kevser
 maAEuwn ; yardım
 yuraA^'u ; gösteriş yapmak
-saAhuwn ; yanılan
-muSal~iyn ; namaz kılanlar
 yaHuD~u ; teşvik etmek
 yaduE~u ; itip kakmak
 riHolap ; yolculuk
@@ -415,3 +413,110 @@ rad~a ; döndürmek, geri çevirmek
 qad~ama ; önceden göndermek, öne sürmek
 Sad~a ; alıkoymak, yüz çevirmek
 duEaA^' ; dua
+wasowaAs ; vesveseci
+wasowasa ; fısıldamak, vesvese vermek
+DaA^l~ ; sapmış, sapıtan
+jin~ap ; cinler, delilik
+qurayo$ ; Kureyş
+vubuwr ; helak, ölüm
+>asofal ; en aşağı, aşağı
+raqabap ; köle, boyun
+guvaA^' ; sel süprüntüsü, çöp
+nuqori}u ; okutmak
+yatajan~abu ; kaçınmak
+A^vara ; tercih etmek, yeğlemek
+>aboqaY`^ ; daha kalıcı, daha sürekli
+rajoE ; dönüş
+s~araA^}ir ; sırlar
+mah~ili ; mühlet vermek
+>amohilo ; mühlet vermek
+{nfaTarato ; yarılmak
+kawokab ; yıldız
+{ntavarato ; saçılmak
+Suwrap ; şekil, suret
+gaA^}ibiyn ; uzak, kaybolan
+ma$ohuwd ; şahidlik edilen
+>uxoduwd ; hendek
+waquwd ; yakıt
+quEuwd ; oturan
+naqamu ; hoşlanmamak, öç almak
+Hamiyd ; övgüye layık
+baTo$ ; yakalama
+yubodi}u ; başlatmak, ilkin var etmek
+waduwd ; çok seven
+faE~aAl ; yapan
+lawoH ; levha
+{n$aq~a ; yarılmak
+taxal~ato ; boşalmak
+kaAdiH ; çabalayan
+kadoH ; gayret, çaba
+mula`qiy ; varan, kavuşan
+HaAsabo ; hesaba çekmek
+masoruwr ; sevinçli
+saEiyr ; alevli ateş
+yaHuwra ; dönmek
+$~afaq ; akşamın alaca karanlığı
+wasaqa ; toplamak
+{t~asaqa ; dolunay olmak
+>awoEaY`^ ; biriktirmek, gizlemek
+ga`$iyap ; kaplayan, saran
+EaAmilap ; çalışan
+n~aASibap ; yorulan
+yusominu ; beslemek
+n~aAEimap ; mutlu
+>akowaAb ; kadehler, testiler
+<ibil ; deve
+mu*ak~ir ; öğüt veren
+muSayoTir ; zorlayıcı, hakim olan
+<iyaAb ; dönüş
+{nkadarato ; kararmak, dökülmek
+EuT~ilato ; başı boş bırakmak
+suj~irato ; kaynatmak
+mawo'udap ; diri diri gömülen kız
+nu$irato ; yaymak, açmak
+ku$iTato ; sıyrılmak
+suE~irato ; alevlendirmek
+>uzolifato ; yaklaştırmak
+>aHoDarato ; getirmek
+xun~as ; gizlenenler
+kun~as ; saklananlar
+tanaf~asa ; soluk almak
+m~uTaAE ; itaat edilen
+>ufuq ; ufuk
+taSad~aY` ; yönelmek
+safarap ; yazıcılar
+>aqobara ; kabre koymak
+Sab~ ; döküş
+$aqaqo ; yarmak
+maro' ; kişi
+{mori} ; kişi
+$a>on ; iş, dert
+DaAHikap ; gülen
+m~usotabo$irap ; sevinçli
+muTaf~ifiyn ; ölçü ve tartıda hile yapanlar
+{kotaAlu ; ölçüp almak
+yasotawofu ; tam ölçmek
+kaAlu ; ölçmek
+w~azanu ; tartmak
+yuxosiru ; eksik yapmak
+>asa`Tiyr ; masallar
+raAna ; paslanmak
+maHojuwbuwn ; perdelenmiş
+SaAluwA ; girmek
+xita`m ; son
+misok ; misk
+mizaAj ; karışım
+yatanaAfasi ; yarışmak
+yatagaAmazu ; kaş göz etmek
+muwriya`t ; ateş çıkaranlar
+mugiyra`t ; akın edenler
+nasofaEF[ ; yakalamak
+xaATi}ap ; günahkar, hatalı
+damodama ; başlarına geçirmek
+sajaY` ; sakinleşmek
+qay~imap ; doğru, değerli
+saAEap ; kıyamet, saat
+buEovira ; dışarı atmak
+HaA^q~ap ; gerçekleşecek
+saAhuwn ; yanılan, gafil
+muSal~iyn ; namaz kılanlar

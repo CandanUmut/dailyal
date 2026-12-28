@@ -778,7 +778,7 @@ l:<ifok ; lie, falsehood ; iftira, yalan
 l:>aDal~ ; more astray ; daha sapık
 l:>amolaY` ; respite ; mühlet, süre
 l:>aqobala ; approached, returned ; dön
-l:>asa`Tiyr ; tales ; masal
+l:>asa`Tiyr ; tales, stories ; masal
 l:>ay~ada ; supported, strengthened ; destekle
 l:qad~ara ; determined, decreed ; takdir ettik, ölçtü biçti
 l:Sad~aqa ; confirmed, believed ; doğruladın
@@ -799,3 +799,9 @@ l:ma`lik ; Master ; sahibi
 l:magoDuwb ; earned wrath ; gazabedilmiş
 l:{sotaEiynu ; seek help ; yardım isteriz
 l:la`kin#ACC ; but ; fakat
+l:lahab ; flame ; alev
+l:qabor ; grave ; kabirlerde
+l:muSal~iyn ; those who make salat ; salat edenler
+l:jin~ap ; jinn, madness ; delilik
+l:saAhuwn ; neglectful ; yanılıp durmaktadırlar
+l:raqabap ; slave, neck ; kölelere

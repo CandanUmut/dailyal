@@ -138,8 +138,8 @@ export const pick = (tr: string | null | undefined, en: string | null | undefine
 /** When Turkish is missing, a small labelled English reference (never as the main meaning). */
 export const enRef = (tr: string | null | undefined, en: string | null | undefined) => (lang() === 'tr' && !tr && en ? `İngilizce karşılığı: ${en}` : '');
 /** The meaning of one place, honest about review flags: in Turkish mode a flagged Turkish gloss is shown with a warning. */
-export const placeFlag = (w: [unknown, string | null, string | null, string | null, string, string?]) => (lang() === 'tr' && w[5] ? `Bu Türkçe karşılık bu kelimeye tam uymuyor olabilir (inceleme notu). İngilizce karşılığı: ${w[2] || '—'}` : '');
+export const placeFlag = (w: [unknown, string | null, string | null, string | null, string, string?, (1 | 2)?]) => (lang() === 'tr' && w[6] === 1 && !w[5] ? 'Buradaki olumsuzluk bu kelimeden değil, önündeki olumsuzluk kelimesinden gelir.' : lang() === 'tr' && w[5] ? `Bu Türkçe karşılık bu kelimeye tam uymuyor olabilir (inceleme notu). İngilizce karşılığı: ${w[2] || '—'}` : '');
 /** A place meaning usable in quizzes: Turkish present and not flagged. */
-export const quizGloss = (w: [unknown, string | null, string | null, string | null, string, string?]) => (w[5] ? '' : pick(w[1], w[2]));
+export const quizGloss = (w: [unknown, string | null, string | null, string | null, string, string?, (1 | 2)?]) => (w[5] ? '' : pick(w[1], w[2]));
 /** A rough stem of a gloss, so "Allah / Allah'ın / Allah'a" count as one meaning, not three. */
 export const stemKey = (g: string) => { const ws = g.toLocaleLowerCase('tr-TR').replace(/['’]\S*/g, '').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter((w) => w && !['ve', 'ki', 'o', 'bir', 'de', 'da', 'ise', 'the', 'and', 'a', 'of', 'to', 'be', 'is', 'are'].includes(w)); const w = ws.sort((a, b) => b.length - a.length)[0] || ''; return w.slice(0, 5); };
