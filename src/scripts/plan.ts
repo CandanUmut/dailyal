@@ -1,4 +1,4 @@
-// What to study today (v4). About 12 minutes: review, the next verses of your surah, a few new words, and one verse you have never seen.
+// What to study today (v4). About 15 minutes: review, the next verses of your surah, a few new words, and one verse you have never seen.
 import { state, isMet, isKnown } from './store';
 import { items, surahs, surah, vreq, places, placeOf, canonOf, TRANSLATORS, type Item, type Verse, type Place, type Word } from './data';
 import { dayNum, shuffle } from './util';
@@ -44,10 +44,14 @@ export async function newWords(N: number, s: number, vs: Verse[], skip: string[]
   const today = new Set(vs.map((V) => `${s}:${V.n}`)), done = Object.keys(state.lv).filter((k) => !today.has(k)).map((k) => k.split(':').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   for (const [a, v] of done) if (a === 1) await look(1, (await surah(1))[v - 1], 0);
   const fat = [...here.values()].filter((o) => o.s === 1);
-  if (!fat.length) for (const [a, v] of done) { if (vr[ss[a - 1].start + v - 1].flat().some((ix) => free(canonOf(all, all[ix])))) await look(a, (await surah(a))[v - 1], 0); }
+  for (const [a, v] of done) if (!fat.length || (a >= 108 && a <= 114)) { if (vr[ss[a - 1].start + v - 1].flat().some((ix) => free(canonOf(all, all[ix])))) await look(a, (await surah(a))[v - 1], 0); }
   const worth = (x: Item) => (near.get(x.id) || 0) * 1.2 + Math.log2(x.n) * 1.5;
   // One new word a day (while you catch up): the most frequent one there is. A main word and a small word take turns; a rare word of your surah waits.
-  const sur = [...here.values()].filter((o) => o.s !== 1 && (N < 3 ? o.x.n >= 60 || (near.get(o.x.id) || 0) >= 3 : o.x.n >= USEFUL || (near.get(o.x.id) || 0) >= 3)).sort((a, b) => worth(b.x) + b.c - worth(a.x) - a.c);
+  // The last seven surahs are said in most prayers: every main word of theirs is taught, however rare.
+  const prayed = (o: { s: number }) => o.s >= 108;
+  const words = [...here.values()].filter((o) => o.s !== 1 && (prayed(o) || (N < 3 ? o.x.n >= 60 || (near.get(o.x.id) || 0) >= 3 : o.x.n >= USEFUL || (near.get(o.x.id) || 0) >= 3))).sort((a, b) => worth(b.x) + b.c - worth(a.x) - a.c);
+  // Their rare words would always lose against frequent ones, so one place a day is kept for them.
+  const rare = words.filter((o) => prayed(o) && o.x.n < 60), sur = rare.length ? [rare[0], ...words.filter((o) => o !== rare[0] && !rare.includes(o)), ...rare.slice(1)] : words;
   // While words of Al-Fatiha are left and you already study another surah: one of the first, two of the second, so that surah is not read without its words.
   const both = fat.length > 0 && sur.length > 0 && N >= 4, room = both ? 3 : Math.max(1, Math.round(N * (fat.length ? 0.6 : 0.4)));
   const list = N === 1 ? [] : both ? [...fat.slice(0, 1), ...sur.slice(0, 2), ...fat.slice(1)] : fat.length ? fat : sur;

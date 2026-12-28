@@ -201,7 +201,7 @@ l:SaAdiq ; truthful ; doğru, doğru sözlü
 l:naSara ; help, helped ; yardım etti
 l:nisaA^' ; women ; kadınlar
 l:qaDaY`^ ; decreed, decrees ; hükmetti
-l:Sabara ; patient ; sabreder
+l:Sabara ; be patient ; sabreder
 l:na*iyr ; warner ; uyarıcı
 l:Eayon ; eye, spring ; göz
 l:jarayo ; flow, flows ; akar

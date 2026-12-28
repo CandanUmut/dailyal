@@ -6,7 +6,6 @@ qad#CERT ; muhakkak, andolsun
 Habol ; ip
 qabor ; kabir
 <i*on ; izin
-v~aqalaAn ; ağırlık
 tawaASa ; tavsiye etmek
 raADiyap ; hoşnut, memnun
 Salaw`p ; namaz
@@ -409,3 +408,8 @@ Sad~a ; alıkoymak, engellemek
 qad~ama ; önceden göndermek
 >aqaAma ; kılmak, ayakta tutmak
 waliY~ ; dost, koruyucu
+A^xir ; ahiret, son
+yaSolaY ; ateşe girmek
+faDol ; lütuf
+malik ; kral, hükümdar
+v~aqalaAn ; yük, ağırlık

@@ -81,7 +81,7 @@ main { padding-top: 8px; padding-bottom: 24px; }
 
 /* the tablet: where a word or verse is the subject */
 .tablet { background: var(--tablet); color: var(--on-tablet); border-radius: 24px; padding: 14px 16px 18px; text-align: center; margin-top: 12px; }
-.tablet .word { font-family: 'Amiri Quran', 'Amiri', serif; direction: rtl; font-size: 60px; line-height: 2.05; margin: -4px 0 6px; }
+.tablet .word { font-family: 'Amiri Quran', 'Amiri', serif; direction: rtl; font-size: 60px; line-height: 2.05; margin: -4px 0 14px; }
 .tablet .word.ph { font-size: 34px; line-height: 2.1; }
 .tablet .word small { display: none; }
 .tablet .tm { font: 600 25px/1.3 'Literata Variable', serif; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); padding-top: 12px; }
@@ -208,6 +208,8 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .rh { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .rh .ar { font-size: 34px; line-height: 1.4; } .rh small { display: block; font: 400 15px/1.5 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: var(--ink-soft); letter-spacing: 0; }
 .rtools { display: grid; gap: 8px; margin-bottom: 14px; }
 .who { width: 100%; border-collapse: collapse; margin-top: 6px; } .who th { font-weight: 500; font-size: 15px; text-align: start; padding: 4px 6px; color: var(--on-tablet); } .who thead th { font-size: 14px; text-align: center; } .who td { text-align: center; font-size: 25px; line-height: 1.95; padding: 0 4px; }
+.who .say { min-height: 48px; min-width: 88px; width: 100%; background: none; border: 0; color: inherit; font: inherit; line-height: 1.4; padding: 0; cursor: pointer; } .who td { padding: 0 !important; }
+.prow.mid { justify-content: center; margin-top: 10px; gap: 6px; }
 .who tbody tr { border-top: 1px solid color-mix(in srgb, var(--on-tablet) 18%, transparent); } .who tr.on { background: color-mix(in srgb, var(--gold) 24%, transparent); } .who tr.on th { font-weight: 700; }
 .vs { border-top: 1px solid var(--rule); padding: 12px 0 16px; scroll-margin: 80px; }
 .vs.now { box-shadow: inset 4px 0 0 var(--accent); padding-left: 14px; }

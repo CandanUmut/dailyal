@@ -39,7 +39,7 @@ async function wrong(x: Item, n: number, not = new Set<string>()): Promise<Item[
   const any = shuffle(all.slice(0, 200).filter((y) => y.k === (x.k === 'ph' ? 'l' : x.k)));
   // One choice sounds like the right word, so you have to know it, not half-recognise it.
   const twin = x.k === 'l' && state.w[x.id]?.b ? shuffle(all.slice(0, 900).filter((y) => kindOf(y) === k && y.ar !== x.ar && alike(x.ar, y.ar) >= 0.66)).sort((a, b) => Number(!!state.w[b.id]) - Number(!!state.w[a.id])).slice(0, 4) : [];
-  for (const y of [...twin.slice(0, 1), ...(share ? [] : mine), ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || not.has(y.id) || y.al != null || !mean(y) || y.ar === x.ar || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
+  for (const y of [...twin.slice(0, 1), ...(share ? [] : mine), ...near, ...any]) { if (out.length === n) break; if (y.id === x.id || not.has(y.id) || y.al != null || !mean(y) || y.ar === x.ar || (x.root && y.root === x.root) /* "Malik" beside مَٰلِك "sahip" */ || clash(x, y) || out.some((o) => clash(o, y) || o.ar === y.ar)) continue; out.push(y); }
   return out;
 }
 export const listening = () => state.set.quiet !== dayQuiet();

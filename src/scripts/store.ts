@@ -59,7 +59,8 @@ export function save() {
 export function rollDay() { const t = dayNum(); if (state.day.d !== t) state.day = { d: t, nw: 0, done: 0, heard: 0 }; }
 export function bump(i: number, k = 1) { const t = dayNum(), h = state.hist[t] || (state.hist[t] = [0, 0, 0, 0, 0, 0]); h[i] = (h[i] || 0) + k; }
 /** Remembered = answered right on three different days, over at least a week, and after a miss right on two more days. Shown words and a few lucky guesses do not count. */
-export const known = (m: Mem | undefined) => !!m && m.b >= 3 && !m.x && m.n - m.m >= 3;
+/** Remembered. After a long break a word that waits much longer than its own gap is not counted until it is answered again. */
+export const known = (m: Mem | undefined) => !!m && m.b >= 3 && !m.x && m.n - m.m >= 3 && dayNum() - m.due <= Math.max(21, m.due - m.l);
 export const isKnown = (id: string) => known(state.w[id]);
 export const sawVerse = (s: number, v: number) => { state.sv[`${s}:${v}`] ||= dayNum(); };
 export const isMet = (id: string) => !!state.w[id];

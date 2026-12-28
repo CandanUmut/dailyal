@@ -94,7 +94,7 @@ const top500 = new Set(ranked.slice(0, 500));
  *  else the nearest form that stands in the Quran, with a label that says who and when (عُذْتُ: past, I). Returns [form, label]. */
 const tidy = (t) => t.replace(/[\u06D6-\u06DC]/g, '').replace(/^([\u0621-\u064A])\u0651/, '$1').replace(/\u0653$/, '');
 // Chosen by hand where the dictionary form misleads; each must stand in the text letter for letter (checked below).
-const SHOW = { 'l:bunaY~': ['بَنِينَ', ''], 'l:talaY`': ['يَتْلُوا۟', 'IMPF|3MS|0'], 'l:tawaASa': ['تَوَاصَوْا۟', 'PERF|3MP|0'], 'l:{l~a*iY#REL': ['ٱلَّذِى ٱلَّذِينَ', ''] };
+const SHOW = { 'l:bunaY~': ['بَنِينَ', ''], 'l:talaY`': ['يَتْلُوا۟', 'IMPF|3MS|0'], 'l:v~aqalaAn': ['أَثْقَالًا', ''], 'l:Eu*o': ['أَعُوذُ', 'IMPF|1S|0'], 'l:>aHobabo': ['يُحِبُّ', 'IMPF|3MS|0'], 'l:ya*ara': ['ذَرُوا۟', 'IMPV|2MP|0'], 'l:tawaASa': ['تَوَاصَوْا۟', 'PERF|3MP|0'], 'l:{l~a*iY#REL': ['ٱلَّذِى ٱلَّذِينَ', ''] };
 // The letters are taken from the text itself, not from this file.
 { const bare = (x) => x.normalize('NFC').replace(/[\u06D6-\u06ED]/g, ''), own = new Map(); for (const V of verses) for (const t of V.t) if (!own.has(bare(t))) own.set(bare(t), tidy(t));
   for (const [id, e] of Object.entries(SHOW)) e[0] = e[0].split(' ').map((w) => { const f = own.get(bare(w)) || [...own].find(([k]) => k.endsWith(bare(w)))?.[0]; if (!f) { console.error('form not in the text:', id, w); process.exit(1); } let y = f; while (bare(y) !== bare(w) && y.length) y = y.slice(1); return y || f; }).join(' '); }
@@ -202,7 +202,7 @@ let verbForms;
   // عَلِمَ keeps its three letters in every form, so the edges stand out (قَالَ and كَانَ change inside).
   const plain = (x) => /^[^\u0627\u0648\u064A\u0649]*$/.test(x.it.ar); best.sort((a, b) => b.n - a.n || Number(plain(b)) - Number(plain(a)) || a.it.r - b.it.r);
   const B = best[0], pickW = (a) => { const m = new Map(); for (const W of a) { const t = verseMap.get(`${W.s}:${W.v}`).t[W.w - 1].replace(/[\u06D6-\u06DC]/g, ''), e = m.get(t) || m.set(t, [0, W]).get(t); e[0]++; } const plainEnd = ([t, [, W]]) => (/SUBJ|JUS/.test(W.f.mood) || /تُمُ$/.test(t) ? 0 : 1); // the everyday form: تَعْلَمُ, not تَعْلَمْ after لَمْ; عَلِمْتُمْ, not عَلِمْتُمُ before ٱل
-    const [t, [, W]] = [...m].sort((x, y) => plainEnd(y) - plainEnd(x) || y[1][0] - x[1][0])[0]; return [t, W.s, W.v]; };
+    const [t, [, W]] = [...m].sort((x, y) => plainEnd(y) - plainEnd(x) || y[1][0] - x[1][0])[0]; return [t, W.s, W.v, W.w - 1]; };
   console.log('verb forms:', best.slice(0, 5).map((x) => `${x.it.ar} ${x.n}/12`).join(' | '), '→', Object.values(B.f).map((a) => pickW(a)[0]).join(' '));
   verbForms = { id: B.it.id, f: Object.fromEntries(Object.entries(B.f).map(([k, a]) => [k, pickW(a)])) }; }
 

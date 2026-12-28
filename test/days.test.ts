@@ -46,6 +46,10 @@ const never = (day: number) => Object.values(M.state.w).filter((m: any) => m.n =
 test('a new learner, 120 days, misses 1 day in 7: no word taught twice, reviews keep up, words stay', async () => {
   M.replace(M.blank()); M.state.mig = 4;
   const r = await live(120, D0, 1 / 7, 7, true), c = M.counts();
+  // The seven surahs said in most prayers: nearly all their main words are taught, also the rare ones.
+  { const { items, surah, canonOf } = await import('../src/scripts/data'), all = await items(), left: string[] = []; let n = 0;
+    for (let q = 108; q <= 114; q++) for (const V of await surah(q)) for (const w of V.w) for (const ix of w[0]) { const y = canonOf(all, all[ix]); if (y.k !== 'l' || y.id.includes('#')) continue; n++; if (!r.taught.includes(y.id)) left.push(y.ar); }
+    console.log('PRAYED', n - left.length, 'of', n, 'left:', left.join(' ')); expect(left.length / n).toBeLessThan(0.1); }
   console.log('FIRST', r.taught.slice(0, 50).join(' ')); for (const id of ['l:min#P', 'l:fiY#P']) expect(r.taught.indexOf(id)).toBeLessThan(25);
   console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, hard: r.hard, inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
   expect(r.same).toBe(0); expect(Math.max(...r.due)).toBeLessThan(110); expect(r.due.slice(-20).reduce((a, b) => a + b) / 20).toBeLessThan(75); expect(never(r.end)).toBe(0);
