@@ -48,8 +48,12 @@ export function dueList(byId: Map<string, Item>, day: number, st = state): strin
 }
 /** How many new words today: 1 to 3 while reviews pile up (chosen by simulation, test/days.test.ts), but never none. */
 export function budget(due: number, p = pace()) { const over = due - CAP; return Math.min(p, over > 20 ? 1 : over > 10 ? 2 : over > 0 ? 3 : p); }
-/** Weeks until the pile is gone, from the same simulation (151 waiting took about 7 weeks). */
-export const weeksLeft = (due: number) => Math.max(1, Math.round(due / 22));
+/** Weeks until the pile is gone (6 study days a week), from simulations: with 87% right it shrinks by about 11 a day, with 72% by about 3.
+ *  With enough answers in the last 7 days your own rate is used; before that, the whole range. */
+export function weeksLeft(due: number, r: { a: number; r: number }): [number, number] {
+  const over = Math.max(0, due - CAP), net = (x: number) => Math.min(12, Math.max(2, 3 + ((x - 0.72) / 0.15) * 8)), wk = (n: number) => over / n / 6;
+  const [lo, hi] = r.a >= 40 ? [wk(net(r.r)) * 0.75, wk(net(r.r)) * 1.55] : [wk(11), wk(2.2)]; const a = Math.max(1, Math.round(lo)); return [a, Math.max(a + 1, Math.round(hi))];
+}
 
 /** First answer to a word on a day. */
 export function answer(id: string, ok: boolean, day: number, st = state) {
@@ -58,8 +62,8 @@ export function answer(id: string, ok: boolean, day: number, st = state) {
     // Remembered after a long gap: jump to the gap you already managed (at most 3 boxes up).
     const gap = day - m.l; let b = m.b + 1; while (b < m.b + 3 && b < INTERVALS.length - 1 && INTERVALS[b] <= gap && !m.x) b++;
     b = Math.min(INTERVALS.length - 1, b);
-    st.w[id] = { b, due: day + INTERVALS[b], f: m.f, l: day, n: m.n + 1, m: m.m };
-  } else st.w[id] = { b: Math.max(0, m.b - 2), due: day + 1, f: m.f, l: day, n: m.n + 1, m: m.m + 1, x: 1 };
+    st.w[id] = { b, due: day + INTERVALS[b], f: m.f, l: day, n: m.n + 1, m: m.m, g: Math.max(m.g || 0, gap), ...(m.x && m.x > 1 ? { x: m.x - 1 } : {}) };
+  } else st.w[id] = { b: Math.max(0, m.b - 2), due: day + 1, f: m.f, l: day, n: m.n + 1, m: m.m + 1, x: 2 };
 }
 /** Same, on the live state: counts the answer and saves. early: asked before it was due (extra practice) — a right answer does not change the plan. */
 export function review(id: string, ok: boolean, day: number, early = false) {
@@ -82,6 +86,8 @@ export function passagesFromVerses(day: number) {
   for (let i = 0; i < by.length;) { let j = i; while (j + 1 < by.length && by[j + 1][0] === by[i][0] && by[j + 1][1] === by[j][1] + 1 && by[j + 1][2] < day && j - i < 2) j++; if (by[i][2] < day) state.pas[passKey(by[i][0], by[i][1], by[j][1])] = [0, Math.max(by[j][2] + 2, day + Math.floor(n++ * 1.5))]; i = j + 1; }
 }
 
-export const strength = (m: Mem | undefined) => (!m ? 0 : m.x || m.b < 1 ? 1 : !known(m) ? 2 : m.b < 5 ? 3 : 4);
-export function counts(st = state) { let rem = 0, learning = 0, solid = 0, phrases = 0; for (const [id, m] of Object.entries(st.w)) { if (id.startsWith('ph:')) { phrases++; continue; } if (known(m)) { rem++; if (m.b >= 5) solid++; } else learning++; } return { rem, learning, solid, phrases }; }
+/** Solid: remembered over a gap of a month or more, and not missed since. */
+const solid = (m: Mem) => known(m) && (m.g ?? (m.b >= 5 ? 30 : 0)) >= 30;
+export const strength = (m: Mem | undefined) => (!m ? 0 : m.x || m.b < 1 ? 1 : !known(m) ? 2 : !solid(m) ? 3 : 4);
+export function counts(st = state) { let rem = 0, learning = 0, sol = 0, phrases = 0; for (const [id, m] of Object.entries(st.w)) { if (id.startsWith('ph:')) { phrases++; continue; } if (known(m)) { rem++; if (solid(m)) sol++; } else learning++; } return { rem, learning, solid: sol, phrases }; }
 export function right7(day: number) { let a = 0, m = 0; for (let d = day - 6; d <= day; d++) { const h = state.hist[d]; if (h) { a += h[0] || 0; m += h[1] || 0; } } return { a, r: a ? (a - m) / a : 0 }; }

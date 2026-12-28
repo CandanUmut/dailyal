@@ -1,8 +1,9 @@
 // Builds a study session as a list of cards (no drawing here, so the 90-day simulation in test/ runs exactly this code).
 import { state, isMet, rollDay } from './store';
 import { items, canonOf, itemById, surah, places, type Verse, phrases, type Item, type Place } from './data';
-import { dueList, budget, counts, duePassages, CAP } from './memory';
+import { dueList, budget, counts, duePassages, passKey, CAP } from './memory';
 import { nextVerses, newWords, newVerses, toFind, agrees, type New, type NV } from './plan';
+import { WHO } from './grammar';
 import { makeQ, setQuiet, mean, clash, type Q } from './ask';
 import { dayNum, shuffle } from './util';
 
@@ -18,9 +19,9 @@ export async function earOf(vs: Verse[]): Promise<Ear | undefined> {
   return out.length === 3 ? { v: pick.v, i: pick.i, right: mean(pick.x), opts: shuffle([mean(pick.x), ...out.map(mean)]) } : undefined;
 }
 /** A word to look for in a verse: verse v, word i, its meaning there. */
-export type Find = { v: number; i: number; g: string };
+export type Find = { v: number; i: number; g: string; id?: string };
 export type Sec = 'remember' | 'verse' | 'words' | 'practice' | 'new';
-export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' } | { k: 'again'; s: number; a: number; b: number; ear?: Ear } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; find?: Find; tap?: [number, number] }) & { sec: Sec };
+export type Card = ({ k: 'q'; q: Q } | { k: 'verse'; s: number; v: number; last?: 1 } | { k: 'word'; id: string; p: Place; from: New['from'] | 'ph' } | { k: 'find'; key: string; s: number; a: number; b: number; qs: Find[]; at: number; ok: number; ear?: Ear; today?: 1; shown?: 1; tap?: [number, number]; end?: 1 } | { k: 'forms' } | { k: 'who'; id: string; p: Place; opts: string[]; right: string; chosen?: string } | { k: 'nv'; nv: NV; opts?: string[]; right?: string; by?: string; heard?: 1; chosen?: string; read?: 1; finds: Find[]; taps: number[] }) & { sec: Sec };
 export type Ses = { d: number; mode: string; cards: Card[]; i: number; rev: number; ok: number; miss: string[]; fresh: string[]; nvOk?: 'ear' | 'read'; back?: [number, number]; early?: 1 };
 
 /** Verses for today: 1 or 2 studied passages that come back by ear, then new ones. When more than 5 passages wait, the day goes to those and no new verses are added. */
@@ -33,13 +34,39 @@ export async function versesToday(day: number, due: number): Promise<{ back: (Ca
   }
   return { back, fresh: !(many && back.length === most) };
 }
-export const nvCount = (due: number) => (counts().rem >= 100 && due <= 20 ? 2 : 1);
+/** New verses a day: 1 at first, 2 from 50 words, 3 from 100. They hold words that wait for review, so they take the place of single questions. */
+/** "Who is doing it?" After 12 verbs the table of forms is shown once; from then on two short questions a day on verbs you know. */
+async function whoCards(day: number, byId: Map<string, Item>): Promise<Card[]> {
+  const verbs = Object.keys(state.w).map((id) => byId.get(id)!).filter((x) => x?.pos === 'V' && x.k === 'l'); if (verbs.length < 12) return [];
+  const out: Card[] = state.who[0] ? [] : [{ k: 'forms', sec: 'practice' }], got = new Set<string>();
+  for (const x of shuffle(verbs)) {
+    if (out.filter((c) => c.k === 'who').length === 2) break;
+    const p = shuffle((await places(x)).filter((y) => { const [T, per, pas] = (y.f || '').split('|'); return /PERF|IMPF/.test(T) && WHO.includes(per) && pas !== '1' && !(T === 'PERF' && per === '3MS') && !got.has(per); }))[0]; if (!p) continue;
+    const per = p.f!.split('|')[1]; got.add(per); out.push({ k: 'who', id: x.id, p, right: per, opts: shuffle([per, ...shuffle(WHO.filter((y) => y !== per)).slice(0, 3)]), sec: 'practice' });
+  }
+  void day; return out;
+}
+export const nvCount = () => { const c = counts(), n = c.rem + c.learning; return n >= 100 ? 3 : n >= 50 ? 2 : 1; };
+/** A new verse you did not understand comes back after 2 days, then after 10 (at most one a day). */
+export const missedVerses = (day: number) => Object.entries(state.nv).filter(([, x]) => !(x[4] ?? x[1]) && (x[3] ?? x[0]) + ((x[5] || 0) ? 10 : 2) <= day && (x[5] || 0) < 3).sort((a, b) => (a[1][3] ?? a[1][0]) - (b[1][3] ?? b[1][0])).map(([k]) => k);
+async function nvCards(count: number, not: string[], due: Set<string>, day: number): Promise<(Card & { k: 'nv' })[]> {
+  const list: NV[] = [], old = count > 1 ? missedVerses(day)[0] : undefined; if (old) { const [s, v] = old.split(':').map(Number); list.push({ s, v, unknown: [], back: 1 }); }
+  list.push(...(await newVerses(count - list.length, not, due)));
+  return Promise.all(list.map(async (nv) => { const V = (await surah(nv.s))[nv.v - 1]; return { k: 'nv' as const, nv, finds: await toFind([V], V.t.length > 4 ? 3 : 2, { due, skip: nv.unknown }), taps: [], sec: 'new' as const }; }));
+}
 export async function buildDay(): Promise<Ses> {
   const byId = await itemById();
   const day = dayNum(); rollDay();
   const due = dueList(byId, day), room = Math.max(0, CAP - (state.day.rv || 0)), cards: Card[] = [];
-  for (const id of due.slice(0, room)) { const q = await makeQ(id); if (q) cards.push({ k: 'q', q, sec: 'remember' }); }
-  const { back, fresh } = await versesToday(day, due.length); cards.push(...back);
+  // New verses first: up to 3 waiting words are reviewed inside each, instead of alone.
+  const nvs = await nvCards(nvCount(), [], new Set(due.slice(0, 90)), day), inVerse = new Set(nvs.flatMap((c) => c.finds.map((f) => f.id)).filter((id): id is string => !!id && due.includes(id)).slice(0, room)), nvAt = new Set(nvs.map((c) => `${c.nv.s}:${c.nv.v}`));
+  for (const id of due.filter((x) => !inVerse.has(x)).slice(0, room - inVerse.size)) {
+    let q = await makeQ(id); for (let k = 1; q && k < 5 && nvAt.has(`${q.p.s}:${q.p.v}`); k++) q = await makeQ(id, { salt: k }); // not the verse that is tested as new later
+    if (q) cards.push({ k: 'q', q, sec: 'remember' });
+  }
+  // Studied verses come back between the reviews, so the first part is not one long row of single words.
+  const { back, fresh } = await versesToday(day, due.length), rev = cards.length;
+  back.forEach((c, i) => cards.splice(rev < 6 ? cards.length : Math.round((rev * (i + 1)) / (back.length + 1)) + i, 0, { ...c, sec: 'remember' }));
   const V = await nextVerses(), N = budget(due.length);
   if (V && !fresh) {
     const nw = await newWords(N, V.s, []); nw.forEach((w) => cards.push({ k: 'word', id: w.id, p: w.p, from: w.from, sec: 'words' }));
@@ -49,11 +76,11 @@ export async function buildDay(): Promise<Ses> {
     const nw = await newWords(N, V.s, V.vs);
     nw.forEach((w) => cards.push({ k: 'word', id: w.id, p: w.p, from: w.from, sec: 'words' }));
     cards.push(...(await practice(nw.map((w) => w.id), new Map(nw.map((w) => [w.id, w.p])))));
-    cards.push({ k: 'again', s: V.s, a: V.vs[0].n, b: V.vs[V.vs.length - 1].n, ear: await earOf(V.vs), sec: 'practice' });
+    cards.push(...(await whoCards(day, byId)));
+    const a = V.vs[0].n, z = V.vs[V.vs.length - 1].n;
+    cards.push({ k: 'find', key: passKey(V.s, a, z), s: V.s, a, b: z, qs: await toFind(V.vs, 2), at: 0, ok: 0, ear: await earOf(V.vs), today: 1, sec: 'practice' });
   }
-  // Verses shown on today's cards do not count as new. Two a day once 100 words are known and few reviews wait.
-  const shown = cards.flatMap((c) => (c.k === 'q' ? [`${c.q.p.s}:${c.q.p.v}`] : c.k === 'word' ? [`${c.p.s}:${c.p.v}`] : []));
-  for (const nv of await newVerses(nvCount(due.length), shown)) cards.push({ k: 'nv', nv, sec: 'new' });
+  cards.push(...nvs);
   return { d: day, mode: 'day', cards, i: 0, rev: 0, ok: 0, miss: [], fresh: [] };
 }
 /** Two rounds on words just taught: see it, then (after all the others) hear it or find it in another verse. */
@@ -73,7 +100,7 @@ export async function buildExtra(mode: string): Promise<Ses> {
   } else if (mode === 'ear') {
     early = 1; setQuiet(false);
     for (const id of shuffle(Object.keys(state.w).filter((x) => x.startsWith('l:')))) { if (cards.length >= 12) break; const q = await makeQ(id, { mode: 'ear', salt: Math.floor(Math.random() * 5) }); if (q?.mode === 'ear') cards.push({ k: 'q', q, sec: 'remember' }); }
-  } else if (mode === 'verses') for (const nv of await newVerses(4)) cards.push({ k: 'nv', nv, sec: 'new' });
+  } else if (mode === 'verses') cards.push(...(await nvCards(4, [], new Set(dueList(byId, day)), day)));
   else if (mode === 'phrases') {
     for (const id of dueList(byId, day).filter((x) => x.startsWith('ph:')).slice(0, 12)) { const q = await makeQ(id); if (q) cards.push({ k: 'q', q, sec: 'remember' }); }
     const fresh = (await phrases()).filter((x) => x.gl && !state.w[x.id]).slice(0, 3);
@@ -90,10 +117,10 @@ export async function replaceWord(S: Ses, id: string) {
   let e = at; while (S.cards[e]?.k === 'word') e++; S.cards.splice(e, 0, { k: 'word', id: w.id, p: w.p, from: w.from, sec: 'words' });
   let z = -1; S.cards.forEach((c, i) => { if (i > at && c.k === 'q' && c.sec === 'practice') z = i; }); if (z < 0) z = e; S.cards.splice(z + 1, 0, ...(await practice([w.id], new Map([[w.id, w.p]]))));
 }
-/** A missed word is asked again a few cards later, in the same section (at most 3 times). Returns false when it is not asked again today. */
+/** A missed word is asked again a few cards later, in the same section (at most twice). Returns false when it is not asked again today. */
 export function askAgain(S: Ses, c: Card & { k: 'q' }, byId: Map<string, Item>): boolean {
-  const q = c.q; let end = S.i + 1; while (end < S.cards.length && S.cards[end].sec === c.sec && S.cards[end].k !== 'again') end++;
-  if (S.cards.filter((x) => x.k === 'q' && x.q.id === q.id && x.q.again).length >= 3) return false;
+  const q = c.q; let end = S.i + 1; while (end < S.cards.length && S.cards[end].sec === c.sec && S.cards[end].k !== 'find') end++;
+  if (S.cards.filter((x) => x.k === 'q' && x.q.id === q.id && x.q.again).length >= 2) return false;
   S.cards.splice(Math.min(end, S.i + 5), 0, { k: 'q', sec: c.sec, q: { ...q, mode: q.mode === 'reverse' ? 'reverse' : byId.get(q.id)!.hm || /^(p|pr):/.test(q.id) ? 'recall' : 'read', opts: shuffle(q.opts), again: 1, chosen: undefined, ready: undefined, ...(q.first ? { first: 1 as const } : {}) } });
   return true;
 }

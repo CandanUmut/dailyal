@@ -19,10 +19,14 @@ export const ROLE: Record<string, [string, string]> = {
 /** Who is acting in a verb, and when: from the corpus features of that exact word (e.g. 'IMPF|1S|0' → "I · present"). */
 const PERS: Record<string, [string, string]> = { '1S': ['I', 'ben'], '1P': ['we', 'biz'], '2MS': ['you (masculine)', 'sen (eril)'], '2FS': ['you (feminine)', 'sen (dişil)'], '2D': ['you two', 'siz ikiniz'], '2MD': ['you two', 'siz ikiniz'], '2MP': ['you (all)', 'siz'], '2FP': ['you (feminine plural)', 'siz (dişil)'], '3MS': ['he / it', 'o (eril)'], '3FS': ['she / it', 'o (dişil)'], '3MD': ['they two', 'o ikisi'], '3FD': ['they two', 'o ikisi'], '3D': ['they two', 'o ikisi'], '3MP': ['they', 'onlar'], '3FP': ['they (feminine)', 'onlar (dişil)'] };
 const ASP: Record<string, [string, string]> = { PERF: ['past', 'geçmiş zaman'], IMPF: ['present / future', 'şimdiki-geniş zaman'], IMPV: ['command', 'emir'] };
+/** The six persons that are asked: "who is doing it?" */
+export const WHO = ['3MS', '3MP', '2MS', '2MP', '1P', '1S'];
+const WHO_L: Record<string, [string, string]> = { '3MS': ['he / it', 'o'], '3MP': ['they', 'onlar'], '2MS': ['you (one person)', 'sen'], '2MP': ['you (all of you)', 'siz'], '1P': ['we', 'biz'], '1S': ['I', 'ben'] };
+export const whoLabel = (per: string) => WHO_L[per][lang() === 'tr' ? 1 : 0];
 export function grammarLabel(tag: string | undefined) {
   if (!tag || !tag.includes('|')) return '';
   const [asp, per, pass] = tag.split('|'), L = lang() === 'tr' ? 1 : 0;
-  return [PERS[per]?.[L], ASP[asp]?.[L], pass === '1' ? (L ? 'edilgen' : 'passive') : ''].filter(Boolean).join(' · ');
+  return [ASP[asp]?.[L], PERS[per]?.[L], pass === '1' ? (L ? 'edilgen' : 'passive') : ''].filter(Boolean).join(', ');
 }
 export const roleOf = (x: Item) => (x.id.includes('#') ? x.id.slice(x.id.indexOf('#') + 1) : x.pos);
 export const roleLabel = (x: Item) => { const r = ROLE[roleOf(x)]; return r ? (lang() === 'tr' ? r[1] : r[0]) : x.pos; };

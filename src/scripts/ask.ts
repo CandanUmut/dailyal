@@ -5,7 +5,7 @@ import { items, itemById, places, canonOf, type Item, type Place } from './data'
 import { lang } from './i18n';
 import { shuffle } from './util';
 export type Mode = 'read' | 'ear' | 'recall' | 'reverse';
-export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1; back?: 1 };
+export type Q = { id: string; mode: Mode; p: Place; opts: string[]; right: string; again?: 1; first?: 1; chosen?: string; ready?: 1; back?: 1; mixed?: 1 };
 export const mean = (x: Item) => (x.c ? (lang() === 'tr' ? x.c.tr || x.c.en : x.c.en || x.c.tr) : '');
 /** The Arabic shown on a card: for pronouns the attached form, which is what you hear most. */
 export const face = (x: Item) => x.ar;
@@ -39,12 +39,18 @@ export const listening = () => state.set.quiet !== dayQuiet();
 const dayQuiet = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
 export const setQuiet = (on: boolean) => { state.set.quiet = on ? dayQuiet() : 0; };
 
+/** Other meanings the word has in the Quran (counted in the source), so you are not surprised by them: غَيْر also "not". At most two. */
+export function also(x: Item): string[] {
+  const sen = (lang() === 'tr' ? x.senses?.tr : x.senses?.en) || [], tot = sen.reduce((n, [, c]) => n + c, 0), W = new Set(whole(x)), out: string[] = [];
+  for (const [g, c] of sen) { const ws = g.toLocaleLowerCase().split(/[^\p{L}'-]+/u).filter(Boolean); if (c < 4 || c < tot * 0.06 || /[(]/.test(g) || ws.length > 2 || ws.some((w) => [...W].some((y) => y.slice(0, 4) === w.slice(0, 4)))) continue; out.push(g); ws.forEach((w) => W.add(w)); if (out.length === 2) break; }
+  return out;
+}
 export async function makeQ(id: string, o: { mode?: Mode; place?: Place; first?: boolean; again?: boolean; salt?: number } = {}): Promise<Q | null> {
   const x0 = (await itemById()).get(id); if (!x0) return null;
   const x = x0.k === 'ph' ? x0 : canonOf(await items(), x0), ps = await places(x); if (!ps.length || !mean(x)) return null;
   const m = state.w[id], b = m?.b || 0, i = (m?.n || 0) + (o.salt || 0);
-  // Verbs: the past form first (it is the one taught); once that is known, every other question uses a present form or a command.
-  const past = ps.filter((y) => !y.f || y.f.startsWith('PERF')), other = ps.filter((y) => y.f && !y.f.startsWith('PERF')), set = past.length && other.length ? (b >= 2 && i % 2 ? other : past) : ps;
+  // Verbs: the past form first (it is the one taught); after one right answer every other question uses a present form or a command, as in the Quran.
+  const past = ps.filter((y) => !y.f || y.f.startsWith('PERF')), other = ps.filter((y) => y.f && !y.f.startsWith('PERF')), set = past.length && other.length ? (b >= 1 && i % 2 ? other : past) : ps;
   let mode = o.mode || RUNG[Math.min(b, RUNG.length - 1)], p = o.place || set[(past.length && other.length ? i >> 1 : i) % set.length];
   if (mode === 'ear' && (x.k === 'p' || x.k === 'pr' || x.hm || !listening() || (x.k === 'l' && !p.c && !o.place))) mode = b >= 3 ? 'reverse' : 'recall';
   if (mode === 'reverse' && (x.hm || x.k !== 'l')) mode = 'recall';

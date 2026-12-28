@@ -83,12 +83,21 @@ const mostCommon = (arr) => { const m = new Map(); for (const x of arr) if (x) m
 const verseLen = new Map(verses.map((V) => [V.key, V.cw.length]));
 const top500 = new Set(ranked.slice(0, 500));
 
+/** Some dictionary forms in the corpus are cut stems that nobody says (عَقَلُ, جَرَيْ). Those are shown as a real word of the Quran instead:
+ *  the most common form without joined parts, past tense first (then يَعْقِلُونَ). */
+const realForm = (id) => {
+  const lem = lemmaForm.get(id).replace(/^([\u0621-\u064A])\u0651/, '$1'); if (lemmaPos.get(id) !== 'V') return lem;
+  const text = (W) => verseMap.get(`${W.s}:${W.v}`).t[W.w - 1].replace(/[\u06D6-\u06DC]/g, '').replace(/^([\u0621-\u064A])\u0651/, '$1'), bare = occ.get(id).filter((W) => W.items.length === 1 && !W.f.pfx);
+  if (/[\u064E][\u0651]?$|\u0651\u064E$|[\u0627\u0649\u0670]$/.test(lem) || bare.some((W) => text(W) === lem)) return lem;
+  const score = { PERF: 3, IMPF: 2, IMPV: 1 }, m = new Map(); for (const W of bare) { const k = text(W), e = m.get(k) || m.set(k, { n: 0, s: (score[W.f.asp] || 0) + (W.f.per === '3MS' ? 0.6 : W.f.per === '3MP' ? 0.3 : 0) - (W.f.pass ? 0.2 : 0) }).get(k); e.n++; }
+  const best = [...m].sort((a, b) => b[1].s - a[1].s || b[1].n - a[1].n)[0]; return best ? best[0] : lem;
+};
 const choices = readChoices(), badChoices = [];
 for (const id of choices.keys()) if (!idx.has(id)) badChoices.push(id + ': no such dictionary form');
 const items = ranked.map((id, rank) => {
   const kind = id.slice(0, id.indexOf(':')), code = id.slice(id.indexOf(':') + 1), list = occ.get(id);
   const it = { id, k: kind, n: count.get(id), r: rank + 1 };
-  if (kind === 'l') { it.ar = lemmaForm.get(id).replace(/^([\u0621-\u064A])\u0651/, '$1'); it.root = lemmaRoot.get(id) || null; it.pos = lemmaPos.get(id); }
+  if (kind === 'l') { it.ar = realForm(id); it.root = lemmaRoot.get(id) || null; it.pos = lemmaPos.get(id); }
   else if (kind === 'p') { it.ar = PREFIX_FORM[code]; it.pos = 'PFX'; }
   else { it.ar = PRONOUN_FORM[code]; it.pos = 'PRON'; it.person = code; }
   // Meaning (fixed after the Phase 1 review): Açık Kuran glosses a word in its context, so the same dictionary form
@@ -143,6 +152,12 @@ const stemEn = (x) => x.toLowerCase().split(' ').map((w) => (w.length > 3 ? w.re
 for (const it of items) if (it.c?.en) { const seen = new Set(); it.c.en = it.c.en.split(', ').filter((x) => { const k = stemEn(x); return !seen.has(k) && seen.add(k); }).join(', '); }
 // "covered them" → "covered": the object belongs to the verse, not to the verb. After a preposition it stays ("part with them").
 for (const it of items) if (it.pos === 'V' && it.c?.en) it.c.en = it.c.en.split(', ').map((x) => x.replace(/^((?!.*\b(not|you|them|him|her)\b.*\b(it|them|him|her|you|me)$).*\b(?!(?:concerning|of|to|for|from|with|on|in|at|by|seek|named)\b)[a-z']+) (them|him|her|you|me|it)$/i, '$1')).join(', ');
+// Names as the English translation writes them ("Nuh (Noah)"): taken from the translation itself, and only if it stands in most of the verses with that name.
+const NAMES = { Musa: 'Moses', Firaun: 'Pharaoh', Ibrahim: 'Abraham', Nuh: 'Noah', Maryam: 'Mary', Lut: 'Lot', Yusuf: 'Joseph', Isa: 'Jesus', Harun: 'Aaron', Taurat: 'Torah', Sulaiman: 'Solomon', Dawood: 'David', Yaqub: 'Jacob', Injeel: 'Gospel', Zakariya: 'Zechariah', Yahya: 'John', Ayyub: 'Job', Yunus: 'Jonah' };
+for (const it of items) { const o = it.pos === 'PN' && NAMES[it.c?.en]; if (!o) continue; const vs = [...new Set(occ.get(it.id).map((W) => `${W.s}:${W.v}`))], hit = vs.filter((k) => (trEN[k] || "").includes(o)).length; if (hit / vs.length >= 0.7) it.c.en = `${it.c.en} (${o})`; else console.log('name not in the translation often enough:', it.c.en, hit, vs.length); }
+// A capital from the start of a verse is not part of the meaning ("Seek help"); names and the names of Allah keep theirs.
+const LOWER_N = new Set('Words|Mount|Judgment|Scriptures|Reclining|Night|Promise|Messages|Message|Providers|Threat|Alone|Eternity|Miserly|Judges|Prophethood|Decree|Symbols|Reckoners|Fair ones|Confused|Racing ahead|Honor|Approaching|Forbid|Repentance|Freedom from obligations|Far|Seat|Burning Fire|O you'.split('|'));
+for (const it of items) if (it.k === 'l' && it.pos !== 'PN' && it.c?.en) it.c.en = it.c.en.split(', ').map((x) => (/^[A-Z]/.test(x) && !/^(Allah|God|Lord)\b/.test(x) && (/^(V|INTG|ANS|T|ACC)$/.test(it.pos) && !/^Jews/.test(x) || (it.pos === 'ADJ' && /^(Straight|Greatest|Marked|Ancient)$/.test(x)) || LOWER_N.has(x)) ? x[0].toLowerCase() + x.slice(1) : x)).join(', ');
 // The corpus splits some words by grammar role (قَبْل as noun and as time word). When the meaning is the same, it is one thing to learn:
 // al = index of the more frequent twin, whose progress counts for both.
 const byBase = new Map();
@@ -153,6 +168,18 @@ items.forEach((it, i) => { if (it.k !== 'l' || !it.c?.en) return; const b = it.i
 const byForm = new Map(); for (const it of items) if (it.al == null) byForm.set(it.ar, (byForm.get(it.ar) || 0) + 1);
 for (const it of items) if (byForm.get(it.ar) > 1) it.hm = 1;
 console.log('one meaning, two roles:', items.filter((x) => x.al != null).length, items.filter((x) => x.al != null && x.r < 400).map((x) => `${x.ar} ${x.id.split('#')[1] || x.pos}=${x.c.en}`).join(' | '));
+
+// ---------- Verb forms: who is doing it ----------
+// One verb whose twelve forms (he, they, you, you all, we, I; past and present) all stand in the Quran as whole words. The words are copied from there.
+let verbForms;
+{ const WHO = ['3MS', '3MP', '2MS', '2MP', '1P', '1S'], best = [];
+  for (const it of items) if (it.pos === 'V' && it.r <= 800) { const f = {}; for (const W of occ.get(it.id)) { const k = `${W.f.asp}|${W.f.per}`; if (W.f.pass || !WHO.includes(W.f.per) || !/PERF|IMPF/.test(W.f.asp) || W.items.length !== 1 || W.f.pfx) continue; (f[k] ||= []).push(W); }
+    best.push({ it, f, n: Object.keys(f).length }); }
+  // عَلِمَ keeps its three letters in every form, so the edges stand out (قَالَ and كَانَ change inside).
+  const plain = (x) => /^[^\u0627\u0648\u064A\u0649]*$/.test(x.it.ar); best.sort((a, b) => b.n - a.n || Number(plain(b)) - Number(plain(a)) || a.it.r - b.it.r);
+  const B = best[0], pickW = (a) => { const m = new Map(); for (const W of a) { const t = verseMap.get(`${W.s}:${W.v}`).t[W.w - 1].replace(/[\u06D6-\u06DC]/g, ''), e = m.get(t) || m.set(t, [0, W]).get(t); e[0]++; } const [t, [, W]] = [...m].sort((x, y) => y[1][0] - x[1][0])[0]; return [t, W.s, W.v]; };
+  console.log('verb forms:', best.slice(0, 5).map((x) => `${x.it.ar} ${x.n}/12`).join(' | '), '→', Object.values(B.f).map((a) => pickW(a)[0]).join(' '));
+  verbForms = { id: B.it.id, f: Object.fromEntries(Object.entries(B.f).map(([k, a]) => [k, pickW(a)])) }; }
 
 // ---------- Word timings ----------
 // One [start, end] pair in ms per displayed word; [0,0] where the aligner has no time. 10:1, 13:1 and 50:34 are split differently there.
@@ -223,6 +250,7 @@ function lemmaRootAr(bw) { return [...bw].map((c) => ({ "'": 'ء', '>': 'أ', '&
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
 mkdirSync(`${OUT}/s`, { recursive: true }); mkdirSync(`${OUT}/x`, { recursive: true });
 const j = (f, o) => writeFileSync(`${OUT}/${f}`, JSON.stringify(o));
+j('forms.json', verbForms);
 
 // Phrases and items carry their own example places in x/<n>.json (25 items per file); the old ex lists stay for the word sheet.
 j('items.json', items);

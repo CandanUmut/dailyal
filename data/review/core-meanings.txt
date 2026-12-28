@@ -75,7 +75,7 @@ l:lam~aA#T ; when ; ne zaman ki
 l:A^xir ; Hereafter, last ; ahiret
 l:>ay~uhaA ; O you ; ey
 l:<ila`h ; god ; tanrı
-l:gayor ; other than, not ; başka
+l:gayor ; other than, without ; başka, olmaksızın
 l:jan~ap ; garden, Paradise ; cennet
 l:naAr ; fire ; ateş
 l:hadaY ; guide, guides ; doğru yola iletti
@@ -434,7 +434,7 @@ l:m~iyva`q ; covenant ; söz, andlaşma
 l:qadara ; has power, restricts ; kıs, gücü yet
 l:xalaA ; passed away, alone ; gelip geçti, yalnız kaldıkları
 l:ya$oEuru ; perceive ; farkında
-l:<iy~aA#PRON ; alone ; ancak
+l:<iy~aA#PRON ; you alone ; ancak, yalnız
 l:>aY~ ; which, whatever ; hangi
 l:>akobar ; greater, greatest ; daha büyük
 l:>unvaY` ; female ; dişi, kadın
@@ -795,3 +795,6 @@ l:{$otahato ; desire ; arzu ettikleri, canların çektiği
 l:>ujiybat ; respond, answered ; cevap verdiniz, karşılık veririm
 l:kabura ; great, difficult, grow up ; büyüyen, ağır geldi
 l:yahobiTu ; go down ; inin
+l:ma`lik ; Master ; sahibi
+l:magoDuwb ; earned wrath ; gazabedilmiş
+l:{sotaEiynu ; seek help ; yardım isteriz

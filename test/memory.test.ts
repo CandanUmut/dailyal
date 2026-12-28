@@ -16,7 +16,7 @@ test('one right answer after a long gap makes the gap longer, but does not count
 });
 test('a miss brings it back tomorrow and it no longer counts as remembered', () => {
   S.state.w.a = { b: 4, due: 100, f: 50, l: 70, n: 5, m: 0 }; M.answer('a', false, 100);
-  expect(w('a')).toMatchObject({ b: 2, due: 101, x: 1, m: 1 }); expect(S.isKnown('a')).toBe(false);
+  expect(w('a')).toMatchObject({ b: 2, due: 101, x: 2, m: 1 }); expect(S.isKnown('a')).toBe(false);
 });
 test('extra practice: a right answer before the due day changes nothing, a miss does', () => {
   S.state.w.a = { b: 3, due: 110, f: 50, l: 98, n: 5, m: 0 }; const b = { ...w('a') };
@@ -35,9 +35,9 @@ test('questions: four different choices, no second right answer, for the 400 mos
     for (const x of all) delete S.state.w[x.id]; }
   document.documentElement.lang = 'en';
 });
-test('verbs: the past form is taught first, present forms and commands are asked once it is known', async () => {
+test('verbs: the past form is taught first, present forms and commands are asked after one right answer', async () => {
   const id = 'l:qaAla', forms = async (b, k) => { const o = []; for (let n = 0; n < k; n++) { S.state.w[id] = { b, due: 100, f: 90, l: 95, n, m: 0 }; o.push((await A.makeQ(id, { mode: 'recall' })).p.f.split('|')[0]); } return new Set(o); };
-  expect([...(await forms(1, 6))]).toEqual(['PERF']); expect((await forms(3, 8)).size).toBeGreaterThan(1);
+  expect([...(await forms(0, 6))]).toEqual(['PERF']); expect((await forms(3, 8)).size).toBeGreaterThan(1);
 });
 test('studied verses come back: a right passage later, a missed one in 2 days', () => {
   S.state.lv = { '112:1': 90, '112:2': 90, '113:1': 95 }; M.passagesFromVerses(100); expect(M.duePassages(101).sort()).toEqual(['112:1-2', '113:1-1']);

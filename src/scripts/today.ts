@@ -2,7 +2,7 @@
 import { state, rollDay } from './store';
 import { surahs, itemById } from './data';
 import { ready } from './progress';
-import { dueList, budget, counts, weeksLeft, CAP } from './memory';
+import { dueList, budget, counts, weeksLeft, right7, CAP } from './memory';
 import { nextVerses, newVerses } from './plan';
 import { saved } from './session';
 import { buildDay, versesToday, nvCount } from './build';
@@ -18,11 +18,10 @@ import { $, base, esc, dayNum } from './util';
   const L = lang() === 'tr', date = new Date().toLocaleDateString(L ? 'tr-TR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   let h = `<p class="eyebrow">${date}${days ? ` · ${t('tDay', { n: days + (done ? 0 : 1) })}` : ''}</p>`;
   let mv = ''; try { mv = sessionStorage.getItem('fahm-moved') || ''; } catch { /* private mode */ }
-  if (mv) h += `<section class="moved" id="moved"><h2 class="h2">${t('movedT')}</h2><p>${t('movedS', { n: num(+mv) })}</p><button class="btn" data-moved>${t('ok')}</button></section>`;
   if (done) {
     h += `<section class="hero"><p class="hk">${t('tPlan')}</p><h1 class="ht">${t('tDoneT')}</h1><p class="hs">${t('tDoneS')}</p></section><h2 class="sh sec">${t('tMoreT')}</h2><ul class="list">${[['ear', 'wEar', 'wEarS'], ['review', 'wRev', due.length ? 'wRevS' : 'wRevS0'], ['verses', 'wNv', 'wNvS']].map(([m, a, b]) => `<li><a href="${base()}lesson/?m=${m}"><span class="gr"><b>${t(a as 'wEar')}</b><span class="note">${t(b as 'wEarS', { n: due.length })}</span></span><span class="go">›</span></a></li>`).join('')}</ul>`;
   } else {
-    const nv = c.learning + c.rem > 12 ? (await newVerses(nvCount(due.length))).length : 0, rows: string[] = [];
+    const nv = c.learning + c.rem > 12 ? (await newVerses(nvCount())).length : 0, rows: string[] = [];
     if (room) rows.push(t('tRevN', { n: room }));
     const { back, fresh: more } = await versesToday(day, due.length);
     for (const { s, a, b: z } of back) rows.push(t('tBack', { name: esc(L ? ss[s - 1].tr : ss[s - 1].tname), v: a === z ? a : `${a}–${z}` }));
@@ -32,8 +31,9 @@ import { $, base, esc, dayNum } from './util';
     const min = Math.max(4, Math.round(room * 0.18 + N * 0.7 + (more ? V?.vs.length || 0 : 0) * 1.1 + nv * 1.2 + back.length * 1.2));
     h += `<section class="hero">${fresh ? `<h1 class="ht">${t('tWelcomeT')}</h1><p class="hs">${t('tWelcome')}</p><ul class="plan">${['tW1', 'tW2', 'tW3'].map((k) => `<li>${t(k as 'tW1')}</li>`).join('')}</ul>` : `<h1 class="hk">${t('tPlan')}</h1><ul class="plan big">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`}<a class="btn gold big" href="${base()}lesson/">${left ? t('tCont') : t('tStart')}</a><p class="hm">${t('tMin', { n: min })}</p></section>`;
     if (fresh) h += `<p class="center"><a class="lnk" href="${base()}place/">${t('tPlaceQ')} ›</a></p>`;
-    const over = due.length - CAP; if (over > 5) h += `<p class="help">${t('tCatch', { n: due.length, c: CAP, d: weeksLeft(due.length) })}</p>`;
+    const over = due.length - CAP, wk = weeksLeft(due.length, right7(day)); if (over > 5) h += `<p class="help">${t('tCatch', { n: due.length, c: CAP, a: wk[0], b: wk[1] })}</p>`;
   }
+  if (mv) h += `<section class="moved" id="moved"><h2 class="h2">${t('movedT')}</h2><p>${t('movedS', { n: num(+mv) })}</p><button class="btn" data-moved>${t('ok')}</button></section>`;
   if (!fresh) {
     const nvs = Object.values(state.nv), tot = c.rem + c.learning;
     h += `<section class="sec"><h2 class="sh">${t('tKnowT')}</h2><div class="know"><div class="kbar" aria-hidden="true"><i style="width:${tot ? (100 * c.rem) / tot : 0}%"></i></div><p class="kl"><span><b>${num(c.rem)}</b> ${t('tRem')}</span><span><b>${num(c.learning)}</b> ${t('tLearning')}</span></p><p class="note">${nvs.length ? t('tNvStat', { ok: nvs.filter((x) => x[1]).length, n: nvs.length }) : t('tNvNone')}</p><a class="lnk" href="${base()}you/">${t('tMore')} ›</a></div></section>`;

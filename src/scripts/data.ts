@@ -31,6 +31,8 @@ async function phrasePlaces(it: Item): Promise<Place[]> {
 /** A verse of the surah you are studying, as a place. */
 export const placeOf = (s: number, V: Verse, w: number): Place => ({ s, v: V.n, w, n: V.t.length, t: V.t, g: V.w.map((x) => [x[2], x[1]]), en: V.en, tr: V.tr, r: V.e113 });
 export const surahs = () => load<Surah[]>('surahs.json');
+/** Twelve real forms of one verb: 'PERF|3MS' → [word, surah, verse]. */
+export const verbTable = () => load<{ id: string; f: Record<string, [string, number, number]> }>('forms.json');
 export const vreq = () => load<number[][][]>('vreq.json');
 export const surah = (n: number) => load<Verse[]>(`s/${n}.json`);
 export const roots = () => load<Record<string, Root>>('roots.json');

@@ -65,8 +65,8 @@ async function study(p, name, stop = 999) {
     if (!knew && (await p.$('[data-a=know]'))) { knew = 1; const w = () => p.textContent('.tablet .word'), was = await w(); await p.tap('[data-a=know]'); await p.waitForFunction((x) => document.querySelector('.tablet .word')?.textContent !== x, was); console.log('know:', was, '→', await w()); }
     if (await p.$('[data-a=earskip]')) { await p.tap('[data-a=earskip]'); await p.waitForSelector('[data-a=earskip]', { state: 'detached' }); }
     if (await p.$('[data-a=text]') && (await p.getAttribute('#lesson', 'data-card')) === 'find') { await p.tap('[data-a=text]'); await p.waitForSelector('.tapq'); }
-    if (await p.$('.opt')) { await p.tap(`.opt >> nth=${q++ % 5}`); await p.waitForSelector('.fb'); }
-    if (await p.$('.tapq')) { await p.tap(`.tapq .w >> nth=${q++ % 2}`); await p.waitForFunction(() => !document.querySelector('.tapq')); }
+    if (await p.$('.opt')) { await p.tap(`.opt >> nth=${q++ % 5}`); await p.waitForFunction(() => !document.querySelector('.opt')); }
+    for (let k = 0; k < 4 && (await p.$('.tapq')); k++) { const x = await p.innerHTML('.cardin'); await p.tap(`.tapq .w >> nth=${q++ % 2}`); await p.waitForFunction((y) => document.querySelector('.cardin').innerHTML !== y, x); }
     const was = await p.innerHTML('.cardin'); await p.tap('[data-a=next]'); await p.waitForFunction((x) => document.querySelector('.cardin').innerHTML !== x, was);
   }
   return n;

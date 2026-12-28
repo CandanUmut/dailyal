@@ -26,10 +26,14 @@ async function live(days: number, first: number, skip: number, seed: number, log
         if (!c.q.first && !c.q.again) { M.review(c.q.id, ok, d); half.set(c.q.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); }
         if (!ok) M.askAgain(S, c, byId);
       }
-      if (c.k === 'again') M.studiedPassage(c.s, c.a, c.b, d);
-      if (c.k === 'find') { out.back = (out.back || 0) + 1; M.heardPassage(c.key, R() < 0.6, d); expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
+      if (c.k === 'find') { out.back = (out.back || 0) + 1; if (c.today) M.studiedPassage(c.s, c.a, c.b, d); else M.heardPassage(c.key, R() < 0.6, d); expect(c.ear === undefined || (new Set(c.ear.opts).size === 4 && c.ear.opts.includes(c.ear.right))).toBe(true); }
       if (c.k === 'q') M.sawVerse(c.q.p.s, c.q.p.v); if (c.k === 'word') M.sawVerse(c.p.s, c.p.v);
-      if (c.k === 'nv') { expect(st().sv[`${c.nv.s}:${c.nv.v}`]).toBeUndefined(); const V = vr[ss[c.nv.s - 1].start + c.nv.v - 1].join('|'); expect(texts.has(V)).toBe(false); texts.add(V); st().nv[`${c.nv.s}:${c.nv.v}`] = [d, 1, 0]; out.nv[c.nv.unknown.length]++; }
+      if (c.k === 'nv') {
+        const key = `${c.nv.s}:${c.nv.v}`, V = vr[ss[c.nv.s - 1].start + c.nv.v - 1].join('|'), old = st().nv[key]; let all = R() < 0.75;
+        if (c.nv.back) expect(old).toBeTruthy(); else { expect(st().sv[key]).toBeUndefined(); expect(texts.has(V)).toBe(false); texts.add(V); out.nv[c.nv.unknown.length]++; }
+        for (const f of c.finds) { const m = f.id ? st().w[f.id] : undefined, h = half.get(f.id) || 1.5, ok = R() < (m ? Math.max(0.3, 0.3 + 0.7 * 2 ** (-(d - m.l) / h)) : 0.5); all &&= ok; if (m && m.due <= d && m.l < d) { M.review(f.id, ok, d); out.inv = (out.inv || 0) + 1; out.rv = (out.rv || 0) + 1; if (ok) out.rt = (out.rt || 0) + 1; half.set(f.id, ok ? h * 2.1 : Math.max(1.5, h * 0.6)); } }
+        if (old) { st().nv[key] = [old[0], old[1], old[2], d, all ? 1 : 0, (old[5] || 0) + 1]; out.again = (out.again || 0) + 1; } else st().nv[key] = [d, all ? 1 : 0, 0];
+      }
     }
     st().lessonDays[d] = 1; const key = news.join(); if (key && key === last) out.same++; last = key; out.cards.push(n);
     if (log && (d - first) % 10 === 9) { const c = M.counts(), o = await M.overview(); console.log(`day ${d - first + 1}: due ${out.due.at(-1)} cards ${n} remembered ${c.rem} solid ${c.solid} learning ${c.learning} all ${(o.all * 100).toFixed(0)}% main ${(o.main * 100).toFixed(0)}% clear verses ${o.clear}`); }
@@ -42,7 +46,7 @@ test('a new learner, 120 days, misses 1 day in 7: no word taught twice, reviews 
   M.replace(M.blank()); M.state.mig = 4;
   const r = await live(120, D0, 1 / 7, 7, true), c = M.counts();
   console.log('FIRST', r.taught.slice(0, 50).join(' ')); for (const id of ['l:min#P', 'l:fiY#P']) expect(r.taught.indexOf(id)).toBeLessThan(25);
-  console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
+  console.log('NEW', JSON.stringify({ right: r.right, really: r.really, lastDue: r.due.at(-1), rem: c.rem, taught: r.taught.length, main: r.main, small: r.small, nv: r.nv, inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, verses: Object.keys(M.state.lv).length, maxDue: Math.max(...r.due), cards: [Math.min(...r.cards), Math.max(...r.cards)] }), c);
   expect(r.same).toBe(0); expect(Math.max(...r.due)).toBeLessThan(110); expect(r.due.slice(-20).reduce((a, b) => a + b) / 20).toBeLessThan(75); expect(never(r.end)).toBe(0);
   expect(M.duePassages(r.end).length).toBeLessThan(15);
   expect(r.main).toBeGreaterThan(r.small); expect(c.rem).toBeGreaterThan(180); expect(Math.max(...r.cards)).toBeLessThan(75);
@@ -55,6 +59,6 @@ test('old progress: nothing is lost, the backlog shrinks, 90 days', async () => 
   const n = await (await import('../src/scripts/progress')).ready(); const c0 = M.counts(), due0 = M.dueList(await M.itemById(), day).length;
   expect(Object.keys(M.state.w).length).toBeGreaterThanOrEqual(words - 5); expect(M.state.lv).toEqual(old.lv); expect(M.state.r).toEqual(old.r);
   const r = await live(90, day, 1 / 7, 11, true), c = M.counts(); let k = r.due.findIndex((x: number) => x <= 25);
-  console.log('OLD', JSON.stringify({ right: r.right, really: r.really, k, lastDue: r.due.at(-1), back: r.back, waitingPassages: M.duePassages(r.end).length, main: r.main, small: r.small, rem: c.rem, solid: c.solid, due30: r.due[29], due60: r.due[59] }), n, 'of', words, c0, 'waiting', due0, 'caught up after', k, 'study days', { main: r.main, small: r.small, cards: Math.max(...r.cards) }, c);
+  console.log('OLD', JSON.stringify({ right: r.right, really: r.really, k, lastDue: r.due.at(-1), inVerses: r.inv, retried: r.again, back: r.back, waitingPassages: M.duePassages(r.end).length, main: r.main, small: r.small, rem: c.rem, solid: c.solid, due30: r.due[29], due60: r.due[59] }), n, 'of', words, c0, 'waiting', due0, 'caught up after', k, 'study days', { main: r.main, small: r.small, cards: Math.max(...r.cards) }, c);
   expect(never(r.end)).toBe(0); expect(M.duePassages(r.end).length).toBeLessThan(15); expect(r.due.slice(-10).reduce((a, b) => a + b) / 10).toBeLessThan(due0 / 2); expect(c.rem).toBeGreaterThan(c0.rem + 80);
 }, 60000);
