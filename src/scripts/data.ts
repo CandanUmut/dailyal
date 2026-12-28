@@ -16,7 +16,7 @@ export type Root = { ar: string; n: number; items: number[]; akCount?: number; m
 export type Place = { s: number; v: number; w: number; n: number; a?: number; t: string[]; g: [string | null, string | null][]; en?: string | null; tr?: string | null; r?: string | null; c?: number[]; f?: string; /** the source's Turkish meaning here is not the meaning of this word */ x?: 1 };
 
 const cache: Record<string, Promise<unknown>> = {};
-const load = <T>(f: string): Promise<T> => (cache[f] ||= fetch(base() + 'data/' + f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); })) as Promise<T>;
+const load = <T>(f: string): Promise<T> => (cache[f] ||= fetch(base() + 'data/' + f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }).catch((e) => { delete cache[f]; throw e; /* tried again next time */ })) as Promise<T>;
 export const items = () => load<Item[]>('items.json');
 const tidy = (g: string) => g.replace(/[()[\]]/g, '');
 /** Phrases: the most repeated runs of words (built from Tanzil), shaped like items so the review deck can use them. */

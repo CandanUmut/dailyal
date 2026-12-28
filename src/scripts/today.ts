@@ -4,7 +4,7 @@ import { surahs, itemById } from './data';
 import { ready } from './progress';
 import { dueList, budget, counts, weeksLeft, right7, CAP } from './memory';
 import { nextVerses, newVerses } from './plan';
-import { saved } from './session';
+import { saved, makeAhead } from './session';
 import { buildDay, versesToday, nvCount } from './build';
 import { t, lang, num } from './i18n';
 import { $, base, esc, dayNum } from './util';
@@ -44,5 +44,5 @@ import { $, base, esc, dayNum } from './util';
   $('#today')!.innerHTML = h;
   $('[data-moved]')?.addEventListener('click', () => { try { sessionStorage.removeItem('fahm-moved'); } catch { /* private mode */ } $('#moved')?.remove(); });
   // Load today's study in advance, so it also opens without a connection.
-  if (!done) window.setTimeout(() => { buildDay().catch(() => {}); }, 1500);
+  if (!done) window.setTimeout(() => { (left ? buildDay() : makeAhead()).catch(() => {}); }, 1500);
 })();

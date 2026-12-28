@@ -291,12 +291,24 @@ document.addEventListener('click', async (e) => {
   }
 });
 
-export async function start() {
+const AHEAD = 'fahm-ahead';
+/** Today's study is made in advance and kept: each study is put together anew, and without a connection it could ask for a surah that is not on the phone. */
+export async function makeAhead() {
+  const x = await buildDay(); S = x; for (const c of x.cards) if (c.k === 'nv' || c.k === 'find') await prepNow(c);
+  try { localStorage.setItem(AHEAD, JSON.stringify(x)); } catch { /* private mode */ }
+}
+const fromAhead = (e: unknown): Ses => { let x: Ses | null = null; try { x = JSON.parse(localStorage.getItem(AHEAD) || 'null') as Ses | null; } catch { /* unreadable */ } if (mode === 'day' && x && x.d === dayNum() && x.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id))) return x; throw e; };
+/** Never a blank page: when something cannot load, it says so. */
+export const start = () => begin().catch((e) => {
+  console.warn(e); $('#lesson')!.innerHTML = `<h1 class="h2">${t('noNet')}</h1><p><button class="btn" id="retry">${t('retry')}</button></p><p><a class="lnk" href="${base()}">${t('tPlan')} ›</a></p>`;
+  $('#retry')!.addEventListener('click', () => location.reload());
+});
+async function begin() {
   if (!$('#lesson')) return;
   document.body.classList.add('focus');
   await ready(); [byId, ss] = await Promise.all([itemById(), surahs()]); 
   const old = mode === 'day' ? (() => { try { return JSON.parse(localStorage.getItem(SKEY) || 'null') as Ses | null; } catch { return null; } })() : null;
   const short = new URLSearchParams(location.search).has('short'); // opened but not begun: the other length can still be chosen
-  S = old && old.d === dayNum() && (old.i > 0 || !!old.short === short) && old.i < old.cards.length && old.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id)) ? old : mode === 'day' ? await buildDay(short) : await buildExtra(mode);
+  S = old && old.d === dayNum() && (old.i > 0 || !!old.short === short) && old.i < old.cards.length && old.cards.every((c) => (c.k !== 'q' && c.k !== 'word') || byId.has(c.k === 'q' ? c.q.id : c.id)) ? old : mode === 'day' ? await buildDay(short).catch(fromAhead) : await buildExtra(mode);
   store(); await render();
 }
