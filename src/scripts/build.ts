@@ -2,7 +2,7 @@
 import { state, isMet, rollDay, given } from './store';
 import { items, canonOf, itemById, surah, places, placeOf, TRANSLATORS, type Verse, phrases, type Item, type Place } from './data';
 import { dueList, budget, counts, duePassages, passKey } from './memory';
-import { nextVerses, newWords, newVerses, toFind, verseChoices, fitsHere, freshIn, lookalikes, type New, type NV } from './plan';
+import { nextVerses, newWords, newVerses, toFind, verseChoices, fitsHere, freshIn, lookalikes, sameSense, type New, type NV } from './plan';
 import { checkSet, similar } from './trans';
 import { WHO } from './grammar';
 import { lang } from './i18n';
@@ -18,7 +18,7 @@ export async function earVerse(s: number, vs: Verse[]): Promise<Ear | undefined>
 }
 /** Today's verses by ear: one of them is played, the choices are what the others say. Each verse needs a meaning of its own. */
 export async function earToday(s: number, vs: Verse[]): Promise<Ear | undefined> {
-  if (vs.length < 2) return; const V = shuffle(vs)[0], pick = [V], ok = (x: Verse) => { const t = checkSet([...pick, x]).texts; return !!t[t.length - 1] && t.slice(0, -1).every((y) => similar(y, t[t.length - 1]) < 0.6); };
+  if (vs.length < 2) return; const all = await items(), V = shuffle(vs)[0], pick = [V], ok = (x: Verse) => { if (pick.some((y) => sameSense(all, x, y))) return false; const t = checkSet([...pick, x]).texts; return !!t[t.length - 1] && t.slice(0, -1).every((y) => similar(y, t[t.length - 1]) < 0.6); };
   for (const x of shuffle(vs)) if (x !== V && ok(x)) pick.push(x);
   for (const [a, v] of await lookalikes(s, V.n)) { if (pick.length >= 4) break; if (a === s && vs.some((x) => x.n === v)) continue; try { const x = (await surah(a))[v - 1]; if (ok(x)) pick.push(x); } catch { /* not on the phone */ } }
   if (pick.length < 4) return; const set = checkSet(pick.slice(0, 4)); return { v: V.n, i: 0, right: set.texts[0], opts: shuffle(set.texts), m: TRANSLATORS[set.id].name, one: 1 };
@@ -97,8 +97,9 @@ async function matchCard(fresh: string[], not: Set<string>, byId: Map<string, It
 /** Never more than two questions of the same look in a row: the third one is asked in another way, the one used least so far. */
 export async function mix(cards: Card[], not = new Set<string>()) {
   const L = (c?: Card) => (c?.k === 'q' ? look(c.q) : ''), used = new Map<string, number>(), asMode: Record<string, string> = { read: 'mean', recall: 'recall', reverse: 'reverse', gap: 'gap' };
+  const soon = cards.flatMap((c) => (c.k === 'word' && c.from !== 'again' ? [c.id] : []));
   for (let i = 0; i < cards.length; i++) {
-    const c = cards[i]; if (c.k !== 'q') continue;
+    const c = cards[i]; if (c.k !== 'q') continue; if (c.sec === 'remember') setPeers([], soon); else setPeers(soon);
     if (i > 1 && L(cards[i - 1]) === L(c) && L(cards[i - 2]) === L(c)) {
       const was = L(c), q = c.q;
       if (was !== 'phrase') for (const m of (['read', 'recall', 'reverse', ...((state.w[q.id]?.b || 0) >= 1 && !q.first ? ['gap'] : [])] as Mode[]).filter((m) => asMode[m] !== was).sort((a, b) => (used.get(asMode[a]) || 0) - (used.get(asMode[b]) || 0))) {
@@ -174,7 +175,8 @@ export async function buildDay(start = true): Promise<Ses> {
   const byId = await itemById(), day = dayNum(); rollDay();
   const first = start && !Object.keys(state.w).length && !Object.keys(state.lv).length;
   const P = await planLesson(day), due = dueList(byId, day), room = P.rev, cards: Card[] = [];
-  setPeers([]);
+  const V = P.V, nw = P.N ? await newWords(P.N, V?.s || (await nextVerses())?.s || 1, V?.vs || []) : [], soon = nw.map((w) => w.id);
+  setPeers([], soon);
   // New verses first: up to 3 waiting words are reviewed inside each, instead of alone.
   const nvs = P.nv ? await nvCards(P.nv, [], new Set(due.slice(0, 90)), day) : [], inVerse = new Set(nvs.flatMap((c) => c.finds.map((f) => f.id)).filter((id): id is string => !!id && due.includes(id)).slice(0, room)), nvAt = new Set(nvs.map((c) => `${c.nv.s}:${c.nv.v}`));
   // A word missed four times or more needs help, not one more test: its card first (with other verses), the question a few cards later.
@@ -188,8 +190,7 @@ export async function buildDay(start = true): Promise<Ses> {
   // Studied verses come back between the reviews, so the first part is not one long row of single words.
   const back = await backCards(P.back), rev = cards.length;
   back.forEach((c, i) => cards.splice(rev < 6 ? cards.length : Math.round((rev * (i + 1)) / (back.length + 1)) + i, 0, { ...c, sec: 'remember' }));
-  const V = P.V;
-  const nw = P.N ? await newWords(P.N, V?.s || (await nextVerses())?.s || 1, V?.vs || []) : []; setPeers(nw.map((w) => w.id));
+  setPeers(soon);
   // Small steps: a verse, then its own new words, then one question on them. A verse whose words were all taught is read alone first.
   const all = await items(), now = new Set<string>(), checked: string[] = [], card = (w: New, sec: Sec): Card => ({ k: 'word', id: w.id, p: w.p, from: w.from, sec });
   for (const [i, x] of (V?.vs || []).entries()) {
@@ -220,7 +221,9 @@ export async function practice(ids: string[], at: Map<string, Place>, matched: s
   for (const id of shuffle(ids.filter((x) => !matched.includes(x)))) { const q = await makeQ(id, { mode: 'read', place: at.get(id), first: true }); if (q) out.push({ k: 'q', q, sec: 'practice' }); }
   let heard = 0; const last = shuffle(ids);
   if (matched.length) for (const id of [...last].reverse()) { if (heard === (out.length + last.length < 14 && last.length >= 5 ? 2 : 1)) break; const q = await makeQ(id, { mode: 'listen', first: true }); if (q?.mode === 'listen') { out.push({ k: 'q', q, sec: 'practice' }); heard++; } }
-  for (const id of last) { const q = await makeQ(id, { mode: 'ear', first: true, salt: 1 }); if (q) out.push({ k: 'q', q, sec: 'practice' }); }
+  // "Which word do you hear?" asks the meaning too: that word is not asked once more right after it.
+  const did = new Set(out.flatMap((c) => (c.k === 'q' && c.q.mode === 'listen' ? [c.q.id] : [])));
+  for (const id of last.filter((x) => !did.has(x))) { const q = await makeQ(id, { mode: 'ear', first: true, salt: 1 }); if (q) out.push({ k: 'q', q, sec: 'practice' }); }
   return out;
 }
 export async function buildExtra(mode: string): Promise<Ses> {

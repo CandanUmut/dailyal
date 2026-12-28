@@ -207,6 +207,9 @@ body.focus main { padding-top: env(safe-area-inset-top); }
 .pairs.three { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pairs.three .pair { padding: 6px 4px; font-size: 25px; min-height: 84px; } .stm { display: block; font: 600 14px/1.25 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; margin-top: 4px; }
 .wr { display: grid; justify-items: center; } .wr > * { grid-area: 1 / 1; } .q .wg.room { visibility: hidden; }
 .fb.idk { background: var(--accent-soft); }
+/* On an answer the word is smaller, so that the verse and its translation fit above the button. */
+.tablet.ansd .word { font-size: 46px; line-height: 1.85; margin: -6px 0 10px; } .tablet.ansd .pron.big { font-size: 17px; margin: 0 0 8px; } .tablet.ansd { padding-top: 12px; padding-bottom: 14px; } .tablet.ansd .tm { font-size: 22px; padding-top: 8px; }
+.before { border-left: 3px solid var(--rule-strong); padding-left: 12px; margin: 10px 0 14px; } .before .ar { font-size: 22px; line-height: 1.9; text-align: left; } .before .note { margin: 0; } .before .tl { margin: 2px 0 0; }
 .gain { margin-top: 18px; } .gain .prow { align-items: center; flex-wrap: nowrap; } .gain .prow .note { margin: 0; } .gain .note { color: var(--ink-soft); } .nb { white-space: nowrap; }
 .bank { justify-content: center; margin-top: 16px; }
 .bank .chip { font-size: 17px; border-radius: 16px; }

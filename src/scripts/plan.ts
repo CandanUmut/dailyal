@@ -117,6 +117,11 @@ export async function newVerses(count: number, not: string[] = [], due = new Set
   return pick;
 }
 
+/** Two verses with nearly the same main words (90:20 and 104:8, both "closed in" upon them) say nearly the same: never two choices of one question. Names do not count. */
+export function sameSense(all: Item[], a: Verse, b: Verse): boolean {
+  const m = (V: Verse) => new Set(V.w.flatMap((w) => w[0]).map((i) => canonOf(all, all[i])).filter((x) => x.k === 'l' && !isFn(x) && !given.has(x.id)).map((x) => x.id)), A = m(a), B = m(b), least = Math.min(A.size, B.size);
+  return least > 0 && [...A].filter((x) => B.has(x)).length / least >= 0.75;
+}
 /** Wrong choices for a new verse: other verses with as many of the same words as possible and about the same length,
  *  so one known word is not enough to find the right meaning. */
 export async function lookalikes(s: number, v: number): Promise<[number, number][]> {
@@ -139,8 +144,8 @@ export async function lookalikes(s: number, v: number): Promise<[number, number]
 /** The question "what does this verse say?": its translation and three others that share its words. The right one is as often the shortest
  *  or the longest as any other, so its length says nothing. */
 export async function verseChoices(s: number, V: Verse, avoid = new Set<string>(), /** asked before: other choices than the first time, where there are enough */ again = false): Promise<{ right: string; opts: string[]; by: string }> {
-  const R = checkSet([V]).texts[0], pool: { V: Verse; y: string }[] = [], top: Verse[] = [];
-  const take = (x: Verse | undefined) => { if (!x) return; const y = checkSet([x]).texts[0]; if (y && similar(y, R) < 0.6 && !pool.some((o) => similar(o.y, y) > 0.6)) pool.push({ V: x, y }); };
+  const its = await items(), R = checkSet([V]).texts[0], pool: { V: Verse; y: string }[] = [], top: Verse[] = [];
+  const take = (x: Verse | undefined) => { if (!x) return; const y = checkSet([x]).texts[0]; if (y && similar(y, R) < 0.6 && !sameSense(its, x, V) && !pool.some((o) => similar(o.y, y) > 0.6)) pool.push({ V: x, y }); };
   const near = await lookalikes(s, V.n); let miss = 0; for (const [a, v] of near) { if (pool.length === 10 || miss > 2) break; if (avoid.has(`${a}:${v}`)) continue; try { take((await surah(a))[v - 1]); } catch { miss++; /* offline */ } }
   const n = V.t.length; if (pool.length < 3) for (const x of shuffle((await surah(s)).filter((y) => y.n !== V.n && y.t.length >= 2 && !avoid.has(`${s}:${y.n}`))).sort((a, b) => Math.abs(a.t.length - n) - Math.abs(b.t.length - n))) { if (pool.length >= 5) break; take(x); }
   const shorter = pool.filter((o) => o.y.length < R.length), longer = pool.filter((o) => o.y.length >= R.length); let k = Math.floor(Math.random() * 4);
