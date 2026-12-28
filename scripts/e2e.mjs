@@ -58,7 +58,7 @@ async function study(p, name, stop = 999) {
   for (; n < stop && (await p.getAttribute('#lesson', 'data-card')) !== 'end'; n++) {
     if (n % 6 === 0) await checkPage(p, 'session', `${name} card ${n}`);
     // No audio here, so a listening question turns into a reading one; wait for that change.
-    if (await p.$('.earbox [data-a=word]')) { const gone = (ms) => p.waitForSelector('.earbox [data-a=word]', { state: 'detached', timeout: ms }); await gone(1200).catch(() => p.tap('.earbox [data-a=word]').then(() => gone(8000))); }
+    if (await p.$('.hear')) { const gone = (ms) => p.waitForSelector('.hear', { state: 'detached', timeout: ms }); await gone(1200).catch(() => p.tap('.hear [data-a=word]').then(() => gone(8000))); }
     if (await p.$('[data-a=ready]')) { await p.tap('[data-a=ready]'); await p.waitForSelector('.opt'); }
     if (await p.$('[data-a=nvread]')) { await p.tap('[data-a=nvread]'); await p.waitForSelector('.opt'); }
     // "I know this word already", once: another word must take its place.

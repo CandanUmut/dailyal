@@ -134,6 +134,9 @@ export const t = (k: Key, v: Record<string, string | number> = {}) => ((k in P ?
 /** The word meaning in the reader's language, falling back to the other one. */
 /** In Turkish mode an English fallback is labelled, so it is never mistaken for a Turkish meaning. */
 /** The meaning in the reader's language only (round-2 review: no English shown as a Turkish meaning). */
+/** Pronunciation in Latin letters, as Açık Kuran gives it, in the spelling of the language; off in Settings. */
+export const says = (p: [string, string] | undefined): string[] => (p && state.set.say !== 0 ? p[lang() === 'tr' ? 1 : 0].split('|') : []);
+export const pron = (x: string | undefined, big = false) => (x ? `<span class="pron${big ? ' big' : ''}" dir="ltr">${x.replace(/</g, '&lt;')}</span>` : '');
 export const pick = (tr: string | null | undefined, en: string | null | undefined) => (lang() === 'tr' ? tr || '' : en || tr || '');
 /** When Turkish is missing, a small labelled English reference (never as the main meaning). */
 export const enRef = (tr: string | null | undefined, en: string | null | undefined) => (lang() === 'tr' && !tr && en ? `İngilizce karşılığı: ${en}` : '');

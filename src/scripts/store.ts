@@ -28,7 +28,7 @@ export type State = {
   grow: Record<string, number[]>;
   heard: Record<string, Heard>;
   day: { d: number; nw: number; done: number; heard: number; np?: number; hp?: number; rv?: number; done4?: number };
-  set: { newPerDay: number; theme: string; lang: string; reciter: string; en: number; tr?: number; speed?: number; pace?: number; quiet?: number; gloss?: number };
+  set: { newPerDay: number; theme: string; lang: string; reciter: string; en: number; tr?: number; speed?: number; pace?: number; quiet?: number; gloss?: number; /** pronunciation in Latin letters: 0 = hidden */ say?: number };
   my: number[];
   /** Surah units (round 2): day the Meet step was done, day the surah was followed by ear. */
   units: Record<string, { meet?: number; follow?: number }>;

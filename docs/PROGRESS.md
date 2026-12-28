@@ -25,7 +25,7 @@ Each phase ends with phone-size screenshots, test results and a PR.
 
 - **2026-11-20**: Umut asked for a daily Quran-understanding program, built like the validation app (Uu).
 - **2026-11-20**: Umut: meanings in **English and Turkish**, switchable (the language follows the device by default).
-- **2026-11-20**: Umut: reads Arabic **fluently**, so no transliteration.
+- **2026-11-20**: Umut: reads Arabic **fluently**, so no transliteration. *(Changed 2026-12-28, see below.)*
 - **2026-11-20**: Umut: Listen practice ordered **by word frequency**: verses are picked because you now know their words.
 - **2026-11-20**: Umut: **Phase 0 first**.
 - **2026-11-20**: Found: the Quran.com / Quran Foundation terms forbid bundling their word-by-word data, audio or timing into an app or a public repo (`docs/research/sources.md`). Options A / B / C are in `docs/design/DESIGN.md` §9, for Umut to choose.
@@ -50,3 +50,4 @@ Each phase ends with phone-size screenshots, test results and a PR.
 - **2026-12-28**: Two critics scored the app (`docs/reviews/after-one-month.md`). They found a second serious bug: the lesson page went blank for good on days when all new words came from outside the surah. Fixed, with a 90-lesson browser check (`scripts/e2e-days.mjs`). **Waiting for Umut**: steps A–D in that review (reviews first, more frequent words, understanding by ear, polish).
 - **2026-12-28**: Umut (after a month of use): the same word every day, words forgotten after a few days, words not frequent enough, "50%" shown but little understood. He said yes to the suggested changes "and more", a new design, no loss of progress, and at least 7 in every critic score.
 - **2026-12-28**: Lesson: the first rule for slowing new words looked right on paper, and I had written "about 17 days to catch up" on screen from a guess. The simulation showed the pile never shrank. Numbers shown to the user must come from a simulation or a measurement.
+- **2026-12-28**: Umut: a single word is never asked by sound alone; Arabic, pronunciation and sound stand together, because that is easier to memorise. Pronunciations are Açık Kuran's, copied as given (`data/acikkuran/say.json`, packed by `scripts/data/pack-say.mjs` from the word files of `hamzasahin/quran-reflections`, 77,429 words, all matching). They can be hidden in Settings.
