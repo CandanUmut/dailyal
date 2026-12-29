@@ -13,6 +13,16 @@ A phone-first daily program for understanding the Quran when it is heard: high-f
 - Big changes to design, behaviour or defaults need Umut's yes first. Work on a branch per phase and open a PR; never push straight to `main`.
 - Show results with real screenshots at phone size (390px).
 
+## How we improve the app (written by Claude at Umut's request, not his own words)
+The full version, as a prompt for other apps, is `docs/IMPROVE_AN_APP.md`.
+1. Start from what Umut met in real use. Find the cause, not only what is visible.
+2. Order of work: what is wrong, then whether it teaches, then clarity, then beauty, then extras.
+3. Every lesson keeps the rules in `docs/TEACHING.md`. Change the rule there first if it is wrong.
+4. Show a sketch or one real screen before a new look.
+5. Critic agents (only when Umut agrees): fresh ones who do not know what changed, one as a new learner and one with old progress. Check each claim, fix real faults, and stop after two or three rounds. Their scores are not proof.
+6. Before asking to merge: pages at phone size, a whole lesson, offline, old progress, and 90 days, all on the final version. Say what got worse and what was not tested.
+7. A week of real use counts more than any critic or simulation.
+
 ## How Umut works (his own words, copied unchanged from what he has told Claude)
 
 ### Honesty first
